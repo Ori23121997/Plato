@@ -7,6 +7,7 @@ import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
+import { he } from '@/src/strings/he';
 import { colors } from '@/src/theme';
 
 export { ErrorBoundary } from 'expo-router';
@@ -65,7 +66,8 @@ function RootNav() {
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="finish" options={{ presentation: 'modal', title: 'סיכום אימון' }} />
         <Stack.Screen name="history/[id]" options={{ title: '' }} />
-        <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: 'עריכת פרופיל' }} />
+        <Stack.Screen name="settings" options={{ title: he.profile.settings }} />
+        <Stack.Screen name="edit-profile"options={{ presentation: 'modal', title: 'עריכת פרופיל' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -1,5 +1,5 @@
 import type { Workout } from '../../types/models';
-import { computeStats, formatDuration, startOfWeek, workoutVolume, youtubeId } from '../stats';
+import { countWorkouts, formatDuration, lastWorkout, startOfWeek, workoutVolume, youtubeId } from '../stats';
 
 const w = (startedAt: Date, sets: { reps: number; weight: number; done?: boolean }[] = []): Workout => ({
   id: startedAt.toISOString(),
@@ -38,33 +38,29 @@ describe('workoutVolume', () => {
   });
 });
 
-describe('computeStats', () => {
-  it('counts week, month and volume', () => {
-    const list = [
-      w(new Date(2025, 10, 11), [{ reps: 10, weight: 50 }]), // this week
-      w(new Date(2025, 10, 10)), // this week
-      w(new Date(2025, 10, 3)), // last week, this month
-      w(new Date(2025, 9, 30)), // last month
-    ];
-    const s = computeStats(list, now);
-    expect(s.thisWeek).toBe(2);
-    expect(s.thisMonth).toBe(3);
-    expect(s.volumeWeek).toBe(500);
-    expect(s.last?.started_at).toBe(new Date(2025, 10, 11).toISOString());
-  });
+describe('countWorkouts', () => {
+  const list = [
+    w(new Date(2025, 10, 11)), // this week
+    w(new Date(2025, 10, 10)), // this week
+    w(new Date(2025, 10, 3)), // last week, this month
+    w(new Date(2025, 9, 30)), // last month, this year
+    w(new Date(2024, 11, 31)), // last year
+  ];
 
-  it('counts consecutive-week streak and breaks on a gap', () => {
-    const list = [w(new Date(2025, 10, 10)), w(new Date(2025, 10, 3)), w(new Date(2025, 9, 27)), w(new Date(2025, 9, 6))];
-    expect(computeStats(list, now).weekStreak).toBe(3);
-  });
-
-  it('keeps the streak alive when nothing logged yet this week', () => {
-    const list = [w(new Date(2025, 10, 3)), w(new Date(2025, 9, 27))];
-    expect(computeStats(list, now).weekStreak).toBe(2);
+  it('counts per time frame', () => {
+    expect(countWorkouts(list, 'week', now)).toBe(2);
+    expect(countWorkouts(list, 'month', now)).toBe(3);
+    expect(countWorkouts(list, 'year', now)).toBe(4);
+    expect(countWorkouts(list, 'all', now)).toBe(5);
   });
 
   it('handles no workouts', () => {
-    expect(computeStats([], now)).toEqual({ thisWeek: 0, thisMonth: 0, weekStreak: 0, volumeWeek: 0, last: null });
+    expect(countWorkouts([], 'week', now)).toBe(0);
+    expect(lastWorkout([])).toBeNull();
+  });
+
+  it('finds the latest workout', () => {
+    expect(lastWorkout(list)?.started_at).toBe(new Date(2025, 10, 11).toISOString());
   });
 });
 

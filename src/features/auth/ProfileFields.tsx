@@ -8,7 +8,6 @@ import { spacing } from '../../theme';
 import type { Gender, Level } from '../../types/models';
 
 const genderOptions = (Object.keys(he.gender) as Gender[]).map((k) => ({ key: k, label: he.gender[k] }));
-const levelOptions = (Object.keys(he.level) as Level[]).map((k) => ({ key: k, label: he.level[k] }));
 
 const toNum = (t: string) => {
   const clean = t.replace(',', '.').replace(/[^0-9.]/g, '');
@@ -113,14 +112,6 @@ export function ProfileFields<F extends FieldValues & Base>({
           </View>
         </View>
       )}
-      <View style={{ gap: spacing.xs }}>
-        <T variant="bodyBold">{optional(he.auth.level)}</T>
-        <Controller
-          control={control}
-          name={n('level')}
-          render={({ field }) => <Chips options={levelOptions} value={field.value} onChange={field.onChange} allowNone />}
-        />
-      </View>
     </View>
   );
 }

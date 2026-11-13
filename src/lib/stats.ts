@@ -11,46 +11,24 @@ export function workoutVolume(w: Workout): number {
   return w.sets.reduce((sum, s) => (s.completed ? sum + (s.reps ?? 0) * (s.weight_kg ?? 0) : sum), 0);
 }
 
-export interface Stats {
-  thisWeek: number;
-  thisMonth: number;
-  weekStreak: number;
-  volumeWeek: number;
-  last: Workout | null;
+export type StatRange = 'week' | 'month' | 'year' | 'all';
+
+/** Number of workouts started in the current week / month / year, or ever. */
+export function countWorkouts(workouts: Workout[], range: StatRange, now = new Date()): number {
+  if (range === 'all') return workouts.length;
+  const from =
+    range === 'week'
+      ? startOfWeek(now)
+      : range === 'month'
+        ? new Date(now.getFullYear(), now.getMonth(), 1)
+        : new Date(now.getFullYear(), 0, 1);
+  return workouts.filter((w) => new Date(w.started_at).getTime() >= from.getTime()).length;
 }
 
-export function computeStats(workouts: Workout[], now = new Date()): Stats {
-  const weekStart = startOfWeek(now).getTime();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-
-  let thisWeek = 0;
-  let thisMonth = 0;
-  let volumeWeek = 0;
-  const weeks = new Set<number>();
+export function lastWorkout(workouts: Workout[]): Workout | null {
   let last: Workout | null = null;
-
-  for (const w of workouts) {
-    const t = new Date(w.started_at).getTime();
-    if (t >= weekStart) {
-      thisWeek++;
-      volumeWeek += workoutVolume(w);
-    }
-    if (t >= monthStart) thisMonth++;
-    weeks.add(startOfWeek(new Date(t)).getTime());
-    if (!last || t > new Date(last.started_at).getTime()) last = w;
-  }
-
-  // Consecutive weeks with at least one workout, counting back from this week.
-  // If nothing yet this week, the streak is still alive from last week.
-  let weekStreak = 0;
-  const cursor = startOfWeek(now);
-  if (!weeks.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 7);
-  while (weeks.has(cursor.getTime())) {
-    weekStreak++;
-    cursor.setDate(cursor.getDate() - 7);
-  }
-
-  return { thisWeek, thisMonth, weekStreak, volumeWeek: Math.round(volumeWeek), last };
+  for (const w of workouts) if (!last || new Date(w.started_at) > new Date(last.started_at)) last = w;
+  return last;
 }
 
 export function formatDuration(sec: number): string {

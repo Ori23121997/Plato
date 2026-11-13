@@ -80,10 +80,8 @@ export const he = {
   },
   tabs: { profile: 'פרופיל', programs: 'בניית אימון', workout: 'אימון', history: 'היסטוריה' },
   profile: {
-    thisWeek: 'אימונים השבוע',
-    thisMonth: 'אימונים החודש',
-    streak: 'שבועות ברצף',
-    volumeWeek: 'נפח השבוע (ק"ג)',
+    workouts: 'אימונים',
+    range: { week: 'השבוע', month: 'החודש', year: 'השנה', all: 'סה"כ' },
     lastWorkout: 'אימון אחרון',
     never: 'עוד לא',
     measures: 'מדדים',

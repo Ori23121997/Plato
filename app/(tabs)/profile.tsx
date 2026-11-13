@@ -1,22 +1,26 @@
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
-import { Button, Card, Section, Screen, styles, T } from '@/src/components/ui';
-import { deleteAccount, signOut } from '@/src/features/auth/api';
+import { Card, Chips, Section, Screen, styles, T } from '@/src/components/ui';
 import { pickAndUploadAvatar } from '@/src/features/profile/avatar';
-import { computeStats, formatDate } from '@/src/lib/stats';
+import { countWorkouts, formatDate, lastWorkout, StatRange } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
+
+const rangeOptions = (Object.keys(he.profile.range) as StatRange[]).map((k) => ({ key: k, label: he.profile.range[k] }));
 
 export default function Profile() {
   const profile = useData((s) => s.profile);
   const workouts = useData((s) => s.workouts);
   const measurements = useData((s) => s.measurements);
   const [uploading, setUploading] = useState(false);
-  const stats = useMemo(() => computeStats(workouts), [workouts]);
+  const [range, setRange] = useState<StatRange>('week');
+  const count = useMemo(() => countWorkouts(workouts, range), [workouts, range]);
+  const last = useMemo(() => lastWorkout(workouts), [workouts]);
 
   const weights = measurements.filter((m) => m.weight_kg != null);
   const currentWeight = weights[0]?.weight_kg ?? null;
@@ -53,25 +57,16 @@ export default function Profile() {
     );
   };
 
-  const confirmDelete = () =>
-    Alert.alert(he.profile.deleteAccount, he.profile.deleteAccountConfirm, [
-      { text: he.common.cancel, style: 'cancel' },
-      {
-        text: he.common.delete,
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteAccount();
-          } catch (e) {
-            Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
-          }
-        },
-      },
-    ]);
-
   return (
     <Screen>
-      {/* header */}
+      {/* header; `end` is the left side under RTL */}
+      <Pressable
+        onPress={() => router.push('/settings')}
+        hitSlop={12}
+        accessibilityLabel={he.profile.settings}
+        style={{ position: 'absolute', top: spacing.md, end: spacing.md, zIndex: 1 }}>
+        <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.black} size={26} />
+      </Pressable>
       <View style={{ alignItems: 'center', gap: spacing.sm }}>
         <Pressable onPress={changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.black, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
           {uploading ? (
@@ -90,19 +85,16 @@ export default function Profile() {
         </T>
         <T muted center>
           @{profile.username}
-          {profile.level ? ` · ${he.level[profile.level]}` : ''}
         </T>
       </View>
 
       {/* stats */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-        <StatTile label={he.profile.thisWeek} value={stats.thisWeek} big />
-        <StatTile label={he.profile.thisMonth} value={stats.thisMonth} />
-        <StatTile label={he.profile.streak} value={stats.weekStreak} />
-        <StatTile label={he.profile.volumeWeek} value={stats.volumeWeek.toLocaleString('he-IL')} />
+      <View style={{ gap: spacing.sm }}>
+        <StatTile label={`${he.profile.workouts} ${he.profile.range[range]}`} value={count} />
+        <Chips options={rangeOptions} value={range} onChange={(k) => k && setRange(k)} />
       </View>
       <T muted>
-        {he.profile.lastWorkout}: {stats.last ? `${stats.last.program_name_snapshot} · ${formatDate(stats.last.started_at)}` : he.profile.never}
+        {he.profile.lastWorkout}: {last ? `${last.program_name_snapshot} · ${formatDate(last.started_at)}` : he.profile.never}
       </T>
 
       {/* measures */}
@@ -113,32 +105,17 @@ export default function Profile() {
         </View>
         {weights.length > 1 ? <WeightTrend values={weights.slice(0, 12).reverse().map((m) => m.weight_kg as number)} /> : null}
       </Section>
-
-      {/* settings */}
-      <Section title={he.profile.settings}>
-        <Button variant="secondary" title={he.profile.editProfile} onPress={() => router.push('/edit-profile')} />
-        <Button variant="secondary" title={he.auth.signOut} onPress={signOut} />
-        <Button variant="danger" title={he.profile.deleteAccount} onPress={confirmDelete} />
-      </Section>
     </Screen>
   );
 }
 
-function StatTile({ label, value, big }: { label: string; value: number | string; big?: boolean }) {
+function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <View
-      style={{
-        flexBasis: '47%',
-        flexGrow: 1,
-        backgroundColor: big ? colors.black : colors.surface,
-        borderRadius: radius.lg,
-        padding: spacing.lg,
-        gap: spacing.xs,
-      }}>
-      <T variant="title" style={{ color: big ? colors.white : colors.text }}>
+    <View style={{ backgroundColor: colors.black, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs }}>
+      <T variant="title" style={{ color: colors.white }}>
         {value}
       </T>
-      <T variant="small" style={{ color: big ? '#CCCCCC' : colors.textMuted }}>
+      <T variant="small" style={{ color: '#CCCCCC' }}>
         {label}
       </T>
     </View>
