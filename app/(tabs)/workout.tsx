@@ -1,0 +1,74 @@
+import { router } from 'expo-router';
+import { Alert, View } from 'react-native';
+
+import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
+import { formatDate } from '@/src/lib/stats';
+import { useActiveWorkout } from '@/src/stores/activeWorkout';
+import { useData } from '@/src/stores/data';
+import { he } from '@/src/strings/he';
+import { spacing } from '@/src/theme';
+import type { Program } from '@/src/types/models';
+
+export default function WorkoutTab() {
+  const programs = useData((s) => s.programs);
+  const workouts = useData((s) => s.workouts);
+  const session = useActiveWorkout((s) => s.session);
+
+  const lastDone = (p: Program) => workouts.find((w) => w.program_id === p.id)?.started_at;
+
+  const start = (p: Program) => {
+    const begin = () => {
+      const { exercises, workouts: history } = useData.getState();
+      useActiveWorkout.getState().start(p, exercises, history);
+      router.push('/session');
+    };
+    if (session)
+      Alert.alert(he.workout.resume, `${session.program_name} – ${he.workout.discardConfirm}`, [
+        { text: he.common.cancel, style: 'cancel' },
+        { text: he.workout.start, style: 'destructive', onPress: begin },
+      ]);
+    else begin();
+  };
+
+  return (
+    <Screen>
+      <View style={{ alignItems: 'center', gap: spacing.sm }}>
+        <RaccoonLogo size={72} />
+        <T variant="title">{he.workout.choose}</T>
+      </View>
+
+      {session ? (
+        <Card style={{ backgroundColor: '#0A0A0A' }} onPress={() => router.push('/session')}>
+          <T variant="h2" style={{ color: '#fff' }}>
+            ▶ {he.workout.resume}
+          </T>
+          <T style={{ color: '#ccc' }}>{session.program_name}</T>
+        </Card>
+      ) : null}
+
+      {programs.length === 0 ? (
+        <Empty text={he.workout.empty}>
+          <Button title={he.programs.new} onPress={() => router.push('/program/new')} />
+        </Empty>
+      ) : (
+        programs.map((p) => {
+          const last = lastDone(p);
+          return (
+            <Card key={p.id}>
+              <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="h2">{p.nickname}</T>
+                  <T variant="small" muted>
+                    {p.exercises.length} תרגילים · {last ? `${he.profile.lastWorkout}: ${formatDate(last)}` : he.profile.never}
+                  </T>
+                </View>
+                <Button small title={he.workout.start} onPress={() => start(p)} />
+              </View>
+            </Card>
+          );
+        })
+      )}
+    </Screen>
+  );
+}

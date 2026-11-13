@@ -1,0 +1,89 @@
+// Shapes used by the app. They mirror supabase/migrations/0001_init.sql.
+
+export type Gender = 'male' | 'female' | 'other' | 'prefer_not';
+export type Level = 'beginner' | 'intermediate' | 'advanced' | 'pro';
+export type Muscle = 'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'full_body' | 'cardio';
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  username: string;
+  birth_date: string; // YYYY-MM-DD
+  gender: Gender | null;
+  height_cm: number | null;
+  level: Level | null;
+  avatar_url: string | null;
+}
+
+export interface Measurement {
+  id: string;
+  user_id: string;
+  weight_kg: number | null;
+  height_cm: number | null;
+  measured_at: string;
+}
+
+export interface Exercise {
+  id: string;
+  name_he: string;
+  name_en: string;
+  muscle_group: Muscle;
+  equipment: string | null;
+  default_youtube_url: string | null;
+  is_custom: boolean;
+  owner_id: string | null;
+}
+
+export interface ProgramSet {
+  set_index: number;
+  reps_min: number | null;
+  reps_max: number | null;
+  weight_kg: number | null;
+  note: string | null;
+}
+
+export interface ProgramExercise {
+  id: string;
+  exercise_id: string;
+  order_index: number;
+  sets: number;
+  reps_min: number;
+  reps_max: number;
+  weight_kg: number | null;
+  rest_seconds: number;
+  timer_enabled: boolean;
+  youtube_url: string | null;
+  notes: string | null;
+  set_details: ProgramSet[]; // optional per-set overrides
+}
+
+export interface Program {
+  id: string;
+  nickname: string;
+  notes: string | null;
+  updated_at: string;
+  exercises: ProgramExercise[];
+}
+
+export interface WorkoutSet {
+  id: string;
+  exercise_id: string | null;
+  exercise_name_snapshot: string;
+  exercise_order: number;
+  set_index: number;
+  reps: number | null;
+  weight_kg: number | null;
+  completed: boolean;
+  note: string | null;
+}
+
+export interface Workout {
+  id: string;
+  program_id: string | null;
+  program_name_snapshot: string;
+  started_at: string;
+  finished_at: string;
+  duration_sec: number;
+  note: string | null;
+  sets: WorkoutSet[];
+}

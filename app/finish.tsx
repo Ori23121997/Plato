@@ -1,0 +1,70 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, Card, Field, Screen, styles, T } from '@/src/components/ui';
+import { formatDuration, workoutVolume } from '@/src/lib/stats';
+import { useActiveWorkout } from '@/src/stores/activeWorkout';
+import { useData } from '@/src/stores/data';
+import { he } from '@/src/strings/he';
+
+const quickNotes = ['קשה 💪', 'להוסיף משקל', 'אימון מעולה', 'עייף היום'];
+
+export default function Finish() {
+  const [note, setNote] = useState('');
+  const preview = useMemo(() => useActiveWorkout.getState().buildWorkout(null), []);
+
+  if (!preview) return null;
+  const setsDone = preview.sets.filter((s) => s.completed).length;
+
+  const save = () => {
+    const w = useActiveWorkout.getState().buildWorkout(note);
+    if (!w) return;
+    // keep only performed sets in history
+    useData.getState().addWorkout({ ...w, sets: w.sets.filter((s) => s.completed) });
+    router.dismissAll();
+    router.navigate('/history');
+    setTimeout(() => useActiveWorkout.getState().clear(), 300); // after the modals are gone
+  };
+
+  return (
+    <Screen edges={[]}>
+      <T variant="title">{preview.program_name_snapshot}</T>
+      <Card>
+        <Stat label={he.workout.duration} value={formatDuration(preview.duration_sec)} />
+        <Stat label={he.workout.setsDone} value={`${setsDone}/${preview.sets.length}`} />
+        <Stat label={he.workout.volume} value={`${Math.round(workoutVolume(preview))} ${he.common.kg}`} />
+      </Card>
+
+      <Field
+        label={he.workout.noteLabel}
+        placeholder={he.workout.notePlaceholder}
+        value={note}
+        onChangeText={setNote}
+        multiline
+      />
+      <View style={[styles.row, { flexWrap: 'wrap' }]}>
+        {quickNotes.map((q) => (
+          <Button key={q} small variant="secondary" title={q} onPress={() => setNote((n) => (n ? `${n}, ${q}` : q))} />
+        ))}
+      </View>
+
+      <Button title={he.workout.saveToHistory} onPress={save} disabled={setsDone === 0} />
+      {setsDone === 0 ? (
+        <T variant="small" muted center>
+          סמנו לפחות סט אחד כדי לשמור
+        </T>
+      ) : null}
+      <Button variant="ghost" title={he.common.cancel} onPress={() => router.back()} />
+    </Screen>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={[styles.row, { justifyContent: 'space-between' }]}>
+      <T muted>{label}</T>
+      <T variant="bodyBold">{value}</T>
+    </View>
+  );
+}

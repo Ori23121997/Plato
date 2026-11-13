@@ -1,0 +1,167 @@
+import * as Haptics from 'expo-haptics';
+import { useKeepAwake } from 'expo-keep-awake';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { RestTimer } from '@/src/components/RestTimer';
+import { Button, Card, Stepper, styles, T } from '@/src/components/ui';
+import { YouTubeGuide } from '@/src/components/YouTubeGuide';
+import { formatDuration } from '@/src/lib/stats';
+import { useNow } from '@/src/lib/useNow';
+import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
+import { he } from '@/src/strings/he';
+import { colors, radius, spacing } from '@/src/theme';
+
+export default function Session() {
+  useKeepAwake();
+  const session = useActiveWorkout((s) => s.session);
+  const rest = useActiveWorkout((s) => s.rest);
+
+  if (!session) return null;
+
+  const discard = () =>
+    Alert.alert(he.workout.discard, he.workout.discardConfirm, [
+      { text: he.common.cancel, style: 'cancel' },
+      {
+        text: he.workout.discard,
+        style: 'destructive',
+        onPress: () => {
+          router.back();
+          setTimeout(() => useActiveWorkout.getState().clear(), 300);
+        },
+      },
+    ]);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
+        <Button small variant="ghost" title="⌄" onPress={() => router.back()} />
+        <View style={{ alignItems: 'center' }}>
+          <T variant="bodyBold">{session.program_name}</T>
+          <Elapsed since={session.started_at} />
+        </View>
+        <Button small title={he.workout.finish} onPress={() => router.push('/finish')} />
+      </View>
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: rest ? 220 : spacing.xxl * 2 }}
+          keyboardShouldPersistTaps="handled">
+          {session.exercises.map((ex) => (
+            <ExerciseCard key={ex.key} ex={ex} />
+          ))}
+          <Button variant="danger" title={he.workout.discard} onPress={discard} />
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <RestTimer />
+    </SafeAreaView>
+  );
+}
+
+function Elapsed({ since }: { since: string }) {
+  const now = useNow(1000);
+  return (
+    <T variant="small" muted style={{ fontVariant: ['tabular-nums'] }}>
+      {formatDuration(Math.max(0, Math.floor((now - new Date(since).getTime()) / 1000)))}
+    </T>
+  );
+}
+
+function ExerciseCard({ ex }: { ex: LiveExercise }) {
+  const { updateSet, toggleSet, addSet, removeSet } = useActiveWorkout.getState();
+  const [noteFor, setNoteFor] = useState<string | null>(null);
+  const doneCount = ex.sets.filter((s) => s.completed).length;
+
+  return (
+    <Card>
+      <View style={[styles.row, { justifyContent: 'space-between' }]}>
+        <View style={{ flex: 1 }}>
+          <T variant="h2">{ex.name}</T>
+          <T variant="small" muted>
+            {doneCount}/{ex.sets.length} {he.programs.sets}
+            {ex.timer_enabled ? ` · ${he.workout.rest} ${ex.rest_seconds} ${he.common.sec}` : ''}
+          </T>
+        </View>
+        <YouTubeGuide url={ex.youtube_url} title={ex.name} />
+      </View>
+      {ex.last ? (
+        <T variant="small" muted>
+          {he.workout.lastTime}: {ex.last}
+        </T>
+      ) : null}
+      {ex.notes ? <T variant="small">📝 {ex.notes}</T> : null}
+
+      {ex.sets.map((s, i) => (
+        <View key={s.id} style={{ gap: spacing.xs, opacity: s.completed ? 0.55 : 1 }}>
+          <View style={[styles.row, { justifyContent: 'space-between' }]}>
+            <Pressable onLongPress={() => removeSet(ex.key, s.id)} style={{ width: 54 }}>
+              <T variant="bodyBold">
+                {he.programs.set} {i + 1}
+              </T>
+              {s.target ? (
+                <T variant="small" muted>
+                  {s.target}
+                </T>
+              ) : null}
+            </Pressable>
+            <Stepper value={s.reps} max={1000} allowEmpty onChange={(v) => updateSet(ex.key, s.id, { reps: v })} />
+            <Stepper
+              value={s.weight_kg}
+              step={2.5}
+              max={1000}
+              allowEmpty
+              suffix={he.common.kg}
+              onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })}
+            />
+            <Pressable
+              hitSlop={8}
+              onPress={() => {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                toggleSet(ex.key, s.id);
+              }}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: radius.sm,
+                borderWidth: 2,
+                borderColor: colors.black,
+                backgroundColor: s.completed ? colors.black : colors.white,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <T variant="bodyBold" style={{ color: colors.white }}>
+                {s.completed ? '✓' : ''}
+              </T>
+            </Pressable>
+          </View>
+          {s.planNote ? (
+            <T variant="small" muted>
+              📌 {s.planNote}
+            </T>
+          ) : null}
+          {noteFor === s.id || s.note ? (
+            <TextInput
+              autoFocus={noteFor === s.id && !s.note}
+              placeholder={he.programs.setNote}
+              placeholderTextColor={colors.gray}
+              value={s.note ?? ''}
+              onChangeText={(t) => updateSet(ex.key, s.id, { note: t || null })}
+              onBlur={() => setNoteFor(null)}
+              style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 4, textAlign: 'left', color: colors.text }}
+            />
+          ) : (
+            <Pressable onPress={() => setNoteFor(s.id)}>
+              <T variant="small" muted>
+                + {he.programs.setNote}
+              </T>
+            </Pressable>
+          )}
+        </View>
+      ))}
+      <Button small variant="ghost" title={`+ ${he.workout.addSet}`} onPress={() => addSet(ex.key)} />
+    </Card>
+  );
+}

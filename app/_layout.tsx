@@ -1,0 +1,72 @@
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { DevSettings, I18nManager } from 'react-native';
+import 'react-native-reanimated';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
+import { colors } from '@/src/theme';
+
+export { ErrorBoundary } from 'expo-router';
+
+// Hebrew-only app: production builds get RTL from the expo-localization plugin (app.json).
+// Expo Go ignores that, so force it at runtime once and reload.
+if (!I18nManager.isRTL) {
+  I18nManager.allowRTL(true);
+  I18nManager.forceRTL(true);
+  if (__DEV__) setTimeout(() => DevSettings.reload(), 0);
+}
+
+SplashScreen.preventAutoHideAsync();
+
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, primary: colors.black, background: colors.bg, card: colors.white, text: colors.text },
+};
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider value={theme}>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <RootNav />
+        </AuthProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function RootNav() {
+  const { status } = useAuth();
+
+  useEffect(() => {
+    if (status !== 'loading') SplashScreen.hideAsync();
+  }, [status]);
+
+  if (status === 'loading') return null; // splash stays visible
+
+  return (
+    <Stack screenOptions={{ headerTintColor: colors.black, headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'needsProfile'}>
+        <Stack.Screen name="complete-profile" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'ready'}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="program/[id]" options={{ title: '' }} />
+        <Stack.Screen name="program/pick-exercise" options={{ presentation: 'modal', title: 'בחירת תרגיל' }} />
+        <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="finish" options={{ presentation: 'modal', title: 'סיכום אימון' }} />
+        <Stack.Screen name="history/[id]" options={{ title: '' }} />
+        <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: 'עריכת פרופיל' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}

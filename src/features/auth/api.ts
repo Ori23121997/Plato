@@ -1,0 +1,131 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+
+import { supabase } from '../../lib/supabase';
+import { useActiveWorkout } from '../../stores/activeWorkout';
+import { useData } from '../../stores/data';
+import type { Gender, Level, Profile } from '../../types/models';
+
+WebBrowser.maybeCompleteAuthSession();
+
+export interface SignUpInput {
+  email: string;
+  password: string;
+  full_name: string;
+  username: string;
+  birth_date: string;
+  gender: Gender | null;
+  weight_kg: number | null;
+  height_cm: number | null;
+  level: Level | null;
+}
+
+export async function usernameAvailable(username: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('username_available', { p_username: username });
+  if (error) throw error;
+  return Boolean(data);
+}
+
+/** Profile fields go in user metadata; a DB trigger creates the profile row (see migration). */
+export async function signUpEmail(input: SignUpInput) {
+  const { email, password, ...meta } = input;
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: {
+      emailRedirectTo: Linking.createURL('auth-callback'),
+      data: {
+        ...meta,
+        gender: meta.gender ?? '',
+        level: meta.level ?? '',
+        weight_kg: meta.weight_kg ?? '',
+        height_cm: meta.height_cm ?? '',
+      },
+    },
+  });
+  if (error) throw error;
+  return { needsEmailConfirm: !data.session };
+}
+
+export async function signInEmail(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) throw error;
+}
+
+export async function resetPassword(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: Linking.createURL('auth-callback'),
+  });
+  if (error) throw error;
+}
+
+/** Google via Supabase's browser OAuth flow — works in Expo Go, no paid account needed. */
+export async function signInGoogle(): Promise<boolean> {
+  const redirectTo = Linking.createURL('auth-callback');
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo, skipBrowserRedirect: true },
+  });
+  if (error) throw error;
+  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (res.type !== 'success') return false;
+  const code = Linking.parse(res.url).queryParams?.code;
+  if (typeof code !== 'string') throw new Error('Missing auth code');
+  const { error: exErr } = await supabase.auth.exchangeCodeForSession(code);
+  if (exErr) throw exErr;
+  return true;
+}
+
+export const appleEnabled = process.env.EXPO_PUBLIC_ENABLE_APPLE === 'true';
+
+/** Native Sign in with Apple (requires the paid Apple Developer account — enabled at release). */
+export async function signInApple(): Promise<boolean> {
+  try {
+    const cred = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+    });
+    if (!cred.identityToken) throw new Error('No identity token from Apple');
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken });
+    if (error) throw error;
+    // Apple only shares the name on the very first sign-in — keep it for "complete profile".
+    const name = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(' ');
+    if (name) await supabase.auth.updateUser({ data: { full_name: name } });
+    return true;
+  } catch (e: unknown) {
+    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
+    throw e;
+  }
+}
+
+export async function createProfile(p: Omit<Profile, 'avatar_url'>, weight_kg: number | null) {
+  const { data, error } = await supabase.from('profiles').insert(p).select().single();
+  if (error) throw error;
+  if (weight_kg != null || p.height_cm != null) {
+    await supabase.from('body_measurements').insert({ user_id: p.id, weight_kg, height_cm: p.height_cm });
+  }
+  return data as Profile;
+}
+
+export async function signOut() {
+  await useData.getState().sync(); // try to push anything pending first
+  useActiveWorkout.getState().clear();
+  useData.getState().reset();
+  await supabase.auth.signOut();
+}
+
+export async function deleteAccount() {
+  const userId = useData.getState().userId;
+  if (userId) {
+    const { data: files } = await supabase.storage.from('avatars').list(userId);
+    if (files?.length) await supabase.storage.from('avatars').remove(files.map((f) => `${userId}/${f.name}`));
+  }
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw error;
+  useActiveWorkout.getState().clear();
+  useData.getState().reset();
+  await supabase.auth.signOut({ scope: 'local' });
+}
