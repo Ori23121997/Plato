@@ -42,14 +42,19 @@ export default function PickExercise() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ padding: spacing.lg, gap: spacing.md }}>
-        <Field placeholder={he.programs.search} value={q} onChangeText={setQ} autoCorrect={false} />
-        <Chips options={filters} value={muscle} onChange={(k) => setMuscle(k ?? 'all')} />
-      </View>
       <FlatList
         data={list}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
+        // iOS 26 draws the modal under its header; inset by the real overlap so search isn't hidden
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        ListHeaderComponent={
+          <View style={{ paddingVertical: spacing.lg, gap: spacing.md }}>
+            <Field placeholder={he.programs.search} value={q} onChangeText={setQ} autoCorrect={false} />
+            <Chips options={filters} value={muscle} onChange={(k) => setMuscle(k ?? 'all')} />
+          </View>
+        }
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl }}
         renderItem={({ item }) => (
           <Pressable

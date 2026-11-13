@@ -57,7 +57,14 @@ export function Screen({
   return (
     <SafeAreaView edges={edges} style={styles.screen}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.screenContent, style]} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[styles.screenContent, style]}
+          keyboardShouldPersistTaps="handled"
+          // iOS 26 lays screens out under the native header; let UIKit inset the content by whatever
+          // actually overlaps it (header, status bar). It's 0 when something already padded us.
+          contentInsetAdjustmentBehavior="automatic"
+          // keep the focused field above the keyboard
+          automaticallyAdjustKeyboardInsets>
           {children}
         </ScrollView>
       ) : (
