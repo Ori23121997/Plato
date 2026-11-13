@@ -93,6 +93,7 @@ export const he = {
     settings: 'הגדרות',
     editProfile: 'עריכת פרופיל',
     changePhoto: 'החלפת תמונה',
+    deletePhoto: 'מחיקת תמונה',
     deleteAccount: 'מחיקת חשבון',
     deleteAccountConfirm: 'החשבון וכל הנתונים יימחקו לצמיתות. להמשיך?',
   },

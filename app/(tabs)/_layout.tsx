@@ -21,13 +21,7 @@ export default function TabLayout() {
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
         tabBarLabelStyle: { fontWeight: '600' },
       }}>
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: he.tabs.profile,
-          tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }),
-        }}
-      />
+      {/* Under RTL the first tab is the rightmost one, so profile (last) sits on the far left. */}
       <Tabs.Screen
         name="programs"
         options={{
@@ -67,6 +61,13 @@ export default function TabLayout() {
         options={{
           title: he.tabs.history,
           tabBarIcon: icon({ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: he.tabs.profile,
+          tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }),
         }}
       />
     </Tabs>

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
-import { Card, Chips, Section, Screen, styles, T } from '@/src/components/ui';
-import { pickAndUploadAvatar } from '@/src/features/profile/avatar';
+import { Card, Chips, Section, Screen, T } from '@/src/components/ui';
+import { WeightChart } from '@/src/components/WeightChart';
+import { pickAndUploadAvatar, removeAvatar } from '@/src/features/profile/avatar';
 import { countWorkouts, formatDate, lastWorkout, StatRange } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
 import { useSettings } from '@/src/stores/settings';
@@ -30,15 +31,31 @@ export default function Profile() {
 
   if (!profile) return null;
 
-  const changePhoto = async () => {
+  const withSpinner = async (fn: () => Promise<unknown>) => {
     setUploading(true);
     try {
-      await pickAndUploadAvatar();
+      await fn();
     } catch (e) {
       Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
     } finally {
       setUploading(false);
     }
+  };
+
+  // No photo yet → straight to the picker; otherwise offer change / delete.
+  const onAvatarPress = () => {
+    if (!profile.avatar_url) return void withSpinner(pickAndUploadAvatar);
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        options: [he.profile.changePhoto, he.profile.deletePhoto, he.common.cancel],
+        destructiveButtonIndex: 1,
+        cancelButtonIndex: 2,
+      },
+      (i) => {
+        if (i === 0) void withSpinner(pickAndUploadAvatar);
+        if (i === 1) void withSpinner(removeAvatar);
+      },
+    );
   };
 
   const promptMeasure = (kind: 'weight' | 'height') => {
@@ -70,7 +87,7 @@ export default function Profile() {
         <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.black} size={26} />
       </Pressable>
       <View style={{ alignItems: 'center', gap: spacing.sm }}>
-        <Pressable onPress={changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.black, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
+        <Pressable onPress={onAvatarPress} accessibilityLabel={he.profile.changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.black, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
           {uploading ? (
             <ActivityIndicator color={colors.black} />
           ) : profile.avatar_url ? (
@@ -79,9 +96,6 @@ export default function Profile() {
             <RaccoonLogo size={90} />
           )}
         </Pressable>
-        <T variant="small" muted>
-          {he.profile.changePhoto}
-        </T>
         <T variant="title" center>
           {profile.full_name}
         </T>
@@ -105,7 +119,14 @@ export default function Profile() {
           <MeasureCard label={he.auth.weight} value={currentWeight} unit={he.common.kg} onPress={() => promptMeasure('weight')} />
           <MeasureCard label={he.auth.height} value={currentHeight} unit={he.common.cm} onPress={() => promptMeasure('height')} />
         </View>
-        {weights.length > 1 ? <WeightTrend values={weights.slice(0, 12).reverse().map((m) => m.weight_kg as number)} /> : null}
+        {weights.length > 1 ? (
+          <WeightChart
+            points={weights
+              .slice(0, 20)
+              .reverse()
+              .map((m) => ({ value: m.weight_kg as number, date: m.measured_at }))}
+          />
+        ) : null}
       </Section>
     </Screen>
   );
@@ -131,38 +152,6 @@ function MeasureCard({ label, value, unit, onPress }: { label: string; value: nu
         {label} · {he.common.edit} ✎
       </T>
       <T variant="h2">{value != null ? `${value} ${unit}` : '—'}</T>
-    </Card>
-  );
-}
-
-/** Tiny bar chart of the last weigh-ins (oldest → newest). */
-function WeightTrend({ values }: { values: number[] }) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  return (
-    <Card>
-      <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <T variant="small" muted>
-          {he.profile.weightHistory}
-        </T>
-        <T variant="small" muted>
-          {min}–{max} {he.common.kg}
-        </T>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 60, gap: 4 }}>
-        {values.map((v, i) => (
-          <View
-            key={i}
-            style={{
-              flex: 1,
-              height: 10 + ((v - min) / span) * 50,
-              backgroundColor: i === values.length - 1 ? colors.black : colors.gray,
-              borderRadius: 3,
-            }}
-          />
-        ))}
-      </View>
     </Card>
   );
 }

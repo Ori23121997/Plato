@@ -34,3 +34,16 @@ export async function pickAndUploadAvatar(): Promise<boolean> {
   useData.getState().updateProfile({ avatar_url: data.publicUrl });
   return true;
 }
+
+/** Delete the user's avatar files and fall back to the raccoon logo. */
+export async function removeAvatar(): Promise<void> {
+  const userId = useData.getState().userId;
+  if (!userId) throw new Error('Not signed in');
+  const { data: files, error } = await supabase.storage.from('avatars').list(userId);
+  if (error) throw error;
+  if (files?.length) {
+    const { error: rmErr } = await supabase.storage.from('avatars').remove(files.map((f) => `${userId}/${f.name}`));
+    if (rmErr) throw rmErr;
+  }
+  useData.getState().updateProfile({ avatar_url: null });
+}
