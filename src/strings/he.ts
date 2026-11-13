@@ -104,7 +104,6 @@ export const he = {
     weekStart: 'היום הראשון בשבוע',
     keepAwake: 'מסך דולק במהלך אימון',
     keepAwakeHint: 'כשהאפשרות פעילה, המסך לא ייכבה כל עוד האימון פתוח.',
-    keepAwakeOptions: { off: 'כבוי', on: 'פעיל' },
     account: 'חשבון',
     currentEmail: 'האימייל הנוכחי',
     changeEmail: 'שינוי אימייל',

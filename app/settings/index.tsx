@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { SettingsGroup, SettingsRow } from '@/src/components/SettingsList';
+import { SettingsGroup, SettingsRow, SettingsSwitchRow } from '@/src/components/SettingsList';
 import { Screen } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useSettings } from '@/src/stores/settings';
@@ -8,7 +8,7 @@ import { he } from '@/src/strings/he';
 
 export default function Settings() {
   const profile = useData((s) => s.profile);
-  const { weekStart, keepAwake } = useSettings();
+  const { weekStart, keepAwake, setKeepAwake } = useSettings();
   const s = he.settings;
 
   if (!profile) return null;
@@ -28,13 +28,9 @@ export default function Settings() {
         />
       </SettingsGroup>
 
-      <SettingsGroup>
+      <SettingsGroup footer={s.keepAwakeHint}>
         <SettingsRow label={s.weekStart} value={he.weekDay[weekStart]} onPress={() => router.push('/settings/week-start')} />
-        <SettingsRow
-          label={s.keepAwake}
-          value={s.keepAwakeOptions[keepAwake ? 'on' : 'off']}
-          onPress={() => router.push('/settings/keep-awake')}
-        />
+        <SettingsSwitchRow label={s.keepAwake} value={keepAwake} onChange={setKeepAwake} />
       </SettingsGroup>
 
       <SettingsGroup>

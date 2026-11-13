@@ -129,7 +129,10 @@ const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: st
 };
 
 // ---------- Field ----------
-/** `ltr`: for emails/usernames/passwords, so typing in RTL mode doesn't inject bidi marks. */
+/**
+ * Hebrew (right-aligned, RTL) by default — see `styles.input`.
+ * `ltr`: for emails/usernames/passwords, so typing in RTL mode doesn't inject bidi marks.
+ */
 export function Field({
   label,
   error,
@@ -147,7 +150,7 @@ export function Field({
           styles.input,
           error ? { borderColor: colors.danger } : null,
           props.multiline && { minHeight: 80 },
-          ltr && { writingDirection: 'ltr', textAlign: 'right' }, // "right" = end side under RTL → visually left-aligned LTR text
+          ltr && { writingDirection: 'ltr', textAlign: 'left' }, // physical left: TextInput alignment isn't RTL-flipped
           props.style,
         ]}
       />
@@ -296,7 +299,9 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
     backgroundColor: colors.white,
-    textAlign: 'left', // under forced RTL "left" means "start" (= right side)
+    // iOS TextInput is NOT told about RTL layout (unlike <Text>), so left/right here are physical.
+    textAlign: 'right',
+    writingDirection: 'rtl',
   },
   card: {
     backgroundColor: colors.surface,

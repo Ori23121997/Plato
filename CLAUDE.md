@@ -19,4 +19,4 @@ RaccoonReps: Hebrew-only (forced RTL) iOS gym tracker. Expo SDK 58 + Expo Router
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
 - `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.
 - `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`); run each new one in the Supabase SQL editor.
-- UI text only in `src/strings/he.ts`; colors in `src/theme`. Under RTL, `textAlign: 'left'` means start.
+- UI text only in `src/strings/he.ts`; colors in `src/theme`. Under RTL, `textAlign: 'left'` means start for `<Text>` only. iOS `TextInput` is not RTL-flipped, so inputs use physical `textAlign: 'right'` + `writingDirection: 'rtl'` (see `styles.input` in `src/components/ui.tsx`).

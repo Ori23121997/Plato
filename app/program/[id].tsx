@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { Button, Card, Field, Screen, Stepper, styles, T } from '@/src/components/ui';
-import { YouTubeGuide } from '@/src/components/YouTubeGuide';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
 import { he } from '@/src/strings/he';
@@ -45,12 +44,6 @@ export default function ProgramEditor() {
           onChangeText={(t) => patch({ nickname: t })}
           maxLength={40}
         />
-        <Field
-          label={`${he.programs.notes} (${he.common.optional})`}
-          value={draft.notes ?? ''}
-          onChangeText={(t) => patch({ notes: t || null })}
-          multiline
-        />
 
         <T variant="h2">{he.programs.exercises}</T>
         {draft.exercises.map((pe, i) => (
@@ -69,7 +62,6 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
   const { updateExercise, removeExercise, moveExercise } = useProgramDraft.getState();
   const [perSet, setPerSet] = useState(pe.set_details.length > 0);
   const u = (patch: Partial<ProgramExercise>) => updateExercise(pe.id, patch);
-  const guideUrl = pe.youtube_url || exercise?.default_youtube_url;
 
   const setDetail = (i: number, patch: Partial<ProgramSet>) => {
     const existing = pe.set_details.find((s) => s.set_index === i);
@@ -117,17 +109,6 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
         </Row>
       ) : null}
 
-      <Field
-        label={he.programs.youtube}
-        placeholder={exercise?.default_youtube_url ? 'ברירת מחדל: חיפוש ב-YouTube' : 'https://youtu.be/…'}
-        value={pe.youtube_url ?? ''}
-        onChangeText={(t) => u({ youtube_url: t.trim() || null })}
-        autoCapitalize="none"
-        keyboardType="url"
-      />
-      <View style={{ alignItems: 'flex-start' }}>
-        <YouTubeGuide url={guideUrl} title={exercise?.name_he} />
-      </View>
       <Field
         label={he.programs.exerciseNotes}
         value={pe.notes ?? ''}

@@ -152,7 +152,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
               value={s.note ?? ''}
               onChangeText={(t) => updateSet(ex.key, s.id, { note: t || null })}
               onBlur={() => setNoteFor(null)}
-              style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 4, textAlign: 'left', color: colors.text }}
+              style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 4, textAlign: 'right', writingDirection: 'rtl', color: colors.text }}
             />
           ) : (
             <Pressable onPress={() => setNoteFor(s.id)}>

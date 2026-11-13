@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Children, Fragment, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 
 import { colors, radius, spacing } from '../theme';
 import { T } from './ui';
@@ -68,6 +68,16 @@ export function SettingsRow({
         <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={colors.gray} size={16} />
       )}
     </Pressable>
+  );
+}
+
+/** A row with an on/off switch at the end (toggles in place, no navigation). */
+export function SettingsSwitchRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52, paddingHorizontal: spacing.lg }}>
+      <T style={{ flex: 1 }}>{label}</T>
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.black }} accessibilityLabel={label} />
+    </View>
   );
 }
 
