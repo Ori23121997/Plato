@@ -66,7 +66,14 @@ function RootNav() {
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="finish" options={{ presentation: 'modal', title: 'סיכום אימון' }} />
         <Stack.Screen name="history/[id]" options={{ title: '' }} />
-        <Stack.Screen name="settings" options={{ title: he.profile.settings }} />
+        <Stack.Screen name="settings/index" options={{ title: he.profile.settings }} />
+        <Stack.Screen name="settings/level" options={{ title: he.settings.level }} />
+        <Stack.Screen name="settings/goal" options={{ title: he.settings.goal }} />
+        <Stack.Screen name="settings/week-start" options={{ title: he.settings.weekStart }} />
+        <Stack.Screen name="settings/keep-awake" options={{ title: he.settings.keepAwake }} />
+        <Stack.Screen name="settings/account" options={{ title: he.settings.account }} />
+        <Stack.Screen name="settings/change-email" options={{ title: he.settings.changeEmail }} />
+        <Stack.Screen name="settings/change-password" options={{ title: he.settings.changePassword }} />
         <Stack.Screen name="edit-profile"options={{ presentation: 'modal', title: 'עריכת פרופיל' }} />
       </Stack.Protected>
     </Stack>

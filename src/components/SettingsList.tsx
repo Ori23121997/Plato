@@ -1,0 +1,101 @@
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { Children, Fragment, ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { colors, radius, spacing } from '../theme';
+import { T } from './ui';
+
+/** A rounded block of rows with hairline separators (iOS Settings style). */
+export function SettingsGroup({ children, footer }: { children: ReactNode; footer?: string }) {
+  const rows = Children.toArray(children).filter(Boolean);
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
+        {rows.map((row, i) => (
+          <Fragment key={i}>
+            {i > 0 ? <View style={{ height: 1, backgroundColor: colors.border, marginStart: spacing.lg }} /> : null}
+            {row}
+          </Fragment>
+        ))}
+      </View>
+      {footer ? (
+        <T variant="small" muted style={{ paddingHorizontal: spacing.lg }}>
+          {footer}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** One tappable row: label at the start, current value + chevron (or a checkmark) at the end. */
+export function SettingsRow({
+  label,
+  value,
+  onPress,
+  selected,
+  destructive,
+}: {
+  label: string;
+  value?: string;
+  onPress: () => void;
+  /** Picker rows: show a checkmark instead of a chevron. */
+  selected?: boolean;
+  destructive?: boolean;
+}) {
+  const isPicker = selected !== undefined;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={isPicker ? { selected } : undefined}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        minHeight: 52,
+        paddingHorizontal: spacing.lg,
+        backgroundColor: pressed ? colors.border : 'transparent',
+      })}>
+      <T style={{ flex: 1, color: destructive ? colors.danger : colors.text }}>{label}</T>
+      {value ? <T muted>{value}</T> : null}
+      {isPicker ? (
+        selected ? (
+          <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.black} size={18} />
+        ) : null
+      ) : destructive ? null : (
+        // The app is always RTL, so "forward" points left.
+        <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={colors.gray} size={16} />
+      )}
+    </Pressable>
+  );
+}
+
+/** Single-choice list; picking an option saves it and returns to the previous screen. */
+export function OptionPicker<K extends string>({
+  options,
+  value,
+  onSelect,
+  footer,
+}: {
+  options: { key: K; label: string }[];
+  value: K | null | undefined;
+  onSelect: (k: K) => void;
+  footer?: string;
+}) {
+  return (
+    <SettingsGroup footer={footer}>
+      {options.map((o) => (
+        <SettingsRow
+          key={o.key}
+          label={o.label}
+          selected={o.key === value}
+          onPress={() => {
+            onSelect(o.key);
+            router.back();
+          }}
+        />
+      ))}
+    </SettingsGroup>
+  );
+}

@@ -102,13 +102,27 @@ export async function signInApple(): Promise<boolean> {
   }
 }
 
-export async function createProfile(p: Omit<Profile, 'avatar_url'>, weight_kg: number | null) {
+export async function createProfile(p: Omit<Profile, 'avatar_url' | 'goal'>, weight_kg: number | null) {
   const { data, error } = await supabase.from('profiles').insert(p).select().single();
   if (error) throw error;
   if (weight_kg != null || p.height_cm != null) {
     await supabase.from('body_measurements').insert({ user_id: p.id, weight_kg, height_cm: p.height_cm });
   }
   return data as Profile;
+}
+
+/** Supabase emails a confirmation link; the address changes only after it's clicked. */
+export async function changeEmail(email: string) {
+  const { error } = await supabase.auth.updateUser(
+    { email: cleanEmail(email) },
+    { emailRedirectTo: Linking.createURL('auth-callback') },
+  );
+  if (error) throw error;
+}
+
+export async function changePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
 }
 
 export async function signOut() {

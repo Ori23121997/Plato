@@ -30,6 +30,12 @@ describe('startOfWeek', () => {
     expect(startOfWeek(now)).toEqual(new Date(2025, 10, 9));
     expect(startOfWeek(new Date(2025, 10, 9, 23))).toEqual(new Date(2025, 10, 9));
   });
+
+  it('honours a custom first day', () => {
+    expect(startOfWeek(now, 1)).toEqual(new Date(2025, 10, 10)); // Monday
+    expect(startOfWeek(now, 6)).toEqual(new Date(2025, 10, 8)); // Saturday
+    expect(startOfWeek(new Date(2025, 10, 9), 1)).toEqual(new Date(2025, 10, 3)); // Sunday → previous Monday
+  });
 });
 
 describe('workoutVolume', () => {
@@ -52,6 +58,11 @@ describe('countWorkouts', () => {
     expect(countWorkouts(list, 'month', now)).toBe(3);
     expect(countWorkouts(list, 'year', now)).toBe(4);
     expect(countWorkouts(list, 'all', now)).toBe(5);
+  });
+
+  it('uses the chosen first day for the week', () => {
+    expect(countWorkouts(list, 'week', now, 1)).toBe(2); // Monday start: Mon 10 + Tue 11
+    expect(countWorkouts(list, 'week', now, 3)).toBe(0); // Wednesday start: week began today at 00:00
   });
 
   it('handles no workouts', () => {

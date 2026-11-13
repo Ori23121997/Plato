@@ -75,7 +75,7 @@ export function Screen({
 }
 
 // ---------- Button ----------
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 export function Button({
   title,
   onPress,
@@ -125,6 +125,7 @@ const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: st
   secondary: { bg: colors.white, fg: colors.black, border: colors.black },
   ghost: { bg: 'transparent', fg: colors.black, border: 'transparent' },
   danger: { bg: colors.white, fg: colors.danger, border: colors.danger },
+  destructive: { bg: colors.danger, fg: colors.white, border: colors.danger },
 };
 
 // ---------- Field ----------

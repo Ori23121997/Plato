@@ -11,11 +11,12 @@ import { YouTubeGuide } from '@/src/components/YouTubeGuide';
 import { formatDuration } from '@/src/lib/stats';
 import { useNow } from '@/src/lib/useNow';
 import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
+import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
 
 export default function Session() {
-  useKeepAwake();
+  const keepAwake = useSettings((s) => s.keepAwake);
   const session = useActiveWorkout((s) => s.session);
   const rest = useActiveWorkout((s) => s.rest);
 
@@ -36,6 +37,7 @@ export default function Session() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+      {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
         <Button small variant="ghost" title="⌄" onPress={() => router.back()} />
         <View style={{ alignItems: 'center' }}>
@@ -164,4 +166,10 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
       <Button small variant="ghost" title={`+ ${he.workout.addSet}`} onPress={() => addSet(ex.key)} />
     </Card>
   );
+}
+
+/** Mounted only while the "keep screen on" setting is enabled (hooks can't be called conditionally). */
+function KeepAwake() {
+  useKeepAwake();
+  return null;
 }

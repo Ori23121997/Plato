@@ -8,6 +8,7 @@ import { Card, Chips, Section, Screen, styles, T } from '@/src/components/ui';
 import { pickAndUploadAvatar } from '@/src/features/profile/avatar';
 import { countWorkouts, formatDate, lastWorkout, StatRange } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
+import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
 
@@ -19,7 +20,8 @@ export default function Profile() {
   const measurements = useData((s) => s.measurements);
   const [uploading, setUploading] = useState(false);
   const [range, setRange] = useState<StatRange>('week');
-  const count = useMemo(() => countWorkouts(workouts, range), [workouts, range]);
+  const weekStart = useSettings((s) => s.weekStart);
+  const count = useMemo(() => countWorkouts(workouts, range, new Date(), weekStart), [workouts, range, weekStart]);
   const last = useMemo(() => lastWorkout(workouts), [workouts]);
 
   const weights = measurements.filter((m) => m.weight_kg != null);

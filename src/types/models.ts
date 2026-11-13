@@ -1,7 +1,8 @@
-// Shapes used by the app. They mirror supabase/migrations/0001_init.sql.
+// Shapes used by the app. They mirror supabase/migrations/.
 
 export type Gender = 'male' | 'female' | 'other' | 'prefer_not';
 export type Level = 'beginner' | 'intermediate' | 'advanced' | 'pro';
+export type Goal = 'muscle' | 'cut' | 'strength';
 export type Muscle = 'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'full_body' | 'cardio';
 
 export interface Profile {
@@ -12,6 +13,7 @@ export interface Profile {
   gender: Gender | null;
   height_cm: number | null;
   level: Level | null;
+  goal: Goal | null;
   avatar_url: string | null;
 }
 

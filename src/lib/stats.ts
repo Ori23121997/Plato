@@ -1,9 +1,9 @@
 import type { Workout } from '../types/models';
 
-/** Start of the week containing `d`. Israeli week: starts on Sunday. */
-export function startOfWeek(d: Date): Date {
+/** Start of the week containing `d`. `weekStart` is 0 = Sunday (the Israeli default) … 6 = Saturday. */
+export function startOfWeek(d: Date, weekStart = 0): Date {
   const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  s.setDate(s.getDate() - s.getDay());
+  s.setDate(s.getDate() - ((s.getDay() - weekStart + 7) % 7));
   return s;
 }
 
@@ -14,11 +14,11 @@ export function workoutVolume(w: Workout): number {
 export type StatRange = 'week' | 'month' | 'year' | 'all';
 
 /** Number of workouts started in the current week / month / year, or ever. */
-export function countWorkouts(workouts: Workout[], range: StatRange, now = new Date()): number {
+export function countWorkouts(workouts: Workout[], range: StatRange, now = new Date(), weekStart = 0): number {
   if (range === 'all') return workouts.length;
   const from =
     range === 'week'
-      ? startOfWeek(now)
+      ? startOfWeek(now, weekStart)
       : range === 'month'
         ? new Date(now.getFullYear(), now.getMonth(), 1)
         : new Date(now.getFullYear(), 0, 1);
