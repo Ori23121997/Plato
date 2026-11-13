@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '../../lib/supabase';
+import { cleanEmail, cleanUsername } from '../../lib/text';
 import { useActiveWorkout } from '../../stores/activeWorkout';
 import { useData } from '../../stores/data';
 import type { Gender, Level, Profile } from '../../types/models';
@@ -22,7 +23,7 @@ export interface SignUpInput {
 }
 
 export async function usernameAvailable(username: string): Promise<boolean> {
-  const { data, error } = await supabase.rpc('username_available', { p_username: username });
+  const { data, error } = await supabase.rpc('username_available', { p_username: cleanUsername(username) });
   if (error) throw error;
   return Boolean(data);
 }
@@ -31,7 +32,7 @@ export async function usernameAvailable(username: string): Promise<boolean> {
 export async function signUpEmail(input: SignUpInput) {
   const { email, password, ...meta } = input;
   const { data, error } = await supabase.auth.signUp({
-    email: email.trim().toLowerCase(),
+    email: cleanEmail(email),
     password,
     options: {
       emailRedirectTo: Linking.createURL('auth-callback'),
@@ -49,12 +50,12 @@ export async function signUpEmail(input: SignUpInput) {
 }
 
 export async function signInEmail(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password });
   if (error) throw error;
 }
 
 export async function resetPassword(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), {
     redirectTo: Linking.createURL('auth-callback'),
   });
   if (error) throw error;

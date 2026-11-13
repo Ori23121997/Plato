@@ -121,19 +121,27 @@ const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: st
 };
 
 // ---------- Field ----------
+/** `ltr`: for emails/usernames/passwords, so typing in RTL mode doesn't inject bidi marks. */
 export function Field({
   label,
   error,
   hint,
+  ltr,
   ...props
-}: TextInputProps & { label?: string; error?: string; hint?: string }) {
+}: TextInputProps & { label?: string; error?: string; hint?: string; ltr?: boolean }) {
   return (
     <View style={{ gap: spacing.xs }}>
       {label ? <T variant="bodyBold">{label}</T> : null}
       <TextInput
         placeholderTextColor={colors.gray}
         {...props}
-        style={[styles.input, error ? { borderColor: colors.danger } : null, props.multiline && { minHeight: 80 }, props.style]}
+        style={[
+          styles.input,
+          error ? { borderColor: colors.danger } : null,
+          props.multiline && { minHeight: 80 },
+          ltr && { writingDirection: 'ltr', textAlign: 'right' }, // "right" = end side under RTL → visually left-aligned LTR text
+          props.style,
+        ]}
       />
       {error ? (
         <T variant="small" style={{ color: colors.danger }}>

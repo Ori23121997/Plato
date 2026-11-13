@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 
 import { Button, Field, Screen, T } from '@/src/components/ui';
 import { resetPassword, signInEmail } from '@/src/features/auth/api';
+import { authErrorMessage } from '@/src/features/auth/errors';
 import { SignInForm, signInSchema } from '@/src/features/auth/validation';
 import { he } from '@/src/strings/he';
 
@@ -23,8 +24,7 @@ export default function SignIn() {
     try {
       await signInEmail(email, password);
     } catch (e) {
-      const msg = e instanceof Error && /invalid/i.test(e.message) ? he.auth.errors.badCredentials : String(e);
-      Alert.alert(he.common.error, msg);
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -37,7 +37,7 @@ export default function SignIn() {
       await resetPassword(email);
       Alert.alert(he.auth.forgotPassword, he.auth.resetSent);
     } catch (e) {
-      Alert.alert(he.common.error, String(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     }
   };
 
@@ -53,6 +53,7 @@ export default function SignIn() {
             value={field.value}
             onChangeText={field.onChange}
             error={errors.email?.message}
+            ltr
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -69,6 +70,7 @@ export default function SignIn() {
             onChangeText={field.onChange}
             error={errors.password?.message}
             secureTextEntry
+            ltr
             autoComplete="current-password"
           />
         )}

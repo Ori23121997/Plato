@@ -7,6 +7,7 @@ import { RaccoonLogo } from '@/src/components/RaccoonLogo';
 import { Button, Screen, T } from '@/src/components/ui';
 import { createProfile, signOut, usernameAvailable } from '@/src/features/auth/api';
 import { useAuth } from '@/src/features/auth/AuthProvider';
+import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { ProfileForm, profileSchema } from '@/src/features/auth/validation';
 import { useData } from '@/src/stores/data';
@@ -47,7 +48,7 @@ export default function CompleteProfile() {
       useData.getState().setProfile(profile);
       await refreshProfile();
     } catch (e) {
-      Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }

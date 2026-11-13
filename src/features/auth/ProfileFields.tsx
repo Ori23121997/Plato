@@ -59,6 +59,7 @@ export function ProfileFields<F extends FieldValues & Base>({
             error={err('username')}
             autoCapitalize="none"
             autoCorrect={false}
+            ltr
             hint={he.auth.errors.usernameFormat}
           />
         )}

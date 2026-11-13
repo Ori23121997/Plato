@@ -6,6 +6,7 @@ import { Alert, Platform, View } from 'react-native';
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
 import { Button, Screen, T } from '@/src/components/ui';
 import { appleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
+import { authErrorMessage } from '@/src/features/auth/errors';
 import { isSupabaseConfigured } from '@/src/lib/supabase';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
@@ -23,7 +24,7 @@ export default function Welcome() {
     try {
       await fn(); // on success AuthProvider routes automatically
     } catch (e) {
-      Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setBusy(null);
     }

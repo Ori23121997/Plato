@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { cleanEmail, cleanUsername } from '../../lib/text';
 import { he } from '../../strings/he';
 
 const e = he.auth.errors;
@@ -17,7 +18,7 @@ const optionalNumber = (min: number, max: number) =>
 
 export const profileFields = {
   full_name: z.string().trim().min(2, e.nameShort).max(80),
-  username: z.string().trim().regex(/^[a-zA-Z0-9_.]{3,24}$/, e.usernameFormat),
+  username: z.string().overwrite(cleanUsername).regex(/^[a-zA-Z0-9_.]{3,24}$/, e.usernameFormat),
   birth_date: z
     .string({ error: e.birthDate })
     .min(1, e.birthDate)
@@ -34,7 +35,7 @@ export type ProfileForm = z.infer<typeof profileSchema>;
 export const signUpSchema = z
   .object({
     ...profileFields,
-    email: z.string().trim().email(e.invalidEmail),
+    email: z.string().overwrite(cleanEmail).email(e.invalidEmail),
     password: z.string().min(8, e.shortPassword),
     confirm: z.string(),
   })
@@ -42,7 +43,7 @@ export const signUpSchema = z
 export type SignUpForm = z.infer<typeof signUpSchema>;
 
 export const signInSchema = z.object({
-  email: z.string().trim().email(e.invalidEmail),
+  email: z.string().overwrite(cleanEmail).email(e.invalidEmail),
   password: z.string().min(1, he.common.required),
 });
 export type SignInForm = z.infer<typeof signInSchema>;

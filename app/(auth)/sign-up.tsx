@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 
 import { Button, Field, Screen, T } from '@/src/components/ui';
 import { signUpEmail, usernameAvailable } from '@/src/features/auth/api';
+import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { SignUpForm, signUpSchema } from '@/src/features/auth/validation';
 import { he } from '@/src/strings/he';
@@ -47,7 +48,7 @@ export default function SignUp() {
       }
       // otherwise AuthProvider picks up the new session and routes into the app
     } catch (e) {
-      Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -66,6 +67,7 @@ export default function SignUp() {
             value={field.value}
             onChangeText={field.onChange}
             error={errors.email?.message}
+            ltr
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -82,6 +84,7 @@ export default function SignUp() {
             onChangeText={field.onChange}
             error={errors.password?.message}
             secureTextEntry
+            ltr
             autoComplete="new-password"
           />
         )}
@@ -96,6 +99,7 @@ export default function SignUp() {
             onChangeText={field.onChange}
             error={errors.confirm?.message}
             secureTextEntry
+            ltr
             autoComplete="new-password"
           />
         )}
