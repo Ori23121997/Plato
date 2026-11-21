@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chips, Field, T, useHeaderOverlap } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
@@ -19,6 +19,7 @@ export default function PickExercise() {
   const [muscle, setMuscle] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
   const overlap = useHeaderOverlap();
+  const { bottom } = useSafeAreaInsets();
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -42,7 +43,7 @@ export default function PickExercise() {
   };
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: bottom }}>
       <FlatList
         data={list}
         keyExtractor={(e) => e.id}
@@ -100,6 +101,6 @@ export default function PickExercise() {
           </View>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }

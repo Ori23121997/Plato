@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDuration } from '../lib/stats';
 import { useNow } from '../lib/useNow';
@@ -13,6 +14,7 @@ import { Button, styles, T } from './ui';
 /** Floating rest countdown. Based on an absolute end time, so it stays right after backgrounding. */
 export function RestTimer() {
   const rest = useActiveWorkout((s) => s.rest);
+  const { bottom } = useSafeAreaInsets();
   const now = useNow(250, rest != null);
   const firedFor = useRef<number | null>(null);
 
@@ -36,7 +38,7 @@ export function RestTimer() {
         position: 'absolute',
         left: spacing.lg,
         right: spacing.lg,
-        bottom: spacing.xxl,
+        bottom: bottom + spacing.lg, // above the home indicator
         backgroundColor: colors.surfaceRaised,
         borderRadius: radius.lg,
         borderWidth: 1,

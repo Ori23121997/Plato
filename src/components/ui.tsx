@@ -14,7 +14,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, font, MAX_FONT_SCALE, radius, spacing } from '../theme';
 import { he } from '../strings/he';
@@ -81,8 +81,15 @@ export function Screen({
 }) {
   const overlap = useHeaderOverlap();
   const headerPad = overlap ? { paddingTop: spacing.lg + overlap } : null;
+  // Padding from the known insets, not <SafeAreaView>: that one can fail to find its provider inside
+  // modals and then pads nothing.
+  const insets = useSafeAreaInsets();
+  const safePad = {
+    paddingTop: edges.includes('top') ? insets.top : 0,
+    paddingBottom: edges.includes('bottom') ? insets.bottom : 0,
+  };
   return (
-    <SafeAreaView edges={edges} style={styles.screen}>
+    <View style={[styles.screen, safePad]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[styles.screenContent, style, headerPad]}
@@ -97,7 +104,7 @@ export function Screen({
       ) : (
         <View style={[styles.screenContent, { flex: 1 }, style, headerPad]}>{children}</View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

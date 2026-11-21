@@ -3,7 +3,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RestTimer } from '@/src/components/RestTimer';
 import { Icon } from '@/src/components/Icon';
@@ -19,6 +19,9 @@ export default function Session() {
   const keepAwake = useSettings((s) => s.keepAwake);
   const session = useActiveWorkout((s) => s.session);
   const rest = useActiveWorkout((s) => s.rest);
+  // Full-screen modal: iOS shows it in a separate view layer where <SafeAreaView> sometimes can't find
+  // its provider and pads nothing (top row under the notch). Pad by the known insets instead.
+  const insets = useSafeAreaInsets();
 
   if (!session) return null;
 
@@ -36,7 +39,15 @@ export default function Session() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.bg,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}>
       {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
         <IconButton icon="down" label={he.a11y.close} color={colors.primary} size={22} onPress={() => router.back()} />
@@ -61,7 +72,7 @@ export default function Session() {
       </KeyboardAvoidingView>
 
       <RestTimer />
-    </SafeAreaView>
+    </View>
   );
 }
 
