@@ -18,7 +18,7 @@ export default function PickExercise() {
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
-  const overlap = useHeaderOverlap();
+  const { overlap, ref, onLayout } = useHeaderOverlap();
   const { bottom } = useSafeAreaInsets();
 
   const list = useMemo(() => {
@@ -43,7 +43,7 @@ export default function PickExercise() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: bottom }}>
+    <View ref={ref} onLayout={onLayout} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: bottom }}>
       <FlatList
         data={list}
         keyExtractor={(e) => e.id}

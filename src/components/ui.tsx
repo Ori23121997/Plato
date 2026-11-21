@@ -1,5 +1,5 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { ReactNode, useContext, useState } from 'react';
+import { ComponentRef, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -55,17 +55,33 @@ export function T({
 const IOS_26_OR_LATER = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26;
 
 /**
- * How far the native header covers the top of this screen's content.
+ * How far the native header actually covers the top of this screen's content, measured.
  *
- * On iOS 26 every stack screen is laid out *under* its navigation bar (react-native-screens), so the
- * content must be pushed down by the header's height. We do it with plain layout padding instead of
- * `contentInsetAdjustmentBehavior="automatic"`: UIKit applies that inset after the screen appears and
- * doesn't move the scroll position, which left the top of a freshly opened screen under the header
- * until you scrolled. 0 for screens without a header (tabs, full-screen session).
+ * On iOS 26 a stack screen may be laid out *under* its navigation bar, or react-native-screens may
+ * already have pushed it below the bar; which one happens has differed between screens, so we
+ * measure: overlap = header bottom − where our view starts on screen. We pad by that with plain
+ * layout padding, never `contentInsetAdjustmentBehavior="automatic"` (UIKit applies that after the
+ * screen appears without moving the scroll position, leaving the top under the header until you
+ * scroll). Attach `ref` and `onLayout` to the screen's root view. 0 for screens without a header.
  */
 export function useHeaderOverlap() {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
-  return IOS_26_OR_LATER ? headerHeight : 0;
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [overlap, setOverlap] = useState(0);
+
+  const measure = useCallback(() => {
+    if (!IOS_26_OR_LATER || !headerHeight) return setOverlap(0);
+    ref.current?.measureInWindow((_x: number, y: number) => setOverlap(Math.max(0, Math.round(headerHeight - y))));
+  }, [headerHeight]);
+
+  // onLayout measures on mount; measure again once open/slide animations have settled (a sheet
+  // measures low while it slides up) and whenever the header height changes.
+  useEffect(() => {
+    const t = setTimeout(measure, 450);
+    return () => clearTimeout(t);
+  }, [measure]);
+
+  return { overlap, ref, onLayout: measure };
 }
 
 export function Screen({
@@ -79,7 +95,7 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   style?: StyleProp<ViewStyle>;
 }) {
-  const overlap = useHeaderOverlap();
+  const { overlap, ref, onLayout } = useHeaderOverlap();
   const headerPad = overlap ? { paddingTop: spacing.lg + overlap } : null;
   // Padding from the known insets, not <SafeAreaView>: that one can fail to find its provider inside
   // modals and then pads nothing.
@@ -89,7 +105,7 @@ export function Screen({
     paddingBottom: edges.includes('bottom') ? insets.bottom : 0,
   };
   return (
-    <View style={[styles.screen, safePad]}>
+    <View ref={ref} onLayout={onLayout} style={[styles.screen, safePad]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[styles.screenContent, style, headerPad]}
