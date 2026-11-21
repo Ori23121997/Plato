@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
+import { Icon } from '@/src/components/Icon';
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
 import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { formatDate } from '@/src/lib/stats';
@@ -40,9 +41,12 @@ export default function WorkoutTab() {
 
       {session ? (
         <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }} onPress={() => router.push('/session')}>
-          <T variant="h2" style={{ color: colors.onPrimary }}>
-            ▶ {he.workout.resume}
-          </T>
+          <View style={styles.row}>
+            <Icon name="play" size={18} color={colors.onPrimary} />
+            <T variant="h2" style={{ color: colors.onPrimary, flexShrink: 1 }}>
+              {he.workout.resume}
+            </T>
+          </View>
           <T style={{ color: colors.onPrimary, opacity: 0.75 }}>{session.program_name}</T>
         </Card>
       ) : null}
@@ -60,7 +64,7 @@ export default function WorkoutTab() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <T variant="h2">{p.nickname}</T>
                   <T variant="small" muted>
-                    {p.exercises.length} תרגילים · {last ? `${he.profile.lastWorkout}: ${formatDate(last)}` : he.profile.never}
+                    {he.count.exercises(p.exercises.length)} · {last ? `${he.profile.lastWorkout}: ${formatDate(last)}` : he.profile.never}
                   </T>
                 </View>
                 <Button small title={he.workout.start} onPress={() => start(p)} />

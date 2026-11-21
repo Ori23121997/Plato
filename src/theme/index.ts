@@ -16,6 +16,9 @@ export const colors = {
   shadow: '#000000',
 } as const; // logo colors live in src/components/raccoonLogoSvg.ts
 
+/** iOS "Larger Text" can grow text at most this much, so layouts can't blow past the screen. */
+export const MAX_FONT_SCALE = 1.3;
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 

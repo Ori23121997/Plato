@@ -22,6 +22,26 @@ export const he = {
     confirmDelete: 'בטוח שרוצים למחוק?',
     offline: 'אין חיבור – השינויים יסונכרנו כשהחיבור יחזור',
     pendingSync: 'ממתין לסנכרון',
+    notFound: 'העמוד לא נמצא',
+    backHome: 'חזרה לבית',
+    supabaseMissing: 'חסרים פרטי Supabase בקובץ ‎.env (ראו ‎.env.example)',
+    copySuffix: '(עותק)',
+  },
+  // Counts with correct Hebrew singular ("תרגיל אחד") vs plural ("3 תרגילים").
+  count: {
+    exercises: (n: number) => (n === 1 ? 'תרגיל אחד' : `${n} תרגילים`),
+    sets: (n: number) => (n === 1 ? 'סט אחד' : `${n} סטים`),
+  },
+  // Screen-reader (VoiceOver) labels for icon-only buttons.
+  a11y: {
+    close: 'סגירה',
+    moreActions: 'פעולות נוספות',
+    deleteWorkout: 'מחיקת אימון',
+    removeExercise: 'הסרת תרגיל',
+    decrease: 'הפחתה',
+    increase: 'הוספה',
+    completeSet: (n: number) => `סימון סט ${n} כבוצע`,
+    editMeasure: (label: string) => `עריכת ${label}`,
   },
   auth: {
     welcomeTitle: 'ברוכים הבאים ל-RaccoonReps',
@@ -144,6 +164,9 @@ export const he = {
     noExercises: 'הוסיפו לפחות תרגיל אחד',
     moveUp: 'למעלה',
     moveDown: 'למטה',
+    pickExercise: 'בחירת תרגיל',
+    noMatch: 'לא נמצא תרגיל',
+    customHint: 'כתבו את שם התרגיל בשדה החיפוש ובחרו קבוצת שריר',
   },
   workout: {
     start: 'התחלת אימון',
@@ -168,6 +191,9 @@ export const he = {
     volume: 'נפח',
     restDoneTitle: 'המנוחה נגמרה 🦝',
     restDoneBody: 'יאללה, לסט הבא!',
+    markOneSet: 'סמנו לפחות סט אחד כדי לשמור',
+    quickNotes: ['קשה 💪', 'להוסיף משקל', 'אימון מעולה', 'עייף היום'],
+    lastTimeSummary: (sets: string, reps: string) => `${sets}, עד ${reps}`,
   },
   history: {
     title: 'היסטוריה',

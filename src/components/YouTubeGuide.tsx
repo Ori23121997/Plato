@@ -24,7 +24,8 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
       <Button
         small={small}
         variant="secondary"
-        title={`▶ ${he.programs.watchGuide}`}
+        icon="play"
+        title={he.programs.watchGuide}
         onPress={() => (id ? setOpen(true) : Linking.openURL(url))}
       />
       {id ? (

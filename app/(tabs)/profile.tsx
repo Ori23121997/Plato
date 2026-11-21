@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 
+import { Icon } from '@/src/components/Icon';
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
 import { Card, Chips, Section, Screen, T } from '@/src/components/ui';
 import { WeightChart } from '@/src/components/WeightChart';
@@ -155,10 +156,16 @@ function StatTile({ label, value }: { label: string; value: number }) {
 
 function MeasureCard({ label, value, unit, onPress }: { label: string; value: number | null; unit: string; onPress: () => void }) {
   return (
-    <Card style={{ flex: 1 }} onPress={onPress}>
-      <T variant="small" muted>
-        {label} · {he.common.edit} ✎
-      </T>
+    <Card
+      style={{ flex: 1 }}
+      onPress={onPress}
+      accessibilityLabel={`${he.a11y.editMeasure(label)}: ${value != null ? `${value} ${unit}` : he.settings.notSet}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        <T variant="small" muted style={{ flexShrink: 1 }}>
+          {label}
+        </T>
+        <Icon name="edit" size={12} color={colors.textMuted} />
+      </View>
       <T variant="h2">{value != null ? `${value} ${unit}` : '—'}</T>
     </Card>
   );

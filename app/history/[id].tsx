@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
-import { Button, Card, Field, Screen, styles, T } from '@/src/components/ui';
+import { Button, Card, Field, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
 import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
@@ -57,7 +57,7 @@ export default function WorkoutDetail() {
             </>
           ) : (
             <Pressable onPress={() => setEditing(true)}>
-              <T muted={!w.note}>{w.note ? `📝 ${w.note}` : `+ ${he.history.addNote}`}</T>
+              {w.note ? <IconLine icon="note" text={w.note} /> : <T muted>+ {he.history.addNote}</T>}
             </Pressable>
           )}
         </Card>
@@ -75,11 +75,7 @@ export default function WorkoutDetail() {
                     {s.reps ?? '-'} × {s.weight_kg ?? 0} {he.common.kg}
                   </T>
                 </View>
-                {s.note ? (
-                  <T variant="small" muted>
-                    📝 {s.note}
-                  </T>
-                ) : null}
+                {s.note ? <IconLine icon="note" text={s.note} small muted /> : null}
               </Pressable>
             ))}
           </Card>

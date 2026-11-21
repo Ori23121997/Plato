@@ -8,8 +8,6 @@ import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 
-const quickNotes = ['קשה 💪', 'להוסיף משקל', 'אימון מעולה', 'עייף היום'];
-
 export default function Finish() {
   const [note, setNote] = useState('');
   const preview = useMemo(() => useActiveWorkout.getState().buildWorkout(null), []);
@@ -44,7 +42,7 @@ export default function Finish() {
         multiline
       />
       <View style={[styles.row, { flexWrap: 'wrap' }]}>
-        {quickNotes.map((q) => (
+        {he.workout.quickNotes.map((q) => (
           <Button key={q} small variant="secondary" title={q} onPress={() => setNote((n) => (n ? `${n}, ${q}` : q))} />
         ))}
       </View>
@@ -52,7 +50,7 @@ export default function Finish() {
       <Button title={he.workout.saveToHistory} onPress={save} disabled={setsDone === 0} />
       {setsDone === 0 ? (
         <T variant="small" muted center>
-          סמנו לפחות סט אחד כדי לשמור
+          {he.workout.markOneSet}
         </T>
       ) : null}
       <Button variant="ghost" title={he.common.cancel} onPress={() => router.back()} />

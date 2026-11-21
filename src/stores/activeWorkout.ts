@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { newId } from '../lib/id';
 import { cancelNotification, scheduleRestDone } from '../lib/notifications';
+import { he } from '../strings/he';
 import type { Exercise, Program, Workout } from '../types/models';
 
 export interface LiveSet {
@@ -59,7 +60,7 @@ interface ActiveWorkoutState {
   clear: () => void;
 }
 
-const fmtKg = (w: number | null) => (w == null ? '' : ` × ${w} ק"ג`);
+const fmtKg = (w: number | null) => (w == null ? '' : ` × ${w} ${he.common.kg}`);
 const fmtReps = (min: number | null, max: number | null) =>
   min == null && max == null ? '' : min === max || max == null ? `${min}` : `${min}–${max}`;
 
@@ -69,7 +70,10 @@ function lastTimeSummary(exerciseId: string, history: Workout[]): { text: string
     const sets = w.sets.filter((s) => s.exercise_id === exerciseId && s.completed);
     if (sets.length) {
       const top = sets.reduce((a, b) => ((b.weight_kg ?? 0) > (a.weight_kg ?? 0) ? b : a));
-      return { text: `${sets.length} סטים, עד ${top.reps ?? '-'}${fmtKg(top.weight_kg)}`, weight: top.weight_kg };
+      return {
+        text: he.workout.lastTimeSummary(he.count.sets(sets.length), `${top.reps ?? '-'}${fmtKg(top.weight_kg)}`),
+        weight: top.weight_kg,
+      };
     }
   }
   return null;

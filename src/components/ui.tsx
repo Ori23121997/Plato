@@ -14,7 +14,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font, radius, spacing } from '../theme';
+import { colors, font, MAX_FONT_SCALE, radius, spacing } from '../theme';
+import { he } from '../strings/he';
+import { Icon, IconName } from './Icon';
 import { RaccoonLogo } from './RaccoonLogo';
 
 // ---------- Text ----------
@@ -36,6 +38,7 @@ export function T({
   return (
     <Text
       numberOfLines={numberOfLines}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       style={[
         font[variant],
         { color: muted ? colors.textMuted : colors.text, textAlign: center ? 'center' : 'left' },
@@ -95,7 +98,8 @@ export function Button({
   variant?: ButtonVariant;
   loading?: boolean;
   disabled?: boolean;
-  icon?: ReactNode;
+  /** Shown before the title, tinted like the text. */
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 }) {
@@ -103,6 +107,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
@@ -117,11 +123,53 @@ export function Button({
         <ActivityIndicator color={v.fg} />
       ) : (
         <View style={[styles.row, { maxWidth: '100%' }]}>
-          {icon}
+          {icon ? <Icon name={icon} color={v.fg} size={small ? 14 : 16} /> : null}
           {/* shrink + wrap so long titles never push past the screen edge */}
-          <Text style={[small ? font.body : font.bodyBold, { color: v.fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[small ? font.body : font.bodyBold, { color: v.fg, flexShrink: 1, textAlign: 'center' }]}>
+            {title}
+          </Text>
         </View>
       )}
+    </Pressable>
+  );
+}
+
+// ---------- IconButton ----------
+/** Icon-only button. `label` is required: it's what VoiceOver reads, since there's no visible text. */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+  color = colors.text,
+  size = 20,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  color?: string;
+  size?: number;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      hitSlop={8}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 36,
+        height: 36,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 18,
+        opacity: disabled ? 0.25 : pressed ? 0.6 : 1,
+      })}>
+      <Icon name={icon} color={color} size={size} />
     </Pressable>
   );
 }
@@ -154,6 +202,8 @@ export function Field({
         placeholderTextColor={colors.placeholder}
         keyboardAppearance="dark"
         selectionColor={colors.primary}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        accessibilityLabel={label ?? props.placeholder}
         {...props}
         onFocus={(e) => {
           setFocused(true);
@@ -186,10 +236,20 @@ export function Field({
 }
 
 // ---------- Card ----------
-export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+export function Card({
+  children,
+  style,
+  onPress,
+  accessibilityLabel,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+}) {
   if (onPress)
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }, style]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }, style]}>
         {children}
       </Pressable>
     );
@@ -215,9 +275,11 @@ export function Chips<K extends string>({
         return (
           <Pressable
             key={o.key}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
             onPress={() => onChange(active && allowNone ? null : o.key)}
             style={[styles.chip, active && styles.chipActive]}>
-            <Text style={[font.small, { color: active ? colors.onPrimary : colors.text, fontWeight: '600' }]}>{o.label}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[font.small,{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -246,10 +308,17 @@ export function Stepper({
   const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n * 100) / 100));
   return (
     <View style={styles.stepper}>
-      <Pressable hitSlop={8} style={styles.stepBtn} onPress={() => onChange(clamp((value ?? 0) - step))}>
-        <Text style={styles.stepTxt}>−</Text>
+      <Pressable
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`${he.a11y.decrease}${suffix ? ` ${suffix}` : ''}`}
+        style={styles.stepBtn}
+        onPress={() => onChange(clamp((value ?? 0) - step))}>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepTxt}>−</Text>
       </Pressable>
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        accessibilityLabel={suffix}
         value={value == null ? '' : String(value)}
         onChangeText={(t) => {
           const clean = t.replace(',', '.').replace(/[^0-9.]/g, '');
@@ -265,9 +334,29 @@ export function Stepper({
         style={styles.stepInput}
       />
       {suffix ? <T variant="small" muted>{suffix}</T> : null}
-      <Pressable hitSlop={8} style={styles.stepBtn} onPress={() => onChange(clamp((value ?? 0) + step))}>
-        <Text style={styles.stepTxt}>+</Text>
+      <Pressable
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`${he.a11y.increase}${suffix ? ` ${suffix}` : ''}`}
+        style={styles.stepBtn}
+        onPress={() => onChange(clamp((value ?? 0) + step))}>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepTxt}>+</Text>
       </Pressable>
+    </View>
+  );
+}
+
+// ---------- IconLine ----------
+/** A small icon before a line of text that wraps (notes, pinned plan notes). */
+export function IconLine({ icon, text, small, muted }: { icon: IconName; text: string; small?: boolean; muted?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs }}>
+      <View style={{ paddingTop: small ? 2 : 3 }}>
+        <Icon name={icon} size={small ? 12 : 14} color={colors.textMuted} />
+      </View>
+      <T variant={small ? 'small' : 'body'} muted={muted} style={{ flex: 1 }}>
+        {text}
+      </T>
     </View>
   );
 }
@@ -290,7 +379,9 @@ export function Section({ title, children, right }: { title: string; children: R
 export function Empty({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxl }}>
-      <RaccoonLogo size={72} />
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <RaccoonLogo size={72} />
+      </View>
       <T muted center>
         {text}
       </T>

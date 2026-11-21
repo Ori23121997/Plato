@@ -75,7 +75,7 @@ export default function PickExercise() {
         )}
         ListEmptyComponent={
           <T muted center style={{ paddingVertical: spacing.xl }}>
-            {exercises.length === 0 ? he.common.loading : 'לא נמצא תרגיל'}
+            {exercises.length === 0 ? he.common.loading : he.programs.noMatch}
           </T>
         }
         ListFooterComponent={
@@ -92,7 +92,7 @@ export default function PickExercise() {
             )}
             {creating && !q.trim() ? (
               <T variant="small" muted center>
-                כתבו את שם התרגיל בשדה החיפוש ובחרו קבוצת שריר
+                {he.programs.customHint}
               </T>
             ) : null}
           </View>

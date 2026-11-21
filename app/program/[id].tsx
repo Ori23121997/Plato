@@ -1,8 +1,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import { Alert, Switch, View } from 'react-native';
 
-import { Button, Card, Field, Screen, Stepper, styles, T } from '@/src/components/ui';
+import { Button, Card, Field, IconButton, Screen, Stepper, styles, T } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
 import { he } from '@/src/strings/he';
@@ -92,9 +92,9 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
           {index + 1}. {exercise?.name_he ?? '—'}
         </T>
         <View style={styles.row}>
-          <IconBtn label="▲" disabled={index === 0} onPress={() => moveExercise(pe.id, -1)} />
-          <IconBtn label="▼" disabled={index === count - 1} onPress={() => moveExercise(pe.id, 1)} />
-          <IconBtn label="✕" danger onPress={() => removeExercise(pe.id)} />
+          <IconButton icon="up" label={he.programs.moveUp} disabled={index === 0} onPress={() => moveExercise(pe.id, -1)} />
+          <IconButton icon="down" label={he.programs.moveDown} disabled={index === count - 1} onPress={() => moveExercise(pe.id, 1)} />
+          <IconButton icon="close" label={he.a11y.removeExercise} color={colors.danger} onPress={() => removeExercise(pe.id)} />
         </View>
       </View>
 
@@ -107,7 +107,7 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
         />
       </Row>
       <Row label={he.programs.perSet}>
-        <Switch value={perSet} onValueChange={togglePerSet} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
+        <Switch accessibilityLabel={he.programs.perSet} value={perSet} onValueChange={togglePerSet} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
       </Row>
 
       {perSet ? (
@@ -156,7 +156,7 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
       )}
 
       <Row label={he.programs.timer}>
-        <Switch value={pe.timer_enabled} onValueChange={(v) => u({ timer_enabled: v })} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
+        <Switch accessibilityLabel={he.programs.timer} value={pe.timer_enabled} onValueChange={(v) => u({ timer_enabled: v })} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
       </Row>
       {pe.timer_enabled ? (
         <Row label={`${he.programs.rest} (${he.common.sec})`}>
@@ -188,15 +188,5 @@ function Row({ label, children, stacked }: { label: string; children: React.Reac
       <T style={{ flexShrink: 1 }}>{label}</T>
       {children}
     </View>
-  );
-}
-
-function IconBtn({ label, onPress, disabled, danger }: { label: string; onPress: () => void; disabled?: boolean; danger?: boolean }) {
-  return (
-    <Pressable hitSlop={6} disabled={disabled} onPress={onPress} style={{ padding: 6, opacity: disabled ? 0.25 : 1 }}>
-      <T variant="bodyBold" style={danger ? { color: colors.danger } : undefined}>
-        {label}
-      </T>
-    </Pressable>
   );
 }

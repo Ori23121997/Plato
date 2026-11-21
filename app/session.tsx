@@ -6,13 +6,14 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RestTimer } from '@/src/components/RestTimer';
-import { Button, Card, Stepper, styles, T } from '@/src/components/ui';
+import { Icon } from '@/src/components/Icon';
+import { Button, Card, IconButton, IconLine, Stepper, styles, T } from '@/src/components/ui';
 import { formatDuration } from '@/src/lib/stats';
 import { useNow } from '@/src/lib/useNow';
 import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
-import { colors, spacing } from '@/src/theme';
+import { colors, MAX_FONT_SCALE, spacing } from '@/src/theme';
 
 export default function Session() {
   const keepAwake = useSettings((s) => s.keepAwake);
@@ -38,7 +39,7 @@ export default function Session() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
-        <Button small variant="ghost" title="⌄" onPress={() => router.back()} />
+        <IconButton icon="down" label={he.a11y.close} color={colors.primary} size={22} onPress={() => router.back()} />
         <View style={{ alignItems: 'center', flex: 1 }}>
           <T variant="bodyBold" center numberOfLines={1}>
             {session.program_name}
@@ -92,7 +93,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           {he.workout.lastTime}: {ex.last}
         </T>
       ) : null}
-      {ex.notes ? <T variant="small">📝 {ex.notes}</T> : null}
+      {ex.notes ? <IconLine icon="note" text={ex.notes} small /> : null}
 
       {ex.sets.map((s, i) => (
         <View key={s.id} style={{ gap: spacing.xs, opacity: s.completed ? 0.55 : 1 }}>
@@ -120,6 +121,9 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
             )}
             <Pressable
               hitSlop={8}
+              accessibilityRole="checkbox"
+              accessibilityLabel={he.a11y.completeSet(i + 1)}
+              accessibilityState={{ checked: s.completed }}
               onPress={() => {
                 void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 toggleSet(ex.key, s.id);
@@ -134,9 +138,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <T variant="bodyBold" style={{ color: colors.onPrimary }}>
-                {s.completed ? '✓' : ''}
-              </T>
+              {s.completed ? <Icon name="check" size={18} color={colors.onPrimary} /> : null}
             </Pressable>
           </View>
           {s.extra ? (
@@ -159,15 +161,15 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
             </View>
           ) : null}
           {s.planNote ? (
-            <T variant="small" muted>
-              📌 {s.planNote}
-            </T>
+            <IconLine icon="pin" text={s.planNote} small muted />
           ) : null}
           {noteFor === s.id || s.note ? (
             <TextInput
               autoFocus={noteFor === s.id && !s.note}
               placeholder={he.programs.setNote}
               placeholderTextColor={colors.placeholder}
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              accessibilityLabel={he.programs.setNote}
               keyboardAppearance="dark"
               selectionColor={colors.primary}
               value={s.note ?? ''}

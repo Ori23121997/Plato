@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
+import { Icon } from '@/src/components/Icon';
+import { Card, Empty, IconButton, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
 import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
+import { colors } from '@/src/theme';
 
 export default function History() {
   const workouts = useData((s) => s.workouts);
@@ -15,9 +17,12 @@ export default function History() {
     <Screen>
       <T variant="title">{he.history.title}</T>
       {pending > 0 ? (
-        <T variant="small" muted>
-          ⟳ {he.common.pendingSync} ({pending})
-        </T>
+        <View style={styles.row}>
+          <Icon name="sync" size={13} color={colors.textMuted} />
+          <T variant="small" muted>
+            {he.common.pendingSync} ({pending})
+          </T>
+        </View>
       ) : null}
 
       {workouts.length === 0 ? (
@@ -34,12 +39,12 @@ export default function History() {
                     {formatDate(w.started_at)} · {formatDuration(w.duration_sec)}
                   </T>
                 </View>
-                <Button small variant="ghost" title="🗑" onPress={() => confirmDeleteWorkout(w)} />
+                <IconButton icon="trash" label={he.a11y.deleteWorkout} color={colors.textMuted} onPress={() => confirmDeleteWorkout(w)} />
               </View>
               <T variant="small" muted>
-                {exerciseCount} תרגילים · {w.sets.length} סטים · {Math.round(workoutVolume(w))} {he.common.kg}
+                {he.count.exercises(exerciseCount)} · {he.count.sets(w.sets.length)} · {Math.round(workoutVolume(w))} {he.common.kg}
               </T>
-              {w.note ? <T>📝 {w.note}</T> : null}
+              {w.note ? <IconLine icon="note" text={w.note} /> : null}
             </Card>
           );
         })

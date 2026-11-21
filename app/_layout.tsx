@@ -78,9 +78,9 @@ function RootNav() {
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="program/[id]" options={{ title: '' }} />
-        <Stack.Screen name="program/pick-exercise" options={{ presentation: 'modal', title: 'בחירת תרגיל' }} />
+        <Stack.Screen name="program/pick-exercise" options={{ presentation: 'modal', title: he.programs.pickExercise }} />
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="finish" options={{ presentation: 'modal', title: 'סיכום אימון' }} />
+        <Stack.Screen name="finish" options={{ presentation: 'modal', title: he.workout.summary }} />
         <Stack.Screen name="history/[id]" options={{ title: '' }} />
         <Stack.Screen name="settings/index" options={{ title: he.profile.settings }} />
         <Stack.Screen name="settings/level" options={{ title: he.settings.level }} />
@@ -89,7 +89,7 @@ function RootNav() {
         <Stack.Screen name="settings/account" options={{ title: he.settings.account }} />
         <Stack.Screen name="settings/change-email" options={{ title: he.settings.changeEmail }} />
         <Stack.Screen name="settings/change-password" options={{ title: he.settings.changePassword }} />
-        <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: 'עריכת פרופיל' }} />
+        <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: he.profile.editProfile }} />
       </Stack.Protected>
     </Stack>
   );

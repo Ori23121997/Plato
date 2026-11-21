@@ -33,7 +33,9 @@ export default function Welcome() {
   return (
     <Screen style={{ flexGrow: 1, justifyContent: 'center' }} edges={['top', 'bottom']}>
       <View style={{ alignItems: 'center', gap: spacing.md, marginBottom: spacing.xxl }}>
-        <RaccoonLogo size={150} />
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <RaccoonLogo size={150} />
+        </View>
         <T variant="title" center>
           {he.appName}
         </T>
@@ -44,7 +46,7 @@ export default function Welcome() {
 
       {!isSupabaseConfigured ? (
         <T center style={{ color: colors.danger }}>
-          חסרים פרטי Supabase בקובץ ‎.env (ראו ‎.env.example)
+          {he.common.supabaseMissing}
         </T>
       ) : null}
 

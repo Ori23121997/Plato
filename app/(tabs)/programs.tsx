@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
-import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
+import { Button, Card, Empty, IconButton, Screen, styles, T } from '@/src/components/ui';
 import { clone, newId } from '@/src/lib/id';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
-import { spacing } from '@/src/theme';
+import { colors, spacing } from '@/src/theme';
 import type { Program } from '@/src/types/models';
 
 export default function Programs() {
@@ -18,7 +18,7 @@ export default function Programs() {
     saveProgram({
       ...clone(p),
       id: newId(),
-      nickname: `${p.nickname} (עותק)`,
+      nickname: `${p.nickname} ${he.common.copySuffix}`,
       exercises: p.exercises.map((e) => ({ ...clone(e), id: newId() })),
     });
 
@@ -55,10 +55,10 @@ export default function Programs() {
               <T variant="h2" style={{ flex: 1 }}>
                 {p.nickname}
               </T>
-              <Button small variant="ghost" title="⋯" onPress={() => onLongPress(p)} />
+              <IconButton icon="more" label={`${he.a11y.moreActions}: ${p.nickname}`} color={colors.primary} onPress={() => onLongPress(p)} />
             </View>
             <T muted>
-              {p.exercises.length} תרגילים · {p.exercises.reduce((n, e) => n + e.sets, 0)} סטים
+              {he.count.exercises(p.exercises.length)} · {he.count.sets(p.exercises.reduce((n, e) => n + e.sets, 0))}
             </T>
             <T variant="small" muted>
               {p.exercises.slice(0, 4).map((e) => nameOf(e.exercise_id)).join(' · ')}
