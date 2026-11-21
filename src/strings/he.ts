@@ -167,6 +167,10 @@ export const he = {
     pickExercise: 'בחירת תרגיל',
     noMatch: 'לא נמצא תרגיל',
     customHint: 'כתבו את שם התרגיל בשדה החיפוש ובחרו קבוצת שריר',
+    setsAndReps: 'סטים, חזרות ומשקל',
+    removeExercise: 'הסרת תרגיל',
+    tapToEdit: 'הקישו על תרגיל כדי לקבוע סטים, חזרות ומשקל',
+    exerciseActions: 'פעולות לתרגיל',
   },
   workout: {
     start: 'התחלת אימון',

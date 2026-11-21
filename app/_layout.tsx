@@ -78,6 +78,7 @@ function RootNav() {
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="program/[id]" options={{ title: '' }} />
+        <Stack.Screen name="program/exercise" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen name="program/pick-exercise" options={{ presentation: 'modal', title: he.programs.pickExercise }} />
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="finish" options={{ presentation: 'modal', title: he.workout.summary }} />

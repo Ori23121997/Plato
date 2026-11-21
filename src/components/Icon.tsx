@@ -15,6 +15,8 @@ const icons = {
   play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
   sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
+  // The app is always RTL, so "forward" points left.
+  forward: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof icons;
