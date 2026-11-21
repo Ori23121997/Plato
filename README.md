@@ -56,7 +56,7 @@ The first launch switches the app to RTL and reloads it once.
 - `app/`: screens (Expo Router). The tabs are `profile`, `programs`, `workout` and `history`. `session.tsx` is the live workout, and `finish.tsx` is the summary and note.
 - `src/stores/data.ts`: the **device is the source of truth**. Every change updates the local store right away and is queued in an **outbox**. `sync()` pushes the queue to Supabase when online, then pulls fresh data. IDs are generated on the device, so retries are safe.
 - `src/stores/activeWorkout.ts`: the running workout, persisted, so killing the app never loses it. It also handles the rest timer and its local notification.
-- `src/lib/sync/outbox.ts`: replays queued writes. It stops on a network error and drops writes the server permanently rejects.
+- `src/lib/sync/outbox.ts`: replays queued writes. It stops on a network error. Writes the server rejects are kept in a separate `failed` list, retried on every sync and shown to the user (retry / discard) instead of being dropped.
 - `src/strings/he.ts`: all UI text. `src/theme`: black and white raccoon palette.
 - `supabase/`: schema, Row Level Security (each user sees only their own rows), sign-up trigger, account-deletion RPC, exercise seed.
 

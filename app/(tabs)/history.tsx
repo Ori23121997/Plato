@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { SyncProblem } from '@/src/components/SyncProblem';
 import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
 import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
@@ -19,6 +20,7 @@ export default function History() {
           ⟳ {he.common.pendingSync} ({pending})
         </T>
       ) : null}
+      <SyncProblem />
 
       {workouts.length === 0 ? (
         <Empty text={he.history.empty} />

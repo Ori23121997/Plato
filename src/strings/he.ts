@@ -23,6 +23,13 @@ export const he = {
     offline: 'אין חיבור – השינויים יסונכרנו כשהחיבור יחזור',
     pendingSync: 'ממתין לסנכרון',
   },
+  syncProblem: {
+    title: 'יש שינויים שהשרת לא קיבל',
+    body: 'הם שמורים בטלפון, וננסה לשלוח אותם שוב בכל סנכרון.',
+    retry: 'לנסות שוב',
+    discard: 'לוותר על השינויים',
+    discardConfirm: 'השינויים האלה יימחקו מהטלפון והנתונים יחזרו לגרסה שבשרת. להמשיך?',
+  },
   auth: {
     welcomeTitle: 'ברוכים הבאים ל-RaccoonReps',
     continueApple: 'המשך עם Apple',

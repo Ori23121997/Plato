@@ -1,5 +1,5 @@
 import type { Profile, Program, Workout } from '../../types/models';
-import { useData } from '../data';
+import { failedItemCount, useData } from '../data';
 
 // ---------- fake Supabase ----------
 // Writes (upsert / update / delete) are recorded and resolve with the next queued result.
@@ -434,15 +434,111 @@ describe('sync', () => {
     expect(store().outbox).toEqual([]);
   });
 
-  // Documents current behaviour so it is a conscious choice: an op the server rejects (has an error
-  // code) is dropped, and the next pull then replaces local data with the server's, so the item vanishes.
-  it('a program the server rejects is dropped from the queue and disappears at the next pull', async () => {
-    mockWriteResults.push({ error: { message: 'violates foreign key', code: '23503' } });
+});
+
+// Regression: a change the server refused used to be dropped from the queue, and the next pull then
+// replaced local data with the server's, so the program / workout vanished without a message.
+describe('changes the server rejects', () => {
+  const REJECTED = { error: { message: 'violates foreign key', code: '23503' } };
+  const serverProgram = (nickname: string) => ({ id: 'p1', nickname, notes: null, updated_at: '2026-01-01', program_exercises: [] });
+  const failedRefs = () => [...new Set(store().failed.map((o) => o.ref))];
+
+  it('are kept (not dropped), and the item stays on the phone through the pull', async () => {
+    mockWriteResults.push(REJECTED);
     store().saveProgram(program());
-    expect(store().programs).toHaveLength(1);
     await settle();
 
     expect(store().outbox).toEqual([]);
-    expect(store().programs).toEqual([]);
+    expect(store().failed.map((o) => `${o.kind}:${o.table}`)).toEqual([
+      'upsert:programs',
+      'delete:program_exercises',
+      'upsert:program_exercises',
+      'upsert:program_sets',
+    ]);
+    expect(store().failed[0].error).toBe('violates foreign key');
+    expect(writesTo('programs')).toHaveLength(1); // the held ops were never sent
+    expect(mockReads).toContain('programs'); // the pull still ran...
+    expect(store().programs.map((p) => p.nickname)).toEqual(['Push A']); // ...and kept the program
+    expect(failedItemCount(store().failed)).toBe(1);
+  });
+
+  it('are retried at the next sync and cleared once the server accepts them', async () => {
+    mockWriteResults.push(REJECTED);
+    store().saveProgram(program());
+    await settle();
+
+    mockServer.programs = [serverProgram('Push A')];
+    await store().sync();
+
+    expect(writesTo('programs')).toHaveLength(2);
+    expect(store().failed).toEqual([]);
+    expect(store().programs.map((p) => p.updated_at)).toEqual(['2026-01-01']); // server data again
+  });
+
+  it('keep the local version even when the server has an older one, while other items update', async () => {
+    mockServer.workouts = [
+      { ...workout, note: 'ישן', user_id: 'u1', workout_sets: [] },
+      { ...workout, id: 'w2', started_at: '2026-11-19T10:00:00.000Z', user_id: 'u1', workout_sets: [] },
+    ];
+    mockWriteResults.push(NETWORK_DOWN);
+    store().addWorkout(workout);
+    await settle();
+
+    mockWriteResults.push(REJECTED); // the workout upsert is refused, its sets are held
+    await store().sync();
+
+    expect(failedRefs()).toEqual(['workout:w1']);
+    expect(store().workouts.map((w) => [w.id, w.note])).toEqual([
+      ['w1', 'אימון טוב'], // local version, newest first
+      ['w2', 'אימון טוב'], // came from the server
+    ]);
+  });
+
+  it('later changes to the same item wait behind the rejected one, so they arrive in order', async () => {
+    mockServer.programs = [serverProgram('server copy')];
+    mockWriteResults.push(REJECTED);
+    store().saveProgram(program());
+    await settle();
+
+    mockWriteResults.push(REJECTED); // the retried save is refused again
+    store().deleteProgram('p1');
+    await settle();
+
+    expect(writesTo('programs')).toHaveLength(2); // the save was retried first
+    expect(writesTo('programs', 'delete')).toHaveLength(0); // held: the save must go first
+    expect(store().outbox).toEqual([]);
+    expect(store().failed.at(-1)).toMatchObject({ kind: 'delete', table: 'programs', value: 'p1' });
+    expect(store().programs).toEqual([]); // stays deleted on the phone although the server has it
+  });
+
+  it('a rejected profile change keeps the local profile', async () => {
+    store().setProfile(profile);
+    mockServer.profiles = [{ ...profile, goal: null }];
+    mockWriteResults.push({ error: { message: 'column "goal" does not exist', code: 'PGRST204' } }); // migration not run
+    store().updateProfile({ goal: 'cut' });
+    await settle();
+
+    expect(failedRefs()).toEqual(['profile']);
+    expect(store().profile?.goal).toBe('cut');
+  });
+
+  it('discarding gives up on them and the next pull restores the server version', async () => {
+    mockServer.programs = [serverProgram('server copy')];
+    mockWriteResults.push(REJECTED);
+    store().saveProgram(program());
+    await settle();
+    expect(store().programs[0].nickname).toBe('Push A');
+
+    store().discardFailed();
+    await settle();
+
+    expect(store().failed).toEqual([]);
+    expect(store().programs.map((p) => p.nickname)).toEqual(['server copy']);
+  });
+
+  it('a new user never inherits them', () => {
+    useData.setState({ failed: [{ id: 'x', kind: 'delete', table: 'workouts', column: 'id', value: 'w1', error: 'e' }] });
+    store().bindUser('u2');
+    expect(store().failed).toEqual([]);
   });
 });

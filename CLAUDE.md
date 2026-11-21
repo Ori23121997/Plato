@@ -14,7 +14,7 @@ RaccoonReps: Hebrew-only (forced RTL) iOS gym tracker. Expo SDK 58 + Expo Router
 
 ## Architecture
 - `app/`: routes. Auth gating is in `app/_layout.tsx` via `Stack.Protected` on `useAuth().status` (`signedOut` | `needsProfile` | `ready`).
-- `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth. Mutations update local state, then `enqueue(...)` ops to the outbox; `sync()` = flush outbox, then pull (only when the outbox is empty). New tables need row mappers there.
+- `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth. Mutations update local state, then `enqueue(...)` ops to the outbox; `sync()` = flush outbox, then pull (only when the outbox is empty). New tables need row mappers there. Every op carries a `ref` (`"workout:<id>"`, `"profile"`, …). Ops the server rejects move to `failed`: they are retried first on every sync, they hold back later ops with the same `ref`, the pull keeps the local version of their items, and `SyncProblem` shows a retry/discard banner. New mutations must pass a `ref` to `enqueue`.
 - `src/stores/activeWorkout.ts`: live workout plus the rest timer (absolute `endsAt`, plus a local notification).
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
 - `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.

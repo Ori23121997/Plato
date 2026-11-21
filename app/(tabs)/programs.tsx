@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
+import { SyncProblem } from '@/src/components/SyncProblem';
 import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { clone, newId } from '@/src/lib/id';
 import { useData } from '@/src/stores/data';
@@ -45,6 +46,7 @@ export default function Programs() {
         </T>
         <Button small title={`+ ${he.programs.new}`} onPress={() => router.push('/program/new')} />
       </View>
+      <SyncProblem />
 
       {programs.length === 0 ? (
         <Empty text={he.programs.empty} />

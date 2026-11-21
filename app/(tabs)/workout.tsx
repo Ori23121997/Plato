@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
 import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { SyncProblem } from '@/src/components/SyncProblem';
 import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { formatDate } from '@/src/lib/stats';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
@@ -37,6 +38,7 @@ export default function WorkoutTab() {
         <RaccoonLogo size={72} />
         <T variant="title">{he.workout.choose}</T>
       </View>
+      <SyncProblem />
 
       {session ? (
         <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }} onPress={() => router.push('/session')}>
