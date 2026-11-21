@@ -185,7 +185,7 @@ function Row({ label, children, stacked }: { label: string; children: React.Reac
     );
   return (
     <View style={[styles.row, { justifyContent: 'space-between', minHeight: 40 }]}>
-      <T>{label}</T>
+      <T style={{ flexShrink: 1 }}>{label}</T>
       {children}
     </View>
   );

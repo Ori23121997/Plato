@@ -40,7 +40,9 @@ export default function Programs() {
   return (
     <Screen>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <T variant="title">{he.programs.title}</T>
+        <T variant="title" style={{ flexShrink: 1 }}>
+          {he.programs.title}
+        </T>
         <Button small title={`+ ${he.programs.new}`} onPress={() => router.push('/program/new')} />
       </View>
 
@@ -50,7 +52,9 @@ export default function Programs() {
         programs.map((p) => (
           <Card key={p.id} onPress={() => router.push(`/program/${p.id}`)}>
             <View style={[styles.row, { justifyContent: 'space-between' }]}>
-              <T variant="h2">{p.nickname}</T>
+              <T variant="h2" style={{ flex: 1 }}>
+                {p.nickname}
+              </T>
               <Button small variant="ghost" title="⋯" onPress={() => onLongPress(p)} />
             </View>
             <T muted>

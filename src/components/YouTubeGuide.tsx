@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Linking, Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
 import { youtubeId } from '../lib/stats';
@@ -14,6 +15,7 @@ import { Button, T } from './ui';
 export function YouTubeGuide({ url, title, small = true }: { url: string | null | undefined; title?: string; small?: boolean }) {
   const [open, setOpen] = useState(false);
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   if (!url) return null;
   const id = youtubeId(url);
 
@@ -35,7 +37,7 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
               gap: spacing.md,
               borderTopLeftRadius: radius.lg,
               borderTopRightRadius: radius.lg,
-              paddingBottom: spacing.xxl,
+              paddingBottom: insets.bottom + spacing.lg, // clear the home indicator
             }}>
             {title ? <T variant="h2">{title}</T> : null}
             <YoutubePlayer height={((width - spacing.lg * 2) * 9) / 16} videoId={id} play />

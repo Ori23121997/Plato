@@ -19,4 +19,16 @@ RaccoonReps: Hebrew-only (forced RTL) iOS gym tracker. Expo SDK 58 + Expo Router
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
 - `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.
 - `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`); run each new one in the Supabase SQL editor.
-- UI text only in `src/strings/he.ts`; colors in `src/theme`. Under RTL, `textAlign: 'left'` means start for `<Text>` only. iOS `TextInput` is not RTL-flipped, so inputs use physical `textAlign: 'right'` + `writingDirection: 'rtl'` (see `styles.input` in `src/components/ui.tsx`).
+- UI text only in `src/strings/he.ts`; colors in `src/theme`.
+
+## Screen-fit check (required after every UI change)
+Screens overflowing the phone has happened several times: content cut off, pushed off the side, hidden under the tab bar, keyboard or home indicator. After any change to a screen or component, check every screen it appears on before calling the work done:
+- **Width:** assume the smallest iPhone, 375pt wide. With `Screen`'s 16pt padding, that leaves 343pt per row. Add up the fixed widths in each `flexDirection: 'row'` (two `Stepper`s plus labels, buttons with long Hebrew text); if they can exceed 343, wrap the row (`flexWrap: 'wrap'`) or stack it.
+- **Text:** a `<T>` inside a row needs `flex: 1` or `flexShrink: 1`, or long Hebrew text pushes its siblings off-screen. Avoid fixed `width`/`height` on anything that holds text.
+- **Height:** screens that can grow must scroll (`Screen` scrolls by default; `scroll={false}` screens and modals don't). Floating elements (e.g. `RestTimer`) must not cover the last item: add bottom padding.
+- **Safe areas:** full-screen modals (`session`) and custom sheets (`YouTubeGuide`) need safe-area insets for the notch and home indicator.
+- **Keyboard:** fields near the bottom must stay visible while typing.
+- Then ask the user to open the changed screens in Expo Go on their phone, and list those screens by name.
+
+## RTL
+Under RTL, `textAlign: 'left'` means start for `<Text>` only. iOS `TextInput` is not RTL-flipped, so inputs use physical `textAlign: 'right'` + `writingDirection: 'rtl'` (see `styles.input` in `src/components/ui.tsx`).

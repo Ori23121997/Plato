@@ -116,9 +116,10 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={v.fg} />
       ) : (
-        <View style={styles.row}>
+        <View style={[styles.row, { maxWidth: '100%' }]}>
           {icon}
-          <Text style={[small ? font.body : font.bodyBold, { color: v.fg }]}>{title}</Text>
+          {/* shrink + wrap so long titles never push past the screen edge */}
+          <Text style={[small ? font.body : font.bodyBold, { color: v.fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
         </View>
       )}
     </Pressable>
@@ -276,7 +277,9 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <T variant="h2">{title}</T>
+        <T variant="h2" style={{ flexShrink: 1 }}>
+          {title}
+        </T>
         {right}
       </View>
       {children}

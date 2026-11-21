@@ -58,7 +58,12 @@ export function SettingsRow({
         backgroundColor: pressed ? colors.surfaceRaised : 'transparent',
       })}>
       <T style={{ flex: 1, color: destructive ? colors.danger : colors.text }}>{label}</T>
-      {value ? <T muted>{value}</T> : null}
+      {/* long values (e.g. an email) truncate instead of squeezing the label off-screen */}
+      {value ? (
+        <T muted numberOfLines={1} style={{ flexShrink: 1, maxWidth: '55%' }}>
+          {value}
+        </T>
+      ) : null}
       {isPicker ? (
         selected ? (
           <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.primary} size={18} />
