@@ -155,9 +155,11 @@ export const useData = create<DataState>()(
         sync: async () => {
           if (get().syncing || !get().userId) return;
           set({ syncing: true });
+          const pending = new Set(get().outbox.map((o) => o.id));
+          let online = false;
           try {
-            const pending = get().outbox;
-            const { done, offline } = await flushOutbox(pending);
+            const { done, offline } = await flushOutbox(get().outbox);
+            online = !offline;
             set((s) => ({ outbox: s.outbox.filter((o) => !done.includes(o.id)) }));
             if (offline || get().outbox.length > 0) return; // pull only when local queue is clean
 
@@ -189,9 +191,12 @@ export const useData = create<DataState>()(
               lastSyncAt: new Date().toISOString(),
             });
           } catch (e) {
+            online = false; // don't loop on an unexpected error; the next trigger retries
             console.warn('[sync] error', e);
           } finally {
             set({ syncing: false });
+            // Changes made while this sync ran called sync() and were skipped; send them now.
+            if (online && get().outbox.some((o) => !pending.has(o.id))) await get().sync();
           }
         },
 
