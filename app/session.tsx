@@ -7,13 +7,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RestTimer } from '@/src/components/RestTimer';
 import { Button, Card, Stepper, styles, T } from '@/src/components/ui';
-import { YouTubeGuide } from '@/src/components/YouTubeGuide';
 import { formatDuration } from '@/src/lib/stats';
 import { useNow } from '@/src/lib/useNow';
 import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
-import { colors, radius, spacing } from '@/src/theme';
+import { colors, spacing } from '@/src/theme';
 
 export default function Session() {
   const keepAwake = useSettings((s) => s.keepAwake);
@@ -40,8 +39,10 @@ export default function Session() {
       {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
         <Button small variant="ghost" title="⌄" onPress={() => router.back()} />
-        <View style={{ alignItems: 'center' }}>
-          <T variant="bodyBold">{session.program_name}</T>
+        <View style={{ alignItems: 'center', flex: 1 }}>
+          <T variant="bodyBold" center numberOfLines={1}>
+            {session.program_name}
+          </T>
           <Elapsed since={session.started_at} />
         </View>
         <Button small title={he.workout.finish} onPress={() => router.push('/finish')} />
@@ -66,7 +67,7 @@ export default function Session() {
 function Elapsed({ since }: { since: string }) {
   const now = useNow(1000);
   return (
-    <T variant="small" muted style={{ fontVariant: ['tabular-nums'] }}>
+    <T variant="h2" style={{ fontVariant: ['tabular-nums'] }}>
       {formatDuration(Math.max(0, Math.floor((now - new Date(since).getTime()) / 1000)))}
     </T>
   );
@@ -79,15 +80,12 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
 
   return (
     <Card>
-      <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <View style={{ flex: 1 }}>
-          <T variant="h2">{ex.name}</T>
-          <T variant="small" muted>
-            {doneCount}/{ex.sets.length} {he.programs.sets}
-            {ex.timer_enabled ? ` · ${he.workout.rest} ${ex.rest_seconds} ${he.common.sec}` : ''}
-          </T>
-        </View>
-        <YouTubeGuide url={ex.youtube_url} title={ex.name} />
+      <View>
+        <T variant="h2">{ex.name}</T>
+        <T variant="small" muted>
+          {doneCount}/{ex.sets.length} {he.programs.sets}
+          {ex.timer_enabled ? ` · ${he.workout.rest} ${ex.rest_seconds} ${he.common.sec}` : ''}
+        </T>
       </View>
       {ex.last ? (
         <T variant="small" muted>
@@ -99,25 +97,27 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
       {ex.sets.map((s, i) => (
         <View key={s.id} style={{ gap: spacing.xs, opacity: s.completed ? 0.55 : 1 }}>
           <View style={[styles.row, { justifyContent: 'space-between' }]}>
-            <Pressable onLongPress={() => removeSet(ex.key, s.id)} style={{ width: 54 }}>
-              <T variant="bodyBold">
-                {he.programs.set} {i + 1}
-              </T>
-              {s.target ? (
-                <T variant="small" muted>
-                  {s.target}
+            {s.extra ? (
+              // Added during the workout: free to edit or remove (steppers sit on the line below).
+              <View style={[styles.row, { flex: 1 }]}>
+                <T variant="bodyBold">
+                  {he.programs.set} {i + 1}
                 </T>
-              ) : null}
-            </Pressable>
-            <Stepper value={s.reps} max={1000} allowEmpty onChange={(v) => updateSet(ex.key, s.id, { reps: v })} />
-            <Stepper
-              value={s.weight_kg}
-              step={2.5}
-              max={1000}
-              allowEmpty
-              suffix={he.common.kg}
-              onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })}
-            />
+                <Pressable hitSlop={6} onPress={() => removeSet(ex.key, s.id)}>
+                  <T variant="small" style={{ color: colors.danger }}>
+                    {he.workout.removeSet}
+                  </T>
+                </Pressable>
+              </View>
+            ) : (
+              // From the plan: read-only, just tick it off.
+              <View style={[styles.row, { flex: 1 }]}>
+                <T variant="bodyBold" style={{ width: 54 }}>
+                  {he.programs.set} {i + 1}
+                </T>
+                <T style={{ flex: 1 }}>{s.target || '—'}</T>
+              </View>
+            )}
             <Pressable
               hitSlop={8}
               onPress={() => {
@@ -127,18 +127,37 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: radius.sm,
+                borderRadius: 18,
                 borderWidth: 2,
-                borderColor: colors.black,
-                backgroundColor: s.completed ? colors.black : colors.white,
+                borderColor: s.completed ? colors.primary : colors.border,
+                backgroundColor: s.completed ? colors.primary : colors.surfaceRaised,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <T variant="bodyBold" style={{ color: colors.white }}>
+              <T variant="bodyBold" style={{ color: colors.onPrimary }}>
                 {s.completed ? '✓' : ''}
               </T>
             </Pressable>
           </View>
+          {s.extra ? (
+            <View style={[styles.row, { flexWrap: 'wrap', gap: spacing.md }]}>
+              <Stepper
+                value={s.reps}
+                max={1000}
+                allowEmpty
+                suffix={he.programs.reps}
+                onChange={(v) => updateSet(ex.key, s.id, { reps: v })}
+              />
+              <Stepper
+                value={s.weight_kg}
+                step={2.5}
+                max={1000}
+                allowEmpty
+                suffix={he.common.kg}
+                onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })}
+              />
+            </View>
+          ) : null}
           {s.planNote ? (
             <T variant="small" muted>
               📌 {s.planNote}
@@ -148,7 +167,9 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
             <TextInput
               autoFocus={noteFor === s.id && !s.note}
               placeholder={he.programs.setNote}
-              placeholderTextColor={colors.gray}
+              placeholderTextColor={colors.placeholder}
+              keyboardAppearance="dark"
+              selectionColor={colors.primary}
               value={s.note ?? ''}
               onChangeText={(t) => updateSet(ex.key, s.id, { note: t || null })}
               onBlur={() => setNoteFor(null)}
@@ -163,7 +184,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           )}
         </View>
       ))}
-      <Button small variant="ghost" title={`+ ${he.workout.addSet}`} onPress={() => addSet(ex.key)} />
+      <Button small variant="secondary" title={`+ ${he.workout.addSet}`} onPress={() => addSet(ex.key)} />
     </Card>
   );
 }

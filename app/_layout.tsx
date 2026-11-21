@@ -1,4 +1,4 @@
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -23,8 +23,16 @@ if (!I18nManager.isRTL) {
 SplashScreen.preventAutoHideAsync();
 
 const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, primary: colors.black, background: colors.bg, card: colors.white, text: colors.text },
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.primary,
+    background: colors.bg,
+    card: colors.bg,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.primary,
+  },
 };
 
 export default function RootLayout() {
@@ -32,7 +40,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={theme}>
         <AuthProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <RootNav />
         </AuthProvider>
       </ThemeProvider>
@@ -50,7 +58,15 @@ function RootNav() {
   if (status === 'loading') return null; // splash stays visible
 
   return (
-    <Stack screenOptions={{ headerTintColor: colors.black, headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.primary,
+        headerTitleStyle: { color: colors.text },
+        headerStyle: { backgroundColor: colors.bg },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.bg },
+        headerBackButtonDisplayMode: 'minimal',
+      }}>
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>

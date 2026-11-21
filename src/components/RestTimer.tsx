@@ -7,6 +7,7 @@ import { useNow } from '../lib/useNow';
 import { useActiveWorkout } from '../stores/activeWorkout';
 import { he } from '../strings/he';
 import { colors, radius, spacing } from '../theme';
+import { RaccoonLogo } from './RaccoonLogo';
 import { Button, styles, T } from './ui';
 
 /** Floating rest countdown. Based on an absolute end time, so it stays right after backgrounding. */
@@ -36,22 +37,28 @@ export function RestTimer() {
         left: spacing.lg,
         right: spacing.lg,
         bottom: spacing.xxl,
-        backgroundColor: colors.black,
+        backgroundColor: colors.surfaceRaised,
         borderRadius: radius.lg,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: spacing.lg,
         gap: spacing.sm,
-        shadowColor: '#000',
-        shadowOpacity: 0.3,
-        shadowRadius: 10,
+        shadowColor: colors.shadow,
+        shadowOpacity: 0.5,
+        shadowRadius: 16,
       }}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <T style={{ color: colors.white }}>{he.workout.rest}</T>
-        <T variant="title" style={{ color: colors.white, fontVariant: ['tabular-nums'] }}>
-          {remaining === 0 ? '🦝' : formatDuration(remaining)}
-        </T>
+        <T muted>{he.workout.rest}</T>
+        {remaining === 0 ? (
+          <RaccoonLogo size={44} />
+        ) : (
+          <T variant="display" style={{ color: colors.primary }}>
+            {formatDuration(remaining)}
+          </T>
+        )}
       </View>
-      <View style={{ height: 6, backgroundColor: colors.grayDark, borderRadius: 3, overflow: 'hidden' }}>
-        <View style={{ height: 6, width: `${progress * 100}%`, backgroundColor: colors.white }} />
+      <View style={{ height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: 'hidden' }}>
+        <View style={{ height: 6, width: `${progress * 100}%`, backgroundColor: colors.primary, borderRadius: 3 }} />
       </View>
       <View style={[styles.row, { gap: spacing.md }]}>
         <Button

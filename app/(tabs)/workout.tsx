@@ -7,7 +7,7 @@ import { formatDate } from '@/src/lib/stats';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
-import { spacing } from '@/src/theme';
+import { colors, spacing } from '@/src/theme';
 import type { Program } from '@/src/types/models';
 
 export default function WorkoutTab() {
@@ -39,11 +39,11 @@ export default function WorkoutTab() {
       </View>
 
       {session ? (
-        <Card style={{ backgroundColor: '#0A0A0A' }} onPress={() => router.push('/session')}>
-          <T variant="h2" style={{ color: '#fff' }}>
+        <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }} onPress={() => router.push('/session')}>
+          <T variant="h2" style={{ color: colors.onPrimary }}>
             ▶ {he.workout.resume}
           </T>
-          <T style={{ color: '#ccc' }}>{session.program_name}</T>
+          <T style={{ color: colors.onPrimary, opacity: 0.75 }}>{session.program_name}</T>
         </Card>
       ) : null}
 

@@ -108,6 +108,9 @@ it('buildWorkout produces a history record with notes and order', () => {
 it('add and remove sets', () => {
   store().addSet(ex().key);
   expect(ex().sets).toHaveLength(4);
+  // added sets are editable "extras" that start from the previous set's values; planned ones aren't
+  expect(ex().sets[3]).toMatchObject({ extra: true, reps: ex().sets[2].reps, weight_kg: ex().sets[2].weight_kg });
+  expect(ex().sets[0].extra).toBeUndefined();
   store().removeSet(ex().key, ex().sets[3].id);
   expect(ex().sets).toHaveLength(3);
 });

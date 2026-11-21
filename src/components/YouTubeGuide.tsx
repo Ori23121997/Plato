@@ -30,7 +30,7 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
           <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }} onPress={() => setOpen(false)} />
           <View
             style={{
-              backgroundColor: colors.white,
+              backgroundColor: colors.surface,
               padding: spacing.lg,
               gap: spacing.md,
               borderTopLeftRadius: radius.lg,

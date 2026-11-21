@@ -34,12 +34,13 @@ export function DateField({
       <Pressable
         onPress={() => setOpen((o) => !o)}
         style={{
-          borderWidth: 1.5,
-          borderColor: error ? colors.danger : colors.border,
+          borderWidth: 1,
+          borderColor: error ? colors.danger : open ? colors.primary : colors.border,
+          backgroundColor: colors.surfaceRaised,
           borderRadius: radius.md,
           padding: spacing.md,
         }}>
-        <T muted={!value}>{value ? date.toLocaleDateString('he-IL') : 'בחירת תאריך'}</T>
+        <T muted={!value}>{value ? date.toLocaleDateString('he-IL') : he.common.pickDate}</T>
       </Pressable>
       {open ? (
         <View>
@@ -50,6 +51,8 @@ export function DateField({
             maximumDate={new Date()}
             minimumDate={new Date(1920, 0, 1)}
             locale="he-IL"
+            themeVariant="dark"
+            accentColor={colors.primary}
             onChange={(e, d) => {
               if (Platform.OS !== 'ios') setOpen(false);
               if (e.type === 'set' || Platform.OS === 'ios') if (d) onChange(toIso(d));

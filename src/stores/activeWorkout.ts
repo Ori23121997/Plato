@@ -14,6 +14,8 @@ export interface LiveSet {
   completed: boolean;
   note: string | null;
   planNote: string | null;
+  /** Added during the workout (not from the plan): the only sets whose reps/weight can be edited. */
+  extra?: boolean;
 }
 
 export interface LiveExercise {
@@ -146,12 +148,13 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
                 ...e.sets,
                 {
                   id: newId(),
-                  target: prev?.target ?? '',
+                  target: '',
                   reps: prev?.reps ?? null,
                   weight_kg: prev?.weight_kg ?? null,
                   completed: false,
                   note: null,
                   planNote: null,
+                  extra: true,
                 },
               ],
             };

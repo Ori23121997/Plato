@@ -1,22 +1,26 @@
-// RaccoonReps theme — raccoon colors: black primary, white background, grays in between.
+// RaccoonReps theme: dark charcoal surfaces with a neon-lime accent.
+// Use semantic tokens (what the color is *for*), never raw hex in screens.
 export const colors = {
-  black: '#0A0A0A',
-  white: '#FFFFFF',
-  bg: '#FFFFFF',
-  surface: '#F5F5F5',
-  border: '#E3E3E3',
-  gray: '#8A8A8A',
-  grayDark: '#3D3D3D',
-  text: '#0A0A0A',
-  textMuted: '#6B6B6B',
-  danger: '#D93025',
-  success: '#1E8E3E',
-} as const;
+  bg: '#121316',
+  surface: '#1D1F24', // cards, list groups, tab bar
+  surfaceRaised: '#272A31', // inputs, pressed rows, stepper buttons
+  border: '#33363E',
+  text: '#F2F3F5',
+  textMuted: '#8E929C',
+  placeholder: '#6B6F79',
+  primary: '#C6F432', // lime
+  onPrimary: '#121316', // text/icons on lime
+  primarySoft: 'rgba(198,244,50,0.14)',
+  danger: '#FF5C5C',
+  success: '#3DDC84',
+  shadow: '#000000',
+} as const; // logo colors live in src/components/raccoonLogoSvg.ts
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 18, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 
 export const font = {
+  display: { fontSize: 40, fontWeight: '900' as const, fontVariant: ['tabular-nums' as const] },
   title: { fontSize: 28, fontWeight: '800' as const },
   h2: { fontSize: 20, fontWeight: '700' as const },
   body: { fontSize: 16, fontWeight: '400' as const },

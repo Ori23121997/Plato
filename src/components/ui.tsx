@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, font, radius, spacing } from '../theme';
+import { RaccoonLogo } from './RaccoonLogo';
 
 // ---------- Text ----------
 export function T({
@@ -23,15 +24,18 @@ export function T({
   muted,
   style,
   center,
+  numberOfLines,
 }: {
   children: ReactNode;
   variant?: keyof typeof font;
   muted?: boolean;
   center?: boolean;
   style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
 }) {
   return (
     <Text
+      numberOfLines={numberOfLines}
       style={[
         font[variant],
         { color: muted ? colors.textMuted : colors.text, textAlign: center ? 'center' : 'left' },
@@ -105,7 +109,8 @@ export function Button({
         styles.button,
         small && styles.buttonSmall,
         { backgroundColor: v.bg, borderColor: v.border },
-        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.75 },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+        disabled && { opacity: 0.4 },
         style,
       ]}>
       {loading ? (
@@ -121,11 +126,11 @@ export function Button({
 }
 
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.black, fg: colors.white, border: colors.black },
-  secondary: { bg: colors.white, fg: colors.black, border: colors.black },
-  ghost: { bg: 'transparent', fg: colors.black, border: 'transparent' },
-  danger: { bg: colors.white, fg: colors.danger, border: colors.danger },
-  destructive: { bg: colors.danger, fg: colors.white, border: colors.danger },
+  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+  secondary: { bg: colors.surfaceRaised, fg: colors.text, border: colors.border },
+  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
+  danger: { bg: 'transparent', fg: colors.danger, border: colors.danger },
+  destructive: { bg: colors.danger, fg: colors.onPrimary, border: colors.danger },
 };
 
 // ---------- Field ----------
@@ -140,14 +145,26 @@ export function Field({
   ltr,
   ...props
 }: TextInputProps & { label?: string; error?: string; hint?: string; ltr?: boolean }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: spacing.xs }}>
       {label ? <T variant="bodyBold">{label}</T> : null}
       <TextInput
-        placeholderTextColor={colors.gray}
+        placeholderTextColor={colors.placeholder}
+        keyboardAppearance="dark"
+        selectionColor={colors.primary}
         {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
         style={[
           styles.input,
+          focused && { borderColor: colors.primary },
           error ? { borderColor: colors.danger } : null,
           props.multiline && { minHeight: 80 },
           ltr && { writingDirection: 'ltr', textAlign: 'left' }, // physical left: TextInput alignment isn't RTL-flipped
@@ -171,7 +188,7 @@ export function Field({
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   if (onPress)
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }, style]}>
+      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }, style]}>
         {children}
       </Pressable>
     );
@@ -199,7 +216,7 @@ export function Chips<K extends string>({
             key={o.key}
             onPress={() => onChange(active && allowNone ? null : o.key)}
             style={[styles.chip, active && styles.chipActive]}>
-            <Text style={[font.small, { color: active ? colors.white : colors.text, fontWeight: '600' }]}>{o.label}</Text>
+            <Text style={[font.small, { color: active ? colors.onPrimary : colors.text, fontWeight: '600' }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -241,7 +258,9 @@ export function Stepper({
         }}
         keyboardType="decimal-pad"
         placeholder="-"
-        placeholderTextColor={colors.gray}
+        placeholderTextColor={colors.placeholder}
+        keyboardAppearance="dark"
+        selectionColor={colors.primary}
         style={styles.stepInput}
       />
       {suffix ? <T variant="small" muted>{suffix}</T> : null}
@@ -268,7 +287,7 @@ export function Section({ title, children, right }: { title: string; children: R
 export function Empty({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxl }}>
-      <Text style={{ fontSize: 48 }}>🦝</Text>
+      <RaccoonLogo size={72} />
       <T muted center>
         {text}
       </T>
@@ -284,21 +303,21 @@ export const styles = StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
   buttonSmall: { minHeight: 38, paddingHorizontal: spacing.md },
   input: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     fontSize: 16,
     color: colors.text,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surfaceRaised,
     // iOS TextInput is NOT told about RTL layout (unlike <Text>), so left/right here are physical.
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -308,27 +327,31 @@ export const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     gap: spacing.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.black,
-    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
   },
-  chipActive: { backgroundColor: colors.black },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   stepBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.sm,
-    backgroundColor: colors.black,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepTxt: { color: colors.white, fontSize: 20, fontWeight: '700', lineHeight: 22 },
+  stepTxt: { color: colors.primary, fontSize: 20, fontWeight: '700', lineHeight: 22 },
   stepInput: {
     minWidth: 48,
     textAlign: 'center',

@@ -69,6 +69,22 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
     u({ set_details: [...pe.set_details.filter((s) => s.set_index !== i), { ...base, ...patch }] });
   };
 
+  // Turning per-set on seeds every set with the general values, so nothing starts empty.
+  const togglePerSet = (v: boolean) => {
+    setPerSet(v);
+    u({
+      set_details: v
+        ? Array.from({ length: pe.sets }, (_, i) => ({
+            set_index: i,
+            reps_min: pe.reps_min,
+            reps_max: pe.reps_max,
+            weight_kg: pe.weight_kg,
+            note: null,
+          }))
+        : [],
+    });
+  };
+
   return (
     <Card>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
@@ -90,18 +106,57 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
           onChange={(v) => u({ sets: v ?? 1, set_details: pe.set_details.filter((s) => s.set_index < (v ?? 1)) })}
         />
       </Row>
-      <Row label={he.programs.repsRange}>
-        <View style={styles.row}>
-          <Stepper value={pe.reps_min} min={1} max={100} onChange={(v) => u({ reps_min: v ?? 1, reps_max: Math.max(v ?? 1, pe.reps_max) })} />
-          <T>–</T>
-          <Stepper value={pe.reps_max} min={1} max={100} onChange={(v) => u({ reps_max: Math.max(v ?? 1, pe.reps_min) })} />
-        </View>
+      <Row label={he.programs.perSet}>
+        <Switch value={perSet} onValueChange={togglePerSet} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
       </Row>
-      <Row label={`${he.programs.weight} (${he.common.kg})`}>
-        <Stepper value={pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => u({ weight_kg: v })} />
-      </Row>
+
+      {perSet ? (
+        Array.from({ length: pe.sets }, (_, i) => {
+          const d = pe.set_details.find((s) => s.set_index === i);
+          const min = d?.reps_min ?? pe.reps_min;
+          const max = d?.reps_max ?? pe.reps_max;
+          return (
+            <View key={i} style={{ gap: spacing.xs, paddingVertical: spacing.sm, borderTopWidth: 1, borderColor: colors.border }}>
+              <T variant="bodyBold">
+                {he.programs.set} {i + 1}
+              </T>
+              <Row label={he.programs.repsRange} stacked>
+                <View style={styles.row}>
+                  <Stepper value={min} min={1} max={100} onChange={(v) => setDetail(i, { reps_min: v ?? 1, reps_max: Math.max(v ?? 1, max) })} />
+                  <T>–</T>
+                  <Stepper value={max} min={1} max={100} onChange={(v) => setDetail(i, { reps_min: min, reps_max: Math.max(v ?? 1, min) })} />
+                </View>
+              </Row>
+              <Row label={`${he.programs.weight} (${he.common.kg})`}>
+                <Stepper
+                  value={d?.weight_kg ?? pe.weight_kg}
+                  step={2.5}
+                  max={1000}
+                  allowEmpty
+                  onChange={(v) => setDetail(i, { weight_kg: v })}
+                />
+              </Row>
+              <Field placeholder={he.programs.setNote} value={d?.note ?? ''} onChangeText={(t) => setDetail(i, { note: t || null })} />
+            </View>
+          );
+        })
+      ) : (
+        <>
+          <Row label={he.programs.repsRange} stacked>
+            <View style={styles.row}>
+              <Stepper value={pe.reps_min} min={1} max={100} onChange={(v) => u({ reps_min: v ?? 1, reps_max: Math.max(v ?? 1, pe.reps_max) })} />
+              <T>–</T>
+              <Stepper value={pe.reps_max} min={1} max={100} onChange={(v) => u({ reps_max: Math.max(v ?? 1, pe.reps_min) })} />
+            </View>
+          </Row>
+          <Row label={`${he.programs.weight} (${he.common.kg})`}>
+            <Stepper value={pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => u({ weight_kg: v })} />
+          </Row>
+        </>
+      )}
+
       <Row label={he.programs.timer}>
-        <Switch value={pe.timer_enabled} onValueChange={(v) => u({ timer_enabled: v })} trackColor={{ true: colors.black }} />
+        <Switch value={pe.timer_enabled} onValueChange={(v) => u({ timer_enabled: v })} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} />
       </Row>
       {pe.timer_enabled ? (
         <Row label={`${he.programs.rest} (${he.common.sec})`}>
@@ -115,49 +170,19 @@ function ExerciseEditor({ pe, index, count }: { pe: ProgramExercise; index: numb
         onChangeText={(t) => u({ notes: t || null })}
         multiline
       />
-
-      <Row label={he.programs.perSet}>
-        <Switch
-          value={perSet}
-          onValueChange={(v) => {
-            setPerSet(v);
-            if (!v) u({ set_details: [] });
-          }}
-          trackColor={{ true: colors.black }}
-        />
-      </Row>
-      {perSet
-        ? Array.from({ length: pe.sets }, (_, i) => {
-            const d = pe.set_details.find((s) => s.set_index === i);
-            return (
-              <View key={i} style={{ gap: spacing.xs, paddingVertical: spacing.xs, borderTopWidth: 1, borderColor: colors.border }}>
-                <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                  <T variant="bodyBold">
-                    {he.programs.set} {i + 1}
-                  </T>
-                  <Stepper
-                    value={d?.weight_kg ?? null}
-                    step={2.5}
-                    max={1000}
-                    allowEmpty
-                    suffix={he.common.kg}
-                    onChange={(v) => setDetail(i, { weight_kg: v })}
-                  />
-                </View>
-                <Field
-                  placeholder={he.programs.setNote}
-                  value={d?.note ?? ''}
-                  onChangeText={(t) => setDetail(i, { note: t || null })}
-                />
-              </View>
-            );
-          })
-        : null}
     </Card>
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/** `stacked`: label above the controls, for rows too wide for one line (e.g. two steppers). */
+function Row({ label, children, stacked }: { label: string; children: React.ReactNode; stacked?: boolean }) {
+  if (stacked)
+    return (
+      <View style={{ gap: spacing.xs }}>
+        <T>{label}</T>
+        {children}
+      </View>
+    );
   return (
     <View style={[styles.row, { justifyContent: 'space-between', minHeight: 40 }]}>
       <T>{label}</T>

@@ -44,15 +44,15 @@ export function WeightChart({ points }: { points: { value: number; date: string 
             {[min, max].map((v) => (
               <Line key={v} x1={0} x2={width} y1={y(v)} y2={y(v)} stroke={colors.border} strokeWidth={1} strokeDasharray="4 4" />
             ))}
-            <Path d={d} fill="none" stroke={colors.black} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            <Path d={d} fill="none" stroke={colors.primary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
             {points.map((p, i) => (
               <Circle
                 key={i}
                 cx={x(i)}
                 cy={y(p.value)}
                 r={i === last ? 5 : 3}
-                fill={i === last ? colors.black : colors.white}
-                stroke={colors.black}
+                fill={i === last ? colors.primary : colors.bg}
+                stroke={colors.primary}
                 strokeWidth={i === last ? 0 : 1.5}
               />
             ))}

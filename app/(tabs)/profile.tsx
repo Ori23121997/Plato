@@ -84,12 +84,12 @@ export default function Profile() {
         hitSlop={12}
         accessibilityLabel={he.profile.settings}
         style={{ position: 'absolute', top: spacing.md, end: spacing.md, zIndex: 1 }}>
-        <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.black} size={26} />
+        <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.text} size={26} />
       </Pressable>
       <View style={{ alignItems: 'center', gap: spacing.sm }}>
-        <Pressable onPress={onAvatarPress} accessibilityLabel={he.profile.changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.black, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
+        <Pressable onPress={onAvatarPress} accessibilityLabel={he.profile.changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
           {uploading ? (
-            <ActivityIndicator color={colors.black} />
+            <ActivityIndicator color={colors.primary} />
           ) : profile.avatar_url ? (
             <Image source={{ uri: profile.avatar_url }} style={{ width: '100%', height: '100%' }} />
           ) : (
@@ -134,11 +134,19 @@ export default function Profile() {
 
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <View style={{ backgroundColor: colors.black, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs }}>
-      <T variant="title" style={{ color: colors.white }}>
+    <View
+      style={{
+        backgroundColor: colors.surface,
+        borderRadius: radius.lg,
+        padding: spacing.lg,
+        gap: spacing.xs,
+        borderWidth: 1,
+        borderColor: colors.border,
+      }}>
+      <T variant="display" style={{ color: colors.primary }}>
         {value}
       </T>
-      <T variant="small" style={{ color: '#CCCCCC' }}>
+      <T variant="small" muted>
         {label}
       </T>
     </View>

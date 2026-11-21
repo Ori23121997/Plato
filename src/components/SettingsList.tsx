@@ -55,17 +55,17 @@ export function SettingsRow({
         gap: spacing.sm,
         minHeight: 52,
         paddingHorizontal: spacing.lg,
-        backgroundColor: pressed ? colors.border : 'transparent',
+        backgroundColor: pressed ? colors.surfaceRaised : 'transparent',
       })}>
       <T style={{ flex: 1, color: destructive ? colors.danger : colors.text }}>{label}</T>
       {value ? <T muted>{value}</T> : null}
       {isPicker ? (
         selected ? (
-          <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.black} size={18} />
+          <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.primary} size={18} />
         ) : null
       ) : destructive ? null : (
         // The app is always RTL, so "forward" points left.
-        <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={colors.gray} size={16} />
+        <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={colors.textMuted} size={16} />
       )}
     </Pressable>
   );
@@ -76,7 +76,7 @@ export function SettingsSwitchRow({ label, value, onChange }: { label: string; v
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52, paddingHorizontal: spacing.lg }}>
       <T style={{ flex: 1 }}>{label}</T>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.black }} accessibilityLabel={label} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} accessibilityLabel={label} />
     </View>
   );
 }

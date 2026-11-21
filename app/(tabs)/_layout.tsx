@@ -16,9 +16,9 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.black,
-        tabBarInactiveTintColor: colors.gray,
-        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
         tabBarLabelStyle: { fontWeight: '600' },
       }}>
       {/* Under RTL the first tab is the rightmost one, so profile (last) sits on the far left. */}
@@ -33,25 +33,25 @@ export default function TabLayout() {
         name="workout"
         options={{
           title: he.tabs.workout,
-          // the "action button": a raised black circle
+          // the "action button": a raised lime circle with a soft glow
           tabBarIcon: () => (
             <View
               style={{
-                width: 58,
-                height: 58,
-                borderRadius: 29,
-                backgroundColor: colors.black,
+                width: 60,
+                height: 60,
+                borderRadius: 30,
+                backgroundColor: colors.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: 18,
                 borderWidth: 4,
-                borderColor: colors.white,
-                shadowColor: '#000',
-                shadowOpacity: 0.25,
-                shadowRadius: 6,
-                shadowOffset: { width: 0, height: 3 },
+                borderColor: colors.bg,
+                shadowColor: colors.primary,
+                shadowOpacity: 0.45,
+                shadowRadius: 10,
+                shadowOffset: { width: 0, height: 0 },
               }}>
-              <SymbolView name={{ ios: 'figure.strengthtraining.traditional', android: 'fitness_center', web: 'fitness_center' }} tintColor={colors.white} size={28} />
+              <SymbolView name={{ ios: 'figure.strengthtraining.traditional', android: 'fitness_center', web: 'fitness_center' }} tintColor={colors.onPrimary} size={28} />
             </View>
           ),
         }}
