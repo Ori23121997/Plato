@@ -86,6 +86,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
 
       start: (program, exercises, history) => {
         const byId = new Map(exercises.map((e) => [e.id, e]));
+        void cancelNotification(get().rest?.notificationId); // a replaced workout's timer must not fire
         set({
           rest: null,
           session: {
