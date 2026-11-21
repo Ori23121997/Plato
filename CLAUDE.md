@@ -18,8 +18,14 @@ RaccoonReps: Hebrew-only (forced RTL) iOS gym tracker. Expo SDK 58 + Expo Router
 - `src/stores/activeWorkout.ts`: live workout plus the rest timer (absolute `endsAt`, plus a local notification).
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
 - `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.
-- `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`); run each new one in the Supabase SQL editor.
+- `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`; `0003`: exercise videos); run each new one in the Supabase SQL editor.
 - UI text only in `src/strings/he.ts`; colors in `src/theme`.
+
+## Exercise YouTube guides
+- **Data:** each global exercise has a curated 2-4 min form video in `exercises.default_youtube_url` (a direct `watch?v=` link). The full name → link list, with each video's length and channel, is in `supabase/migrations/0003_exercise_videos.sql` (updates an existing DB; run it in the Supabase SQL editor) and `supabase/seed.sql` (fresh DB). To change a video, edit both files.
+- **In the app:** `data.ts` pulls it with the exercises. A program exercise's own `youtube_url` overrides it, and `activeWorkout.ts` resolves `pe.youtube_url || ex.default_youtube_url` into each live-workout exercise's `youtube_url`.
+- **UI:** `src/components/YouTubeGuide.tsx` is a ready "▶ watch guide" button. Direct links play in an in-app sheet (`react-native-youtube-iframe`); other links open with `Linking.openURL`. It is not on any screen yet (the redesign removed it). To add it: `<YouTubeGuide url={exercise.youtube_url} title={exercise.name_he} />` in `app/session.tsx`, `app/program/[id].tsx` or `app/program/pick-exercise.tsx`.
+- Picking videos: search YouTube, keep 2-4 min tutorials matching the exact variation and equipment, and check that embedding is allowed (`https://www.youtube.com/oembed?url=<link>` returns 200).
 
 ## Screen-fit check (required after every UI change)
 Screens overflowing the phone has happened several times: content cut off, pushed off the side, hidden under the tab bar, keyboard or home indicator. After any change to a screen or component, check every screen it appears on before calling the work done:

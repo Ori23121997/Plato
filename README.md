@@ -60,4 +60,4 @@ The first launch switches the app to RTL and reloads it once.
 - `src/strings/he.ts`: all UI text. `src/theme`: black and white raccoon palette.
 - `supabase/`: schema, Row Level Security (each user sees only their own rows), sign-up trigger, account-deletion RPC, exercise seed.
 
-YouTube guides: the seeded exercises link to a YouTube **search** for proper form, which opens in YouTube. Paste a direct video link (youtu.be/… or watch?v=…) in the program editor and it plays inside the app.
+YouTube guides: every seeded exercise links to a curated 2-4 minute form video (`supabase/seed.sql`; for an existing database, run `supabase/migrations/0003_exercise_videos.sql`). A direct video link (youtu.be/… or watch?v=…) plays inside the app; you can paste your own per exercise in the program editor.
