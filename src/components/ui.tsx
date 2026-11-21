@@ -1,6 +1,8 @@
-import { ReactNode, useState } from 'react';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { ReactNode, useContext, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleProp,
@@ -50,6 +52,22 @@ export function T({
 }
 
 // ---------- Screen ----------
+const IOS_26_OR_LATER = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26;
+
+/**
+ * How far the native header covers the top of this screen's content.
+ *
+ * On iOS 26 every stack screen is laid out *under* its navigation bar (react-native-screens), so the
+ * content must be pushed down by the header's height. We do it with plain layout padding instead of
+ * `contentInsetAdjustmentBehavior="automatic"`: UIKit applies that inset after the screen appears and
+ * doesn't move the scroll position, which left the top of a freshly opened screen under the header
+ * until you scrolled. 0 for screens without a header (tabs, full-screen session).
+ */
+export function useHeaderOverlap() {
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  return IOS_26_OR_LATER ? headerHeight : 0;
+}
+
 export function Screen({
   children,
   scroll = true,
@@ -61,21 +79,23 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   style?: StyleProp<ViewStyle>;
 }) {
+  const overlap = useHeaderOverlap();
+  const headerPad = overlap ? { paddingTop: spacing.lg + overlap } : null;
   return (
     <SafeAreaView edges={edges} style={styles.screen}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.screenContent, style]}
+          contentContainerStyle={[styles.screenContent, style, headerPad]}
+          scrollIndicatorInsets={{ top: overlap }}
           keyboardShouldPersistTaps="handled"
-          // iOS 26 lays screens out under the native header; let UIKit inset the content by whatever
-          // actually overlaps it (header, status bar). It's 0 when something already padded us.
-          contentInsetAdjustmentBehavior="automatic"
+          // insets are handled by our own padding (see useHeaderOverlap); never let UIKit add more
+          contentInsetAdjustmentBehavior="never"
           // keep the focused field above the keyboard
           automaticallyAdjustKeyboardInsets>
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.screenContent, { flex: 1 }, style]}>{children}</View>
+        <View style={[styles.screenContent, { flex: 1 }, style, headerPad]}>{children}</View>
       )}
     </SafeAreaView>
   );

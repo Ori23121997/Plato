@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Chips, Field, T } from '@/src/components/ui';
+import { Button, Chips, Field, T, useHeaderOverlap } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
 import { he } from '@/src/strings/he';
@@ -18,6 +18,7 @@ export default function PickExercise() {
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
+  const overlap = useHeaderOverlap();
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -46,8 +47,9 @@ export default function PickExercise() {
         data={list}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
-        // iOS 26 draws the modal under its header; inset by the real overlap so search isn't hidden
-        contentInsetAdjustmentBehavior="automatic"
+        // iOS 26 draws the modal under its header; we pad by it ourselves (see useHeaderOverlap)
+        contentInsetAdjustmentBehavior="never"
+        scrollIndicatorInsets={{ top: overlap }}
         automaticallyAdjustKeyboardInsets
         ListHeaderComponent={
           <View style={{ paddingVertical: spacing.lg, gap: spacing.md }}>
@@ -55,7 +57,7 @@ export default function PickExercise() {
             <Chips options={filters} value={muscle} onChange={(k) => setMuscle(k ?? 'all')} />
           </View>
         }
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, paddingTop: overlap }}
         renderItem={({ item }) => (
           <Pressable
             onPress={() => pick(item)}

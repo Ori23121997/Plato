@@ -26,6 +26,7 @@ Screens overflowing the phone has happened several times: content cut off, pushe
 - **Width:** assume the smallest iPhone, 375pt wide. With `Screen`'s 16pt padding, that leaves 343pt per row. Add up the fixed widths in each `flexDirection: 'row'` (two `Stepper`s plus labels, buttons with long Hebrew text); if they can exceed 343, wrap the row (`flexWrap: 'wrap'`) or stack it.
 - **Text:** a `<T>` inside a row needs `flex: 1` or `flexShrink: 1`, or long Hebrew text pushes its siblings off-screen. Avoid fixed `width`/`height` on anything that holds text.
 - **Height:** screens that can grow must scroll (`Screen` scrolls by default; `scroll={false}` screens and modals don't). Floating elements (e.g. `RestTimer`) must not cover the last item: add bottom padding.
+- **Under the header (iOS 26):** stack screens are laid out under the navigation bar. Use `Screen` (or `useHeaderOverlap()` from `src/components/ui.tsx` for your own list) so content is padded below the header. Never use `contentInsetAdjustmentBehavior="automatic"`: iOS applies it after the screen opens without moving the scroll position, so the top stays hidden under the header until the user scrolls.
 - **Safe areas:** full-screen modals (`session`) and custom sheets (`YouTubeGuide`) need safe-area insets for the notch and home indicator.
 - **Keyboard:** fields near the bottom must stay visible while typing.
 - Then ask the user to open the changed screens in Expo Go on their phone, and list those screens by name.
