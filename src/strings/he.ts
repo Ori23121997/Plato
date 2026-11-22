@@ -1,6 +1,6 @@
 // All user-facing text in one place (Hebrew only).
 export const he = {
-  appName: 'RaccoonReps',
+  appName: 'Plato',
   tagline: 'עוקבים אחרי ההתקדמות. כל חזרה נחשבת.',
   common: {
     save: 'שמירה',
@@ -44,7 +44,7 @@ export const he = {
     editMeasure: (label: string) => `עריכת ${label}`,
   },
   auth: {
-    welcomeTitle: 'ברוכים הבאים ל-RaccoonReps',
+    welcomeTitle: 'ברוכים הבאים ל-Plato',
     continueApple: 'המשך עם Apple',
     continueGoogle: 'המשך עם Google',
     continueEmail: 'הרשמה עם אימייל',
@@ -193,7 +193,7 @@ export const he = {
     duration: 'משך',
     setsDone: 'סטים שבוצעו',
     volume: 'נפח',
-    restDoneTitle: 'המנוחה נגמרה 🦝',
+    restDoneTitle: 'המנוחה נגמרה 💪',
     restDoneBody: 'יאללה, לסט הבא!',
     markOneSet: 'סמנו לפחות סט אחד כדי לשמור',
     quickNotes: ['קשה 💪', 'להוסיף משקל', 'אימון מעולה', 'עייף היום'],

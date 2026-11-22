@@ -50,7 +50,7 @@ export default function Session() {
       }}>
       {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
-        <IconButton icon="down" label={he.a11y.close} color={colors.primary} size={22} onPress={() => router.back()} />
+        <IconButton icon="down" label={he.a11y.close} color={colors.primaryText} size={22} onPress={() => router.back()} />
         <View style={{ alignItems: 'center', flex: 1 }}>
           <T variant="bodyBold" center numberOfLines={1}>
             {session.program_name}
@@ -144,12 +144,12 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
                 height: 36,
                 borderRadius: 18,
                 borderWidth: 2,
-                borderColor: s.completed ? colors.primary : colors.border,
-                backgroundColor: s.completed ? colors.primary : colors.surfaceRaised,
+                borderColor: s.completed ? colors.success : colors.border,
+                backgroundColor: s.completed ? colors.success : colors.surfaceRaised,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              {s.completed ? <Icon name="check" size={18} color={colors.onPrimary} /> : null}
+              {s.completed ? <Icon name="check" size={18} color={colors.onSuccess} /> : null}
             </Pressable>
           </View>
           {s.extra ? (
@@ -182,7 +182,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
               maxFontSizeMultiplier={MAX_FONT_SCALE}
               accessibilityLabel={he.programs.setNote}
               keyboardAppearance="dark"
-              selectionColor={colors.primary}
+              selectionColor={colors.primaryText}
               value={s.note ?? ''}
               onChangeText={(t) => updateSet(ex.key, s.id, { note: t || null })}
               onBlur={() => setNoteFor(null)}

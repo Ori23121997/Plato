@@ -54,7 +54,7 @@ export function RestTimer() {
         {remaining === 0 ? (
           <RaccoonLogo size={44} />
         ) : (
-          <T variant="display" style={{ color: colors.primary }}>
+          <T variant="display" style={{ color: colors.primaryText }}>
             {formatDuration(remaining)}
           </T>
         )}

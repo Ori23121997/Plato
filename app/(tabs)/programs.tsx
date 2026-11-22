@@ -55,7 +55,7 @@ export default function Programs() {
               <T variant="h2" style={{ flex: 1 }}>
                 {p.nickname}
               </T>
-              <IconButton icon="more" label={`${he.a11y.moreActions}: ${p.nickname}`} color={colors.primary} onPress={() => onLongPress(p)} />
+              <IconButton icon="more" label={`${he.a11y.moreActions}: ${p.nickname}`} color={colors.primaryText} onPress={() => onLongPress(p)} />
             </View>
             <T muted>
               {he.count.exercises(p.exercises.length)} · {he.count.sets(p.exercises.reduce((n, e) => n + e.sets, 0))}

@@ -1,18 +1,22 @@
-// RaccoonReps theme: dark charcoal surfaces with a neon-lime accent.
+// Plato theme: rubber-black surfaces with the kilogram plate colors, each with one job.
 // Use semantic tokens (what the color is *for*), never raw hex in screens.
 export const colors = {
-  bg: '#121316',
-  surface: '#1D1F24', // cards, list groups, tab bar
-  surfaceRaised: '#272A31', // inputs, pressed rows, stepper buttons
-  border: '#33363E',
-  text: '#F2F3F5',
-  textMuted: '#8E929C',
-  placeholder: '#6B6F79',
-  primary: '#C6F432', // lime
-  onPrimary: '#121316', // text/icons on lime
-  primarySoft: 'rgba(198,244,50,0.14)',
-  danger: '#FF5C5C',
-  success: '#3DDC84',
+  bg: '#101216', // rubber black
+  surface: '#1A1D23', // cards, list groups, tab bar
+  surfaceRaised: '#242830', // inputs, pressed rows, stepper buttons
+  border: '#30343C',
+  text: '#F2F4F7', // plate white (5 kg)
+  textMuted: '#8D94A0', // steel gray
+  placeholder: '#7A818D',
+  primary: '#2F6BF0', // plate blue (20 kg): fills — buttons, chips, switches, bars
+  onPrimary: '#FFFFFF', // text/icons on primary fills
+  primaryText: '#6A9CFF', // blue for text, icons and lines on dark (primary is too dark for that)
+  primarySoft: 'rgba(47,107,240,0.18)',
+  success: '#34C77B', // plate green (10 kg): completed sets
+  onSuccess: '#101216',
+  record: '#FFC934', // plate yellow (15 kg): personal records, highlights
+  danger: '#FF5A4E', // plate red (25 kg): delete and warnings only
+  onDanger: '#101216',
   shadow: '#000000',
 } as const; // logo colors live in src/components/raccoonLogoSvg.ts
 

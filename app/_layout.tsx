@@ -26,7 +26,7 @@ const theme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: colors.primary,
+    primary: colors.primaryText,
     background: colors.bg,
     card: colors.bg,
     text: colors.text,
@@ -60,7 +60,7 @@ function RootNav() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.primary,
+        headerTintColor: colors.primaryText,
         headerTitleStyle: { color: colors.text },
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,

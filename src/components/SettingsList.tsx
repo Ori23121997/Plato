@@ -66,7 +66,7 @@ export function SettingsRow({
       ) : null}
       {isPicker ? (
         selected ? (
-          <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.primary} size={18} />
+          <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.primaryText} size={18} />
         ) : null
       ) : destructive ? null : (
         // The app is always RTL, so "forward" points left.

@@ -3,7 +3,7 @@
 Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: always `npx expo install`, check versioned docs for SDK 58, never hand-edit `ios/`/`android/`).
 
 ## Project
-RaccoonReps: Hebrew-only (forced RTL) iOS gym tracker. Expo SDK 58 + Expo Router + TypeScript, Supabase backend, offline-first. Development happens on Windows with Expo Go. Keep everything working in **Expo Go**: avoid native modules Expo Go lacks (e.g. MMKV), because the user wants $0 cost until publishing.
+RaccoonReps, shown to users as **Plato**: Hebrew-only (forced RTL) iOS gym tracker. Brand: loaded-bar logo (`src/components/raccoonLogoSvg.ts`, regenerate icons with `npm run icons`) and kg plate colors in `src/theme` (blue = primary fills, `primaryText` for blue text/icons on dark, green = completed sets, yellow = records, red = danger only). Never rename the internal `raccoonreps` ids: the app.json `slug`, `scheme` (Supabase auth redirects), bundle id/package, or the persisted store names in `src/stores` (renaming wipes users' local data). Expo SDK 58 + Expo Router + TypeScript, Supabase backend, offline-first. Development happens on Windows with Expo Go. Keep everything working in **Expo Go**: avoid native modules Expo Go lacks (e.g. MMKV), because the user wants $0 cost until publishing.
 
 ## Commands
 - `npm start`: dev server

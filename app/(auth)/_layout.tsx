@@ -6,7 +6,7 @@ export default function AuthLayout() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.primary,
+        headerTintColor: colors.primaryText,
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.bg },

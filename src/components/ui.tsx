@@ -220,9 +220,9 @@ export function IconButton({
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
   secondary: { bg: colors.surfaceRaised, fg: colors.text, border: colors.border },
-  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
+  ghost: { bg: 'transparent', fg: colors.primaryText, border: 'transparent' },
   danger: { bg: 'transparent', fg: colors.danger, border: colors.danger },
-  destructive: { bg: colors.danger, fg: colors.onPrimary, border: colors.danger },
+  destructive: { bg: colors.danger, fg: colors.onDanger, border: colors.danger },
 };
 
 // ---------- Field ----------
@@ -244,7 +244,7 @@ export function Field({
       <TextInput
         placeholderTextColor={colors.placeholder}
         keyboardAppearance="dark"
-        selectionColor={colors.primary}
+        selectionColor={colors.primaryText}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         accessibilityLabel={label ?? props.placeholder}
         {...props}
@@ -373,7 +373,7 @@ export function Stepper({
         placeholder="-"
         placeholderTextColor={colors.placeholder}
         keyboardAppearance="dark"
-        selectionColor={colors.primary}
+        selectionColor={colors.primaryText}
         style={styles.stepInput}
       />
       {suffix ? <T variant="small" muted>{suffix}</T> : null}
@@ -488,7 +488,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepTxt: { color: colors.primary, fontSize: 20, fontWeight: '700', lineHeight: 22 },
+  stepTxt: { color: colors.primaryText, fontSize: 20, fontWeight: '700', lineHeight: 22 },
   stepInput: {
     minWidth: 48,
     textAlign: 'center',

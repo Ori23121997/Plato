@@ -35,7 +35,7 @@ export async function pickAndUploadAvatar(): Promise<boolean> {
   return true;
 }
 
-/** Delete the user's avatar files and fall back to the raccoon logo. */
+/** Delete the user's avatar files and fall back to the app logo. */
 export async function removeAvatar(): Promise<void> {
   const userId = useData.getState().userId;
   if (!userId) throw new Error('Not signed in');

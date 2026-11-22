@@ -92,7 +92,7 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <T variant="small" style={{ color: colors.primary, fontWeight: '700' }}>
+          <T variant="small" style={{ color: colors.primaryText, fontWeight: '700' }}>
             {index + 1}
           </T>
         </View>

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 
 import { Icon } from '@/src/components/Icon';
@@ -79,40 +79,46 @@ export default function Profile() {
 
   return (
     <Screen>
-      {/* header; `end` is the left side under RTL */}
-      <Pressable
-        onPress={() => router.push('/settings')}
-        hitSlop={12}
-        accessibilityLabel={he.profile.settings}
-        style={{ position: 'absolute', top: spacing.md, end: spacing.md, zIndex: 1 }}>
-        <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.text} size={26} />
-      </Pressable>
-      <View style={{ alignItems: 'center', gap: spacing.sm }}>
-        <Pressable onPress={onAvatarPress} accessibilityLabel={he.profile.changePhoto} style={{ width: 110, height: 110, borderRadius: 55, overflow: 'hidden', borderWidth: 3, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
+      {/* header: avatar beside the name, settings at the end (left under RTL) */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <Pressable onPress={onAvatarPress} accessibilityLabel={he.profile.changePhoto} style={{ width: 76, height: 76, borderRadius: 38, overflow: 'hidden', borderWidth: 3, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
           {uploading ? (
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryText} />
           ) : profile.avatar_url ? (
             <Image source={{ uri: profile.avatar_url }} style={{ width: '100%', height: '100%' }} />
           ) : (
-            <RaccoonLogo size={90} />
+            <RaccoonLogo size={56} />
           )}
         </Pressable>
-        <T variant="title" center>
-          {profile.full_name}
-        </T>
-        <T muted center>
-          @{profile.username}
-        </T>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T variant="h2" numberOfLines={2}>
+            {profile.full_name}
+          </T>
+          <T muted numberOfLines={1}>
+            @{profile.username}
+          </T>
+        </View>
+        <Pressable onPress={() => router.push('/settings')} hitSlop={12} accessibilityLabel={he.profile.settings}>
+          <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} tintColor={colors.text} size={26} />
+        </Pressable>
       </View>
 
-      {/* stats */}
+      {/* stats: workout count for the chosen range, and the last workout */}
       <View style={{ gap: spacing.sm }}>
-        <StatTile label={`${he.profile.workouts} ${he.profile.range[range]}`} value={count} />
+        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+          <StatTile label={`${he.profile.workouts} ${he.profile.range[range]}`}>
+            <T variant="display" style={{ color: colors.primaryText }}>
+              {count}
+            </T>
+          </StatTile>
+          <StatTile label={last ? `${he.profile.lastWorkout} · ${formatDate(last.started_at)}` : he.profile.lastWorkout}>
+            <T variant="h2" numberOfLines={2}>
+              {last ? last.program_name_snapshot : he.profile.never}
+            </T>
+          </StatTile>
+        </View>
         <Chips options={rangeOptions} value={range} onChange={(k) => k && setRange(k)} />
       </View>
-      <T muted>
-        {he.profile.lastWorkout}: {last ? `${last.program_name_snapshot} · ${formatDate(last.started_at)}` : he.profile.never}
-      </T>
 
       {/* measures */}
       <Section title={he.profile.measures}>
@@ -133,20 +139,21 @@ export default function Profile() {
   );
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
+/** Half-width stat card: `children` on top, a small muted label underneath. */
+function StatTile({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View
       style={{
+        flex: 1,
         backgroundColor: colors.surface,
         borderRadius: radius.lg,
         padding: spacing.lg,
         gap: spacing.xs,
         borderWidth: 1,
         borderColor: colors.border,
+        justifyContent: 'space-between',
       }}>
-      <T variant="display" style={{ color: colors.primary }}>
-        {value}
-      </T>
+      <View style={{ gap: 2 }}>{children}</View>
       <T variant="small" muted>
         {label}
       </T>

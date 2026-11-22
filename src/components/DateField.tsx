@@ -52,7 +52,7 @@ export function DateField({
             minimumDate={new Date(1920, 0, 1)}
             locale="he-IL"
             themeVariant="dark"
-            accentColor={colors.primary}
+            accentColor={colors.primaryText}
             onChange={(e, d) => {
               if (Platform.OS !== 'ios') setOpen(false);
               if (e.type === 'set' || Platform.OS === 'ios') if (d) onChange(toIso(d));

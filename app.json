@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RaccoonReps",
+    "name": "Plato",
     "slug": "raccoonreps",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,7 @@
     "android": {
       "package": "com.raccoonreps.app",
       "adaptiveIcon": {
-        "backgroundColor": "#121316",
+        "backgroundColor": "#101216",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -38,7 +38,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#121316"
+          "backgroundColor": "#101216"
         }
       ],
       [
@@ -51,8 +51,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "RaccoonReps צריכה גישה לתמונות כדי לבחור תמונת פרופיל.",
-          "cameraPermission": "RaccoonReps צריכה גישה למצלמה כדי לצלם תמונת פרופיל."
+          "photosPermission": "Plato צריכה גישה לתמונות כדי לבחור תמונת פרופיל.",
+          "cameraPermission": "Plato צריכה גישה למצלמה כדי לצלם תמונת פרופיל."
         }
       ],
       "expo-notifications",
