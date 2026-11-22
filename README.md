@@ -19,7 +19,7 @@ Stack: Expo SDK 58 (React Native + TypeScript, Expo Router) · Supabase (auth, P
    EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...
    ```
    (`.env.example` shows the format. `.env` is git-ignored.)
-4. In **Authentication → URL Configuration → Redirect URLs**, add `raccoonreps://**` and `exp://**`. These are needed for Google sign-in, email confirmation and password reset.
+4. In **Authentication → URL Configuration → Redirect URLs**, add `plato://**` and `exp://**`. These are needed for Google sign-in, email confirmation and password reset.
 5. Optional, for Google sign-in: in **Google Cloud Console**, create an OAuth "Web application" client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`. Then enable **Authentication → Providers → Google** in Supabase and paste in the client ID and secret.
 
 > The free Supabase project pauses after 7 days without activity. Open the dashboard and click "Restore".
@@ -46,7 +46,7 @@ The first launch switches the app to RTL and reloads it once.
 
 ## 3. Publishing (the only paid step)
 1. Join the Apple Developer Program ($99/yr).
-2. Sign in with Apple: enable the Apple provider in Supabase (Client ID = `com.raccoonreps.app`). Add `"usesAppleSignIn": true` under `ios` in `app.json`, and set `EXPO_PUBLIC_ENABLE_APPLE=true`. Apple requires this button whenever Google sign-in is offered.
+2. Sign in with Apple: enable the Apple provider in Supabase (Client ID = `com.origerstein.plato`). Add `"usesAppleSignIn": true` under `ios` in `app.json`, and set `EXPO_PUBLIC_ENABLE_APPLE=true`. Apple requires this button whenever Google sign-in is offered.
 3. Replace the placeholder icon and splash in `assets/images/` with the Plato artwork (1024×1024 icon; `npm run icons` renders it from the logo).
 4. Publish a privacy policy page (free, e.g. GitHub Pages) and fill in the App Store privacy labels.
 5. Run `npx eas-cli@latest build --platform ios --profile production`, then `npx eas-cli@latest submit --platform ios`. The free EAS tier is enough.

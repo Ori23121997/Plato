@@ -1,11 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 
 import { newId } from '../lib/id';
 import { cancelNotification, scheduleRestDone } from '../lib/notifications';
 import { he } from '../strings/he';
 import type { Exercise, Program, Workout } from '../types/models';
+import { persistStorage } from './storage';
 
 export interface LiveSet {
   id: string;
@@ -226,8 +226,8 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
       },
     }),
     {
-      name: 'raccoonreps-active-workout',
-      storage: createJSONStorage(() => AsyncStorage),
+      name: 'plato-active-workout',
+      storage: persistStorage('raccoonreps-active-workout'),
     },
   ),
 );

@@ -1,11 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 
 import { newId } from '../lib/id';
 import { supabase } from '../lib/supabase';
 import { flushOutbox, Op, OpInput } from '../lib/sync/outbox';
 import type { Exercise, Measurement, Profile, Program, ProgramExercise, Workout } from '../types/models';
+import { persistStorage } from './storage';
 
 /**
  * The device is the source of truth for the UI. Changes are applied here first (so everything works
@@ -287,9 +287,9 @@ export const useData = create<DataState>()(
       };
     },
     {
-      name: 'raccoonreps-data',
+      name: 'plato-data',
       version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: persistStorage('raccoonreps-data'),
       partialize: ({ syncing: _s, ...rest }) => rest,
     },
   ),

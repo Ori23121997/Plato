@@ -1,15 +1,15 @@
 {
   "expo": {
     "name": "Plato",
-    "slug": "raccoonreps",
+    "slug": "plato",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "raccoonreps",
+    "scheme": "plato",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.raccoonreps.app",
+      "bundleIdentifier": "com.origerstein.plato",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "he",
@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "com.raccoonreps.app",
+      "package": "com.origerstein.plato",
       "adaptiveIcon": {
         "backgroundColor": "#101216",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
