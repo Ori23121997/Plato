@@ -14,15 +14,3 @@ jest.mock('expo-notifications', () => ({
   cancelScheduledNotificationAsync: jest.fn(async () => {}),
   SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
 }));
-
-// Language choice (src/strings): a tiny in-memory stand-in for the synchronous key-value store.
-jest.mock('expo-sqlite/kv-store', () => {
-  const data = new Map();
-  return {
-    __esModule: true,
-    default: {
-      getItemSync: (k) => (data.has(k) ? data.get(k) : null),
-      setItemSync: (k, v) => data.set(k, v),
-    },
-  };
-});

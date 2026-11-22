@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { SymbolView, SymbolViewProps } from 'expo-symbols';
 import { View } from 'react-native';
 
-import { tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 import { colors } from '@/src/theme';
 
 function icon(name: SymbolViewProps['name']) {
@@ -25,14 +25,14 @@ export default function TabLayout() {
       <Tabs.Screen
         name="programs"
         options={{
-          title: tr.tabs.programs,
+          title: he.tabs.programs,
           tabBarIcon: icon({ ios: 'list.bullet.clipboard', android: 'list', web: 'list' }),
         }}
       />
       <Tabs.Screen
         name="workout"
         options={{
-          title: tr.tabs.workout,
+          title: he.tabs.workout,
           // the "action button": a raised lime circle with a soft glow
           tabBarIcon: () => (
             <View
@@ -59,14 +59,14 @@ export default function TabLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: tr.tabs.history,
+          title: he.tabs.history,
           tabBarIcon: icon({ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: tr.tabs.profile,
+          title: he.tabs.profile,
           tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }),
         }}
       />

@@ -11,8 +11,7 @@ import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { ProfileForm, profileSchema } from '@/src/features/auth/validation';
 import { useData } from '@/src/stores/data';
-import { useSettings } from '@/src/stores/settings';
-import { tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 
 /** Shown after Google/Apple sign-in, when the provider didn't give us the required fields. */
 export default function CompleteProfile() {
@@ -42,16 +41,14 @@ export default function CompleteProfile() {
     setLoading(true);
     try {
       if (!(await usernameAvailable(values.username))) {
-        setError('username', { message: tr.auth.errors.usernameTaken });
+        setError('username', { message: he.auth.errors.usernameTaken });
         return;
       }
       const profile = await createProfile({ id: session.user.id, ...values }, weight_kg);
       useData.getState().setProfile(profile);
-      // weight, height and level come next, one question per screen
-      useSettings.getState().setOnboardingPending(true);
       await refreshProfile();
     } catch (e) {
-      Alert.alert(tr.common.error, authErrorMessage(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -63,14 +60,14 @@ export default function CompleteProfile() {
         <PlatoLogo size={90} />
       </View>
       <T variant="title" center>
-        {tr.auth.completeProfileTitle}
+        {he.auth.completeProfileTitle}
       </T>
       <T muted center>
-        {tr.auth.completeProfileSub}
+        {he.auth.completeProfileSub}
       </T>
       <ProfileFields control={control} errors={errors} />
-      <Button title={tr.common.save} loading={loading} onPress={onSubmit} />
-      <Button variant="ghost" title={tr.auth.signOut} onPress={signOut} />
+      <Button title={he.common.save} loading={loading} onPress={onSubmit} />
+      <Button variant="ghost" title={he.auth.signOut} onPress={signOut} />
     </Screen>
   );
 }

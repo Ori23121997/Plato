@@ -7,7 +7,7 @@ import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { formatDate } from '@/src/lib/stats';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
-import { tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
 import type { Program } from '@/src/types/models';
 
@@ -25,9 +25,9 @@ export default function WorkoutTab() {
       router.push('/session');
     };
     if (session)
-      Alert.alert(tr.workout.resume, `${session.program_name} – ${tr.workout.discardConfirm}`, [
-        { text: tr.common.cancel, style: 'cancel' },
-        { text: tr.workout.start, style: 'destructive', onPress: begin },
+      Alert.alert(he.workout.resume, `${session.program_name} – ${he.workout.discardConfirm}`, [
+        { text: he.common.cancel, style: 'cancel' },
+        { text: he.workout.start, style: 'destructive', onPress: begin },
       ]);
     else begin();
   };
@@ -36,7 +36,7 @@ export default function WorkoutTab() {
     <Screen>
       <View style={{ alignItems: 'center', gap: spacing.sm }}>
         <PlatoLogo size={72} />
-        <T variant="title">{tr.workout.choose}</T>
+        <T variant="title">{he.workout.choose}</T>
       </View>
 
       {session ? (
@@ -44,7 +44,7 @@ export default function WorkoutTab() {
           <View style={styles.row}>
             <Icon name="play" size={18} color={colors.onPrimary} />
             <T variant="h2" style={{ color: colors.onPrimary, flexShrink: 1 }}>
-              {tr.workout.resume}
+              {he.workout.resume}
             </T>
           </View>
           <T style={{ color: colors.onPrimary, opacity: 0.75 }}>{session.program_name}</T>
@@ -52,8 +52,8 @@ export default function WorkoutTab() {
       ) : null}
 
       {programs.length === 0 ? (
-        <Empty text={tr.workout.empty}>
-          <Button title={tr.programs.new} onPress={() => router.push('/program/new')} />
+        <Empty text={he.workout.empty}>
+          <Button title={he.programs.new} onPress={() => router.push('/program/new')} />
         </Empty>
       ) : (
         programs.map((p) => {
@@ -64,10 +64,10 @@ export default function WorkoutTab() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <T variant="h2">{p.nickname}</T>
                   <T variant="small" muted>
-                    {tr.count.exercises(p.exercises.length)} · {last ? `${tr.profile.lastWorkout}: ${formatDate(last)}` : tr.profile.never}
+                    {he.count.exercises(p.exercises.length)} · {last ? `${he.profile.lastWorkout}: ${formatDate(last)}` : he.profile.never}
                   </T>
                 </View>
-                <Button small title={tr.workout.start} onPress={() => start(p)} />
+                <Button small title={he.workout.start} onPress={() => start(p)} />
               </View>
             </Card>
           );

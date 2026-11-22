@@ -8,7 +8,7 @@ import { Button, Screen, T } from '@/src/components/ui';
 import { appleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { isSupabaseConfigured } from '@/src/lib/supabase';
-import { tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
 
 export default function Welcome() {
@@ -24,7 +24,7 @@ export default function Welcome() {
     try {
       await fn(); // on success AuthProvider routes automatically
     } catch (e) {
-      Alert.alert(tr.common.error, authErrorMessage(e));
+      Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setBusy(null);
     }
@@ -37,16 +37,16 @@ export default function Welcome() {
           <PlatoLogo size={150} />
         </View>
         <T variant="title" center>
-          {tr.appName}
+          {he.appName}
         </T>
         <T muted center>
-          {tr.tagline}
+          {he.tagline}
         </T>
       </View>
 
       {!isSupabaseConfigured ? (
         <T center style={{ color: colors.danger }}>
-          {tr.common.supabaseMissing}
+          {he.common.supabaseMissing}
         </T>
       ) : null}
 
@@ -62,12 +62,12 @@ export default function Welcome() {
         ) : null}
         <Button
           variant="secondary"
-          title={tr.auth.continueGoogle}
+          title={he.auth.continueGoogle}
           loading={busy === 'google'}
           onPress={() => run('google', signInGoogle)}
         />
-        <Button title={tr.auth.continueEmail} onPress={() => router.push('/(auth)/sign-up')} />
-        <Button variant="ghost" title={tr.auth.haveAccount} onPress={() => router.push('/(auth)/sign-in')} />
+        <Button title={he.auth.continueEmail} onPress={() => router.push('/(auth)/sign-up')} />
+        <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.push('/(auth)/sign-in')} />
       </View>
     </Screen>
   );

@@ -8,12 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RestTimer } from '@/src/components/RestTimer';
 import { Icon } from '@/src/components/Icon';
 import { Button, Card, IconButton, IconLine, Stepper, styles, T } from '@/src/components/ui';
-import { WeightStepper } from '@/src/components/WeightStepper';
 import { formatDuration } from '@/src/lib/stats';
 import { useNow } from '@/src/lib/useNow';
 import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useSettings } from '@/src/stores/settings';
-import { inputAlign, tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 import { colors, MAX_FONT_SCALE, spacing } from '@/src/theme';
 
 export default function Session() {
@@ -27,10 +26,10 @@ export default function Session() {
   if (!session) return null;
 
   const discard = () =>
-    Alert.alert(tr.workout.discard, tr.workout.discardConfirm, [
-      { text: tr.common.cancel, style: 'cancel' },
+    Alert.alert(he.workout.discard, he.workout.discardConfirm, [
+      { text: he.common.cancel, style: 'cancel' },
       {
-        text: tr.workout.discard,
+        text: he.workout.discard,
         style: 'destructive',
         onPress: () => {
           router.back();
@@ -51,14 +50,14 @@ export default function Session() {
       }}>
       {keepAwake ? <KeepAwake /> : null}
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }]}>
-        <IconButton icon="down" label={tr.a11y.close} color={colors.primaryText} size={22} onPress={() => router.back()} />
+        <IconButton icon="down" label={he.a11y.close} color={colors.primaryText} size={22} onPress={() => router.back()} />
         <View style={{ alignItems: 'center', flex: 1 }}>
           <T variant="bodyBold" center numberOfLines={1}>
             {session.program_name}
           </T>
           <Elapsed since={session.started_at} />
         </View>
-        <Button small title={tr.workout.finish} onPress={() => router.push('/finish')} />
+        <Button small title={he.workout.finish} onPress={() => router.push('/finish')} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -68,7 +67,7 @@ export default function Session() {
           {session.exercises.map((ex) => (
             <ExerciseCard key={ex.key} ex={ex} />
           ))}
-          <Button variant="danger" title={tr.workout.discard} onPress={discard} />
+          <Button variant="danger" title={he.workout.discard} onPress={discard} />
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -96,13 +95,13 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
       <View>
         <T variant="h2">{ex.name}</T>
         <T variant="small" muted>
-          {doneCount}/{ex.sets.length} {tr.programs.sets}
-          {ex.timer_enabled ? ` · ${tr.workout.rest} ${ex.rest_seconds} ${tr.common.sec}` : ''}
+          {doneCount}/{ex.sets.length} {he.programs.sets}
+          {ex.timer_enabled ? ` · ${he.workout.rest} ${ex.rest_seconds} ${he.common.sec}` : ''}
         </T>
       </View>
       {ex.last ? (
         <T variant="small" muted>
-          {tr.workout.lastTime}: {ex.last}
+          {he.workout.lastTime}: {ex.last}
         </T>
       ) : null}
       {ex.notes ? <IconLine icon="note" text={ex.notes} small /> : null}
@@ -114,11 +113,11 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
               // Added during the workout: free to edit or remove (steppers sit on the line below).
               <View style={[styles.row, { flex: 1 }]}>
                 <T variant="bodyBold">
-                  {tr.programs.set} {i + 1}
+                  {he.programs.set} {i + 1}
                 </T>
                 <Pressable hitSlop={6} onPress={() => removeSet(ex.key, s.id)}>
                   <T variant="small" style={{ color: colors.danger }}>
-                    {tr.workout.removeSet}
+                    {he.workout.removeSet}
                   </T>
                 </Pressable>
               </View>
@@ -126,7 +125,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
               // From the plan: read-only, just tick it off.
               <View style={[styles.row, { flex: 1 }]}>
                 <T variant="bodyBold" style={{ width: 54 }}>
-                  {tr.programs.set} {i + 1}
+                  {he.programs.set} {i + 1}
                 </T>
                 <T style={{ flex: 1 }}>{s.target || '—'}</T>
               </View>
@@ -134,7 +133,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
             <Pressable
               hitSlop={8}
               accessibilityRole="checkbox"
-              accessibilityLabel={tr.a11y.completeSet(i + 1)}
+              accessibilityLabel={he.a11y.completeSet(i + 1)}
               accessibilityState={{ checked: s.completed }}
               onPress={() => {
                 void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -159,10 +158,17 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
                 value={s.reps}
                 max={1000}
                 allowEmpty
-                suffix={tr.programs.reps}
+                suffix={he.programs.reps}
                 onChange={(v) => updateSet(ex.key, s.id, { reps: v })}
               />
-              <WeightStepper value={s.weight_kg} allowEmpty showUnit onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })} />
+              <Stepper
+                value={s.weight_kg}
+                step={2.5}
+                max={1000}
+                allowEmpty
+                suffix={he.common.kg}
+                onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })}
+              />
             </View>
           ) : null}
           {s.planNote ? (
@@ -171,27 +177,27 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           {noteFor === s.id || s.note ? (
             <TextInput
               autoFocus={noteFor === s.id && !s.note}
-              placeholder={tr.programs.setNote}
+              placeholder={he.programs.setNote}
               placeholderTextColor={colors.placeholder}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              accessibilityLabel={tr.programs.setNote}
+              accessibilityLabel={he.programs.setNote}
               keyboardAppearance="dark"
               selectionColor={colors.primaryText}
               value={s.note ?? ''}
               onChangeText={(t) => updateSet(ex.key, s.id, { note: t || null })}
               onBlur={() => setNoteFor(null)}
-              style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 4, ...inputAlign, color: colors.text }}
+              style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 4, textAlign: 'right', writingDirection: 'rtl', color: colors.text }}
             />
           ) : (
             <Pressable onPress={() => setNoteFor(s.id)}>
               <T variant="small" muted>
-                + {tr.programs.setNote}
+                + {he.programs.setNote}
               </T>
             </Pressable>
           )}
         </View>
       ))}
-      <Button small variant="secondary" title={`+ ${tr.workout.addSet}`} onPress={() => addSet(ex.key)} />
+      <Button small variant="secondary" title={`+ ${he.workout.addSet}`} onPress={() => addSet(ex.key)} />
     </Card>
   );
 }

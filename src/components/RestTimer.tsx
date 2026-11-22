@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDuration } from '../lib/stats';
 import { useNow } from '../lib/useNow';
 import { useActiveWorkout } from '../stores/activeWorkout';
-import { tr } from '../strings';
+import { he } from '../strings/he';
 import { colors, radius, spacing } from '../theme';
 import { PlatoLogo } from './PlatoLogo';
 import { Button, styles, T } from './ui';
@@ -50,7 +50,7 @@ export function RestTimer() {
         shadowRadius: 16,
       }}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <T muted>{tr.workout.rest}</T>
+        <T muted>{he.workout.rest}</T>
         {remaining === 0 ? (
           <PlatoLogo size={44} />
         ) : (
@@ -66,14 +66,14 @@ export function RestTimer() {
         <Button
           small
           variant="secondary"
-          title={tr.workout.addTime}
+          title={he.workout.addTime}
           style={{ flex: 1 }}
           onPress={() => void useActiveWorkout.getState().addRestTime(15)}
         />
         <Button
           small
           variant="secondary"
-          title={tr.workout.skipRest}
+          title={he.workout.skipRest}
           style={{ flex: 1 }}
           onPress={() => useActiveWorkout.getState().skipRest()}
         />

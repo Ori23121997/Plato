@@ -3,10 +3,8 @@ import { persist } from 'zustand/middleware';
 
 import { newId } from '../lib/id';
 import { cancelNotification, scheduleRestDone } from '../lib/notifications';
-import { unitsHelpers } from '../lib/useUnits';
-import { exerciseName, tr } from '../strings';
+import { he } from '../strings/he';
 import type { Exercise, Program, Workout } from '../types/models';
-import { useSettings } from './settings';
 import { persistStorage } from './storage';
 
 export interface LiveSet {
@@ -62,8 +60,7 @@ interface ActiveWorkoutState {
   clear: () => void;
 }
 
-// Baked into the set's text when the workout starts, in the units chosen at that moment.
-const fmtKg = (w: number | null) => (w == null ? '' : ` × ${unitsHelpers(useSettings.getState().units).wText(w)}`);
+const fmtKg = (w: number | null) => (w == null ? '' : ` × ${w} ${he.common.kg}`);
 const fmtReps = (min: number | null, max: number | null) =>
   min == null && max == null ? '' : min === max || max == null ? `${min}` : `${min}–${max}`;
 
@@ -74,7 +71,7 @@ function lastTimeSummary(exerciseId: string, history: Workout[]): { text: string
     if (sets.length) {
       const top = sets.reduce((a, b) => ((b.weight_kg ?? 0) > (a.weight_kg ?? 0) ? b : a));
       return {
-        text: tr.workout.lastTimeSummary(tr.count.sets(sets.length), `${top.reps ?? '-'}${fmtKg(top.weight_kg)}`),
+        text: he.workout.lastTimeSummary(he.count.sets(sets.length), `${top.reps ?? '-'}${fmtKg(top.weight_kg)}`),
         weight: top.weight_kg,
       };
     }
@@ -106,7 +103,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
               return {
                 key: newId(),
                 exercise_id: pe.exercise_id,
-                name: ex ? exerciseName(ex) : '—',
+                name: ex?.name_he ?? '—',
                 youtube_url: pe.youtube_url || ex?.default_youtube_url || null,
                 rest_seconds: pe.rest_seconds,
                 timer_enabled: pe.timer_enabled,

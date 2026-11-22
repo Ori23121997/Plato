@@ -1,4 +1,3 @@
-import { locale } from '../strings';
 import type { Workout } from '../types/models';
 
 /** Start of the week containing `d`. `weekStart` is 0 = Sunday (the Israeli default) … 6 = Saturday. */
@@ -42,7 +41,7 @@ export function formatDuration(sec: number): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** Extracts a YouTube video id from watch / youtu.be / shorts / embed URLs. Search URLs return null. */

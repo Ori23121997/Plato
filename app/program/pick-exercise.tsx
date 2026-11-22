@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chips, Field, T, useHeaderOverlap } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
-import { exerciseName, tr } from '@/src/strings';
+import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
 import type { Exercise, Muscle } from '@/src/types/models';
 
 type Filter = Muscle | 'all';
-const filters = (Object.keys(tr.muscle) as Filter[]).map((k) => ({ key: k, label: tr.muscle[k] }));
+const filters = (Object.keys(he.muscle) as Filter[]).map((k) => ({ key: k, label: he.muscle[k] }));
 
 export default function PickExercise() {
   const exercises = useData((s) => s.exercises);
@@ -54,7 +54,7 @@ export default function PickExercise() {
         automaticallyAdjustKeyboardInsets
         ListHeaderComponent={
           <View style={{ paddingVertical: spacing.lg, gap: spacing.md }}>
-            <Field placeholder={tr.programs.search} value={q} onChangeText={setQ} autoCorrect={false} />
+            <Field placeholder={he.programs.search} value={q} onChangeText={setQ} autoCorrect={false} />
             <Chips options={filters} value={muscle} onChange={(k) => setMuscle(k ?? 'all')} />
           </View>
         }
@@ -68,17 +68,17 @@ export default function PickExercise() {
               borderColor: colors.border,
               opacity: pressed ? 0.6 : 1,
             })}>
-            <T variant="bodyBold">{exerciseName(item)}</T>
+            <T variant="bodyBold">{item.name_he}</T>
             <T variant="small" muted>
-              {tr.muscle[item.muscle_group]}
+              {he.muscle[item.muscle_group]}
               {item.equipment ? ` · ${item.equipment}` : ''}
-              {item.is_custom ? ` · ${tr.programs.customExercise}` : ` · ${item.name_en}`}
+              {item.is_custom ? ` · ${he.programs.customExercise}` : ` · ${item.name_en}`}
             </T>
           </Pressable>
         )}
         ListEmptyComponent={
           <T muted center style={{ paddingVertical: spacing.xl }}>
-            {exercises.length === 0 ? tr.common.loading : tr.programs.noMatch}
+            {exercises.length === 0 ? he.common.loading : he.programs.noMatch}
           </T>
         }
         ListFooterComponent={
@@ -86,16 +86,16 @@ export default function PickExercise() {
             {creating || q.trim() ? (
               <Button
                 variant="secondary"
-                title={`+ ${tr.programs.customExercise}: "${q.trim() || '…'}"`}
+                title={`+ ${he.programs.customExercise}: "${q.trim() || '…'}"`}
                 disabled={!q.trim()}
                 onPress={createCustom}
               />
             ) : (
-              <Button variant="ghost" title={`+ ${tr.programs.customExercise}`} onPress={() => setCreating(true)} />
+              <Button variant="ghost" title={`+ ${he.programs.customExercise}`} onPress={() => setCreating(true)} />
             )}
             {creating && !q.trim() ? (
               <T variant="small" muted center>
-                {tr.programs.customHint}
+                {he.programs.customHint}
               </T>
             ) : null}
           </View>
