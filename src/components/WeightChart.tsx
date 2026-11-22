@@ -2,20 +2,20 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { he } from '../strings/he';
+import { locale, tr } from '../strings';
 import { colors, spacing } from '../theme';
 import { Card, styles, T } from './ui';
 
 const HEIGHT = 120;
 const PAD = 8; // keeps the end dots and stroke inside the canvas
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'numeric' });
 
 /**
  * Line chart of weigh-ins, oldest on the left → newest on the right (charts read left-to-right
  * even in Hebrew, so the date row is pinned to LTR).
  */
-export function WeightChart({ points }: { points: { value: number; date: string }[] }) {
+export function WeightChart({ points, unit }: { points: { value: number; date: string }[]; unit: string }) {
   const [width, setWidth] = useState(0);
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
@@ -31,10 +31,10 @@ export function WeightChart({ points }: { points: { value: number; date: string 
     <Card>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
         <T variant="small" muted>
-          {he.profile.weightHistory}
+          {tr.profile.weightHistory}
         </T>
         <T variant="small" muted>
-          {min}–{max} {he.common.kg}
+          {min}–{max} {unit}
         </T>
       </View>
 

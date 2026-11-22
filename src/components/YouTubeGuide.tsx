@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
 import { youtubeId } from '../lib/stats';
-import { he } from '../strings/he';
+import { tr } from '../strings';
 import { colors, radius, spacing } from '../theme';
 import { Button, T } from './ui';
 
@@ -25,7 +25,7 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
         small={small}
         variant="secondary"
         icon="play"
-        title={he.programs.watchGuide}
+        title={tr.programs.watchGuide}
         onPress={() => (id ? setOpen(true) : Linking.openURL(url))}
       />
       {id ? (
@@ -42,7 +42,7 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
             }}>
             {title ? <T variant="h2">{title}</T> : null}
             <YoutubePlayer height={((width - spacing.lg * 2) * 9) / 16} videoId={id} play />
-            <Button variant="ghost" title={he.common.done} onPress={() => setOpen(false)} />
+            <Button variant="ghost" title={tr.common.done} onPress={() => setOpen(false)} />
           </View>
         </Modal>
       ) : null}

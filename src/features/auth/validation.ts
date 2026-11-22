@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { cleanEmail, cleanUsername } from '../../lib/text';
-import { he } from '../../strings/he';
+import { tr } from '../../strings';
 
-const e = he.auth.errors;
+const e = tr.auth.errors;
 
 const age = (iso: string) => {
   const b = new Date(iso);
@@ -44,6 +44,6 @@ export type SignUpForm = z.infer<typeof signUpSchema>;
 
 export const signInSchema = z.object({
   email: z.string().overwrite(cleanEmail).email(e.invalidEmail),
-  password: z.string().min(1, he.common.required),
+  password: z.string().min(1, tr.common.required),
 });
 export type SignInForm = z.infer<typeof signInSchema>;

@@ -1,0 +1,58 @@
+import type { Units } from '../stores/settings';
+import type { Strings } from '../strings';
+import type { Measurement, Workout } from '../types/models';
+import { displayWeight, formatHeight } from './units';
+
+type Cols = Strings['exportData']['columns'];
+type Cell = string | number | null | undefined;
+
+/** One CSV field: quoted when it holds a comma, quote or line break (RFC 4180). */
+export function csvCell(v: Cell): string {
+  const s = v == null ? '' : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Rows → CSV text. Starts with a BOM so Excel reads Hebrew as UTF-8. */
+export function toCsv(rows: Cell[][]): string {
+  return '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+const day = (iso: string) => iso.slice(0, 10); // YYYY-MM-DD sorts and opens cleanly everywhere
+
+/** Workouts → one row per set, oldest first, weights in the user's unit. */
+export function workoutsCsv(workouts: Workout[], units: Units, c: Cols, unitLabel: string): string {
+  const header = [c.date, c.workout, c.duration, c.exercise, c.set, c.reps, `${c.weight} (${unitLabel})`, c.done, c.note];
+  const rows: Cell[][] = [header];
+  const sorted = [...workouts].sort((a, b) => a.started_at.localeCompare(b.started_at));
+  for (const w of sorted) {
+    const sets = [...w.sets].sort((a, b) => a.exercise_order - b.exercise_order || a.set_index - b.set_index);
+    for (const s of sets) {
+      rows.push([
+        day(w.started_at),
+        w.program_name_snapshot,
+        Math.round(w.duration_sec / 60),
+        s.exercise_name_snapshot,
+        s.set_index + 1,
+        s.reps,
+        s.weight_kg == null ? null : displayWeight(s.weight_kg, units),
+        s.completed ? c.yes : c.no,
+        s.note,
+      ]);
+    }
+  }
+  return toCsv(rows);
+}
+
+/** Body measurements → date, weight, height (oldest first). */
+export function measurementsCsv(list: Measurement[], units: Units, c: Cols, weightUnit: string, heightUnit: string): string {
+  const rows: Cell[][] = [[c.date, `${c.weight} (${weightUnit})`, `${c.height} (${heightUnit})`]];
+  const sorted = [...list].sort((a, b) => a.measured_at.localeCompare(b.measured_at));
+  for (const m of sorted) {
+    rows.push([
+      day(m.measured_at),
+      m.weight_kg == null ? null : displayWeight(m.weight_kg, units),
+      m.height_cm == null ? null : formatHeight(m.height_cm, units),
+    ]);
+  }
+  return toCsv(rows);
+}

@@ -3,7 +3,7 @@
 Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: always `npx expo install`, check versioned docs for SDK 58, never hand-edit `ios/`/`android/`).
 
 ## Project
-**Plato**: Hebrew-only (forced RTL) iOS gym tracker. Brand: loaded-bar logo (`src/components/platoLogoSvg.ts`, regenerate icons with `npm run icons`) and kg plate colors in `src/theme` (blue = primary fills, `primaryText` for blue text/icons on dark, green = completed sets, yellow = records, red = danger only). Internal ids are `plato` too: app.json `slug`, `scheme` (`plato://`, must be in Supabase's Redirect URLs) and bundle id `com.origerstein.plato` (fixed forever once published). Persisted store names are `plato-*`; `src/stores/storage.ts` moves data saved under the old `raccoonreps-*` keys on first launch. Renaming a store key without such a fallback wipes users' local data. Expo SDK 58 + Expo Router + TypeScript, Supabase backend, offline-first. Development happens on Windows with Expo Go. Keep everything working in **Expo Go**: avoid native modules Expo Go lacks (e.g. MMKV), because the user wants $0 cost until publishing.
+**Plato**: iOS gym tracker in Hebrew (RTL, the default) and English (LTR). Brand: loaded-bar logo (`src/components/platoLogoSvg.ts`, regenerate icons with `npm run icons`) and kg plate colors in `src/theme` (blue = primary fills, `primaryText` for blue text/icons on dark, green = completed sets, yellow = records, red = danger only). Internal ids are `plato` too: app.json `slug`, `scheme` (`plato://`, must be in Supabase's Redirect URLs) and bundle id `com.origerstein.plato` (fixed forever once published). Persisted store names are `plato-*`; `src/stores/storage.ts` moves data saved under the old `raccoonreps-*` keys on first launch. Renaming a store key without such a fallback wipes users' local data. Expo SDK 58 + Expo Router + TypeScript, Supabase backend, offline-first. Development happens on Windows with Expo Go. Keep everything working in **Expo Go**: avoid native modules Expo Go lacks (e.g. MMKV), because the user wants $0 cost until publishing.
 
 ## Commands
 - `npm start`: dev server
@@ -17,9 +17,9 @@ Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: a
 - `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth. Mutations update local state, then `enqueue(...)` ops to the outbox; `sync()` = flush outbox, then pull (only when the outbox is empty). New tables need row mappers there.
 - `src/stores/activeWorkout.ts`: live workout plus the rest timer (absolute `endsAt`, plus a local notification).
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
-- `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.
+- `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake, units `metric`|`imperial`, `onboardingPending` = show the weight/height/level screens in `app/onboarding/` after sign-up), not synced. Weights/heights are always stored in kg/cm; convert only for display with `useUnits()` (`src/lib/useUnits.ts`) and `WeightStepper`.
 - `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`; `0003`: exercise videos); run each new one in the Supabase SQL editor.
-- UI text only in `src/strings/he.ts`; colors in `src/theme`.
+- UI text only in `src/strings/he.ts` and `src/strings/en.ts` (same keys; TypeScript flags a missing English key). Screens import `tr` from `@/src/strings`, never `he` directly. The language is read synchronously at startup (`expo-sqlite/kv-store`); `setLanguage()` saves it, flips RTL/LTR and reloads. Use `exerciseName(ex)` for exercise names and `locale` for dates. Colors in `src/theme`.
 
 ## Exercise YouTube guides
 - **Data:** each global exercise has a curated 2-4 min form video in `exercises.default_youtube_url` (a direct `watch?v=` link). The full name → link list, with each video's length and channel, is in `supabase/migrations/0003_exercise_videos.sql` (updates an existing DB; run it in the Supabase SQL editor) and `supabase/seed.sql` (fresh DB). To change a video, edit both files.
@@ -39,4 +39,4 @@ Screens overflowing the phone has happened several times: content cut off, pushe
 - Then ask the user to open the changed screens in Expo Go on their phone, and list those screens by name.
 
 ## RTL
-Under RTL, `textAlign: 'left'` means start for `<Text>` only. iOS `TextInput` is not RTL-flipped, so inputs use physical `textAlign: 'right'` + `writingDirection: 'rtl'` (see `styles.input` in `src/components/ui.tsx`).
+Under RTL, `textAlign: 'left'` means start for `<Text>` only. iOS `TextInput` is not RTL-flipped, so inputs spread `inputAlign` from `@/src/strings` (physical right + `writingDirection: 'rtl'` in Hebrew, left in English; see `styles.input` in `src/components/ui.tsx`). Direction-dependent icons (chevrons) check `isRTL`.

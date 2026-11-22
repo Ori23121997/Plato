@@ -1,0 +1,18 @@
+import { OptionPicker } from '@/src/components/SettingsList';
+import { Screen } from '@/src/components/ui';
+import { Units, useSettings } from '@/src/stores/settings';
+import { tr } from '@/src/strings';
+
+const options: { key: Units; label: string }[] = [
+  { key: 'metric', label: tr.menu.unitsMetric },
+  { key: 'imperial', label: tr.menu.unitsImperial },
+];
+
+export default function UnitsSetting() {
+  const units = useSettings((s) => s.units);
+  return (
+    <Screen edges={[]}>
+      <OptionPicker options={options} value={units} onSelect={useSettings.getState().setUnits} footer={tr.menu.unitsHint} />
+    </Screen>
+  );
+}

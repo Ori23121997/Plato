@@ -17,7 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, font, MAX_FONT_SCALE, radius, spacing } from '../theme';
-import { he } from '../strings/he';
+import { inputAlign, tr } from '../strings';
 import { Icon, IconName } from './Icon';
 import { PlatoLogo } from './PlatoLogo';
 
@@ -354,7 +354,7 @@ export function Stepper({
       <Pressable
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={`${he.a11y.decrease}${suffix ? ` ${suffix}` : ''}`}
+        accessibilityLabel={`${tr.a11y.decrease}${suffix ? ` ${suffix}` : ''}`}
         style={styles.stepBtn}
         onPress={() => onChange(clamp((value ?? 0) - step))}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepTxt}>−</Text>
@@ -380,7 +380,7 @@ export function Stepper({
       <Pressable
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={`${he.a11y.increase}${suffix ? ` ${suffix}` : ''}`}
+        accessibilityLabel={`${tr.a11y.increase}${suffix ? ` ${suffix}` : ''}`}
         style={styles.stepBtn}
         onPress={() => onChange(clamp((value ?? 0) + step))}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepTxt}>+</Text>
@@ -455,9 +455,9 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
     backgroundColor: colors.surfaceRaised,
-    // iOS TextInput is NOT told about RTL layout (unlike <Text>), so left/right here are physical.
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    // iOS TextInput is NOT told about RTL layout (unlike <Text>), so left/right here are physical:
+    // right for Hebrew, left for English.
+    ...inputAlign,
   },
   card: {
     backgroundColor: colors.surface,

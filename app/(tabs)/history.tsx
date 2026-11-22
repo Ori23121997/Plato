@@ -5,28 +5,30 @@ import { Icon } from '@/src/components/Icon';
 import { Card, Empty, IconButton, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
 import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
+import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 import { colors } from '@/src/theme';
 
 export default function History() {
   const workouts = useData((s) => s.workouts);
   const pending = useData((s) => s.outbox.length);
+  const u = useUnits();
 
   return (
     <Screen>
-      <T variant="title">{he.history.title}</T>
+      <T variant="title">{tr.history.title}</T>
       {pending > 0 ? (
         <View style={styles.row}>
           <Icon name="sync" size={13} color={colors.textMuted} />
           <T variant="small" muted>
-            {he.common.pendingSync} ({pending})
+            {tr.common.pendingSync} ({pending})
           </T>
         </View>
       ) : null}
 
       {workouts.length === 0 ? (
-        <Empty text={he.history.empty} />
+        <Empty text={tr.history.empty} />
       ) : (
         workouts.map((w) => {
           const exerciseCount = new Set(w.sets.map((s) => s.exercise_name_snapshot)).size;
@@ -39,10 +41,10 @@ export default function History() {
                     {formatDate(w.started_at)} · {formatDuration(w.duration_sec)}
                   </T>
                 </View>
-                <IconButton icon="trash" label={he.a11y.deleteWorkout} color={colors.textMuted} onPress={() => confirmDeleteWorkout(w)} />
+                <IconButton icon="trash" label={tr.a11y.deleteWorkout} color={colors.textMuted} onPress={() => confirmDeleteWorkout(w)} />
               </View>
               <T variant="small" muted>
-                {he.count.exercises(exerciseCount)} · {he.count.sets(w.sets.length)} · {Math.round(workoutVolume(w))} {he.common.kg}
+                {tr.count.exercises(exerciseCount)} · {tr.count.sets(w.sets.length)} · {Math.round(u.w(workoutVolume(w)))} {u.wUnit}
               </T>
               {w.note ? <IconLine icon="note" text={w.note} /> : null}
             </Card>

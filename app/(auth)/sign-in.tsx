@@ -8,7 +8,7 @@ import { Button, Field, Screen, T } from '@/src/components/ui';
 import { resetPassword, signInEmail } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { SignInForm, signInSchema } from '@/src/features/auth/validation';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 
 export default function SignIn() {
   const [loading, setLoading] = useState(false);
@@ -24,7 +24,7 @@ export default function SignIn() {
     try {
       await signInEmail(email, password);
     } catch (e) {
-      Alert.alert(he.common.error, authErrorMessage(e));
+      Alert.alert(tr.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -32,24 +32,24 @@ export default function SignIn() {
 
   const onForgot = async () => {
     const email = getValues('email');
-    if (!email) return Alert.alert(he.auth.forgotPassword, he.auth.errors.invalidEmail);
+    if (!email) return Alert.alert(tr.auth.forgotPassword, tr.auth.errors.invalidEmail);
     try {
       await resetPassword(email);
-      Alert.alert(he.auth.forgotPassword, he.auth.resetSent);
+      Alert.alert(tr.auth.forgotPassword, tr.auth.resetSent);
     } catch (e) {
-      Alert.alert(he.common.error, authErrorMessage(e));
+      Alert.alert(tr.common.error, authErrorMessage(e));
     }
   };
 
   return (
     <Screen edges={[]}>
-      <T variant="title">{he.auth.signIn}</T>
+      <T variant="title">{tr.auth.signIn}</T>
       <Controller
         control={control}
         name="email"
         render={({ field }) => (
           <Field
-            label={he.auth.email}
+            label={tr.auth.email}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.email?.message}
@@ -65,7 +65,7 @@ export default function SignIn() {
         name="password"
         render={({ field }) => (
           <Field
-            label={he.auth.password}
+            label={tr.auth.password}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.password?.message}
@@ -75,9 +75,9 @@ export default function SignIn() {
           />
         )}
       />
-      <Button title={he.auth.signIn} loading={loading} onPress={onSubmit} />
-      <Button variant="ghost" title={he.auth.forgotPassword} onPress={onForgot} />
-      <Button variant="ghost" title={he.auth.noAccount} onPress={() => router.replace('/(auth)/sign-up')} />
+      <Button title={tr.auth.signIn} loading={loading} onPress={onSubmit} />
+      <Button variant="ghost" title={tr.auth.forgotPassword} onPress={onForgot} />
+      <Button variant="ghost" title={tr.auth.noAccount} onPress={() => router.replace('/(auth)/sign-up')} />
     </Screen>
   );
 }

@@ -1,11 +1,11 @@
-import { he } from '../../strings/he';
+import { tr } from '../../strings';
 
 /** Turns Supabase auth errors into a clear Hebrew message (falls back to the original text). */
 export function authErrorMessage(e: unknown): string {
   const err = e as { code?: string; message?: string } | null;
   const code = err?.code ?? '';
   const msg = err?.message ?? String(e);
-  const m = he.auth.errors;
+  const m = tr.auth.errors;
 
   if (code === 'email_address_invalid' || /email address .* is invalid/i.test(msg)) return m.emailRejected;
   if (code === 'email_address_not_authorized' || /not authorized/i.test(msg)) return m.emailNotAuthorized;
@@ -17,6 +17,6 @@ export function authErrorMessage(e: unknown): string {
   if (code === 'same_password') return m.samePassword;
   if (code === 'reauthentication_needed') return m.reauthNeeded;
   if (/provider is not enabled|unsupported provider/i.test(msg)) return m.providerDisabled;
-  if (/network request failed|fetch/i.test(msg)) return he.common.offline;
+  if (/network request failed|fetch/i.test(msg)) return tr.common.offline;
   return msg;
 }

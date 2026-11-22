@@ -1,5 +1,6 @@
 import { SymbolView, SymbolViewProps } from 'expo-symbols';
 
+import { isRTL } from '../strings';
 import { colors } from '../theme';
 
 /** Every icon the app uses, in one place (SF Symbol on iOS, Material Symbol elsewhere). */
@@ -15,8 +16,12 @@ const icons = {
   play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
   sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
-  // The app is always RTL, so "forward" points left.
-  forward: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  share: { ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' },
+  mail: { ios: 'envelope', android: 'mail', web: 'mail' },
+  // "Forward" points left in Hebrew (RTL) and right in English.
+  forward: isRTL
+    ? { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }
+    : { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof icons;

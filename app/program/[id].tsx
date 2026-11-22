@@ -6,7 +6,7 @@ import { Icon } from '@/src/components/Icon';
 import { Button, Card, Field, IconButton, Screen, styles, T } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
-import { he } from '@/src/strings/he';
+import { exerciseName, tr } from '@/src/strings';
 import { colors, spacing } from '@/src/theme';
 import type { ProgramExercise } from '@/src/types/models';
 
@@ -23,8 +23,8 @@ export default function ProgramEditor() {
   if (!draft) return null;
 
   const save = () => {
-    if (!draft.nickname.trim()) return Alert.alert(he.common.error, `${he.programs.nickname}: ${he.common.required}`);
-    if (draft.exercises.length === 0) return Alert.alert(he.common.error, he.programs.noExercises);
+    if (!draft.nickname.trim()) return Alert.alert(tr.common.error, `${tr.programs.nickname}: ${tr.common.required}`);
+    if (draft.exercises.length === 0) return Alert.alert(tr.common.error, tr.programs.noExercises);
     useData.getState().saveProgram({ ...draft, nickname: draft.nickname.trim() });
     router.back();
   };
@@ -33,24 +33,24 @@ export default function ProgramEditor() {
     <>
       <Stack.Screen
         options={{
-          title: draft.nickname || he.programs.new,
-          headerRight: () => <Button small variant="ghost" title={he.common.save} onPress={save} />,
+          title: draft.nickname || tr.programs.new,
+          headerRight: () => <Button small variant="ghost" title={tr.common.save} onPress={save} />,
         }}
       />
       <Screen edges={[]}>
         <Field
-          label={he.programs.nickname}
-          placeholder={he.programs.nicknamePlaceholder}
+          label={tr.programs.nickname}
+          placeholder={tr.programs.nicknamePlaceholder}
           value={draft.nickname}
           onChangeText={(t) => patch({ nickname: t })}
           maxLength={40}
         />
 
         <View style={{ gap: spacing.xs }}>
-          <T variant="h2">{he.programs.exercises}</T>
+          <T variant="h2">{tr.programs.exercises}</T>
           {draft.exercises.length > 0 ? (
             <T variant="small" muted>
-              {he.programs.tapToEdit}
+              {tr.programs.tapToEdit}
             </T>
           ) : null}
         </View>
@@ -58,8 +58,8 @@ export default function ProgramEditor() {
           <ExerciseRow key={pe.id} pe={pe} index={i} count={draft.exercises.length} />
         ))}
 
-        <Button variant="secondary" title={`+ ${he.programs.addExercise}`} onPress={() => router.push('/program/pick-exercise')} />
-        <Button title={he.common.save} onPress={save} />
+        <Button variant="secondary" title={`+ ${tr.programs.addExercise}`} onPress={() => router.push('/program/pick-exercise')} />
+        <Button title={tr.common.save} onPress={save} />
       </Screen>
     </>
   );
@@ -67,21 +67,22 @@ export default function ProgramEditor() {
 
 /** Compact overview row: number, name and set count. Tap opens the exercise's own edit window. */
 function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number; count: number }) {
-  const name = useData((s) => s.exercises.find((e) => e.id === pe.exercise_id)?.name_he) ?? '—';
+  const ex = useData((s) => s.exercises.find((e) => e.id === pe.exercise_id));
+  const name = ex ? exerciseName(ex) : '—';
   const { removeExercise, moveExercise } = useProgramDraft.getState();
   const open = () => router.push({ pathname: '/program/exercise', params: { peId: pe.id } });
 
   const actions = () => {
     const buttons: AlertButton[] = [];
-    if (index > 0) buttons.push({ text: he.programs.moveUp, onPress: () => moveExercise(pe.id, -1) });
-    if (index < count - 1) buttons.push({ text: he.programs.moveDown, onPress: () => moveExercise(pe.id, 1) });
-    buttons.push({ text: he.programs.removeExercise, style: 'destructive', onPress: () => removeExercise(pe.id) });
-    buttons.push({ text: he.common.cancel, style: 'cancel' });
+    if (index > 0) buttons.push({ text: tr.programs.moveUp, onPress: () => moveExercise(pe.id, -1) });
+    if (index < count - 1) buttons.push({ text: tr.programs.moveDown, onPress: () => moveExercise(pe.id, 1) });
+    buttons.push({ text: tr.programs.removeExercise, style: 'destructive', onPress: () => removeExercise(pe.id) });
+    buttons.push({ text: tr.common.cancel, style: 'cancel' });
     Alert.alert(name, undefined, buttons);
   };
 
   return (
-    <Card onPress={open} accessibilityLabel={`${name}, ${he.count.sets(pe.sets)}`} style={{ paddingVertical: spacing.md }}>
+    <Card onPress={open} accessibilityLabel={`${name}, ${tr.count.sets(pe.sets)}`} style={{ paddingVertical: spacing.md }}>
       <View style={styles.row}>
         <View
           style={{
@@ -101,10 +102,10 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
             {name}
           </T>
           <T variant="small" muted>
-            {he.count.sets(pe.sets)}
+            {tr.count.sets(pe.sets)}
           </T>
         </View>
-        <IconButton icon="more" label={`${he.programs.exerciseActions}: ${name}`} color={colors.textMuted} onPress={actions} />
+        <IconButton icon="more" label={`${tr.programs.exerciseActions}: ${name}`} color={colors.textMuted} onPress={actions} />
         <Icon name="forward" size={14} color={colors.textMuted} />
       </View>
     </Card>

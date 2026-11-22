@@ -3,14 +3,20 @@ import { SymbolView } from 'expo-symbols';
 import { Children, Fragment, ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 
+import { isRTL } from '../strings';
 import { colors, radius, spacing } from '../theme';
 import { T } from './ui';
 
-/** A rounded block of rows with hairline separators (iOS Settings style). */
-export function SettingsGroup({ children, footer }: { children: ReactNode; footer?: string }) {
+/** A rounded block of rows with hairline separators (iOS Settings style), with an optional small heading. */
+export function SettingsGroup({ children, title, footer }: { children: ReactNode; title?: string; footer?: string }) {
   const rows = Children.toArray(children).filter(Boolean);
   return (
     <View style={{ gap: spacing.xs }}>
+      {title ? (
+        <T variant="small" muted style={{ paddingHorizontal: spacing.lg }}>
+          {title}
+        </T>
+      ) : null}
       <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
         {rows.map((row, i) => (
           <Fragment key={i}>
@@ -69,8 +75,12 @@ export function SettingsRow({
           <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.primaryText} size={18} />
         ) : null
       ) : destructive ? null : (
-        // The app is always RTL, so "forward" points left.
-        <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={colors.textMuted} size={16} />
+        // "Forward" points left in Hebrew (RTL) and right in English.
+        <SymbolView
+          name={isRTL ? { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' } : { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+          tintColor={colors.textMuted}
+          size={16}
+        />
       )}
     </Pressable>
   );

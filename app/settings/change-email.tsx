@@ -7,7 +7,7 @@ import { changeEmail } from '@/src/features/auth/api';
 import { useAuth } from '@/src/features/auth/AuthProvider';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { cleanEmail } from '@/src/lib/text';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 
 export default function ChangeEmail() {
   const { session } = useAuth();
@@ -18,13 +18,13 @@ export default function ChangeEmail() {
 
   const save = async () => {
     const next = cleanEmail(email);
-    if (!/^\S+@\S+\.\S+$/.test(next)) return setError(he.auth.errors.invalidEmail);
+    if (!/^\S+@\S+\.\S+$/.test(next)) return setError(tr.auth.errors.invalidEmail);
     if (next === current) return router.back();
     setError(undefined);
     setLoading(true);
     try {
       await changeEmail(next);
-      Alert.alert(he.settings.changeEmailSent);
+      Alert.alert(tr.settings.changeEmailSent);
       router.back();
     } catch (e) {
       setError(authErrorMessage(e));
@@ -37,11 +37,11 @@ export default function ChangeEmail() {
     <Screen edges={[]}>
       {current ? (
         <T muted>
-          {he.settings.currentEmail}: {current}
+          {tr.settings.currentEmail}: {current}
         </T>
       ) : null}
       <Field
-        label={he.settings.newEmail}
+        label={tr.settings.newEmail}
         value={email}
         onChangeText={setEmail}
         error={error}
@@ -53,7 +53,7 @@ export default function ChangeEmail() {
         textContentType="emailAddress"
         onSubmitEditing={save}
       />
-      <Button title={he.common.save} loading={loading} onPress={save} />
+      <Button title={tr.common.save} loading={loading} onPress={save} />
     </Screen>
   );
 }

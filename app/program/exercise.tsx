@@ -3,9 +3,11 @@ import { ReactNode, useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 
 import { Button, Card, Field, Screen, Stepper, styles, T } from '@/src/components/ui';
+import { WeightStepper } from '@/src/components/WeightStepper';
+import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
-import { he } from '@/src/strings/he';
+import { exerciseName, tr } from '@/src/strings';
 import { colors, spacing } from '@/src/theme';
 import type { ProgramExercise, ProgramSet } from '@/src/types/models';
 
@@ -21,8 +23,8 @@ export default function ExerciseEdit() {
     <>
       <Stack.Screen
         options={{
-          title: exercise?.name_he ?? '',
-          headerRight: () => <Button small variant="ghost" title={he.common.done} onPress={() => router.back()} />,
+          title: exercise ? exerciseName(exercise) : '',
+          headerRight: () => <Button small variant="ghost" title={tr.common.done} onPress={() => router.back()} />,
         }}
       />
       <Editor pe={pe} />
@@ -34,6 +36,7 @@ function Editor({ pe }: { pe: ProgramExercise }) {
   const { updateExercise, removeExercise } = useProgramDraft.getState();
   const [perSet, setPerSet] = useState(pe.set_details.length > 0);
   const u = (patch: Partial<ProgramExercise>) => updateExercise(pe.id, patch);
+  const { wUnit } = useUnits();
 
   const setDetail = (i: number, patch: Partial<ProgramSet>) => {
     const existing = pe.set_details.find((s) => s.set_index === i);
@@ -58,10 +61,10 @@ function Editor({ pe }: { pe: ProgramExercise }) {
   };
 
   const remove = () =>
-    Alert.alert(he.programs.removeExercise, undefined, [
-      { text: he.common.cancel, style: 'cancel' },
+    Alert.alert(tr.programs.removeExercise, undefined, [
+      { text: tr.common.cancel, style: 'cancel' },
       {
-        text: he.programs.removeExercise,
+        text: tr.programs.removeExercise,
         style: 'destructive',
         onPress: () => {
           router.back();
@@ -73,8 +76,8 @@ function Editor({ pe }: { pe: ProgramExercise }) {
   return (
     <Screen edges={[]}>
       <Card>
-        <T variant="h2">{he.programs.setsAndReps}</T>
-        <Row label={he.programs.sets}>
+        <T variant="h2">{tr.programs.setsAndReps}</T>
+        <Row label={tr.programs.sets}>
           <Stepper
             value={pe.sets}
             min={1}
@@ -82,9 +85,9 @@ function Editor({ pe }: { pe: ProgramExercise }) {
             onChange={(v) => u({ sets: v ?? 1, set_details: pe.set_details.filter((s) => s.set_index < (v ?? 1)) })}
           />
         </Row>
-        <Row label={he.programs.perSet}>
+        <Row label={tr.programs.perSet}>
           <Switch
-            accessibilityLabel={he.programs.perSet}
+            accessibilityLabel={tr.programs.perSet}
             value={perSet}
             onValueChange={togglePerSet}
             trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
@@ -99,58 +102,58 @@ function Editor({ pe }: { pe: ProgramExercise }) {
             return (
               <View key={i} style={{ gap: spacing.xs, paddingVertical: spacing.sm, borderTopWidth: 1, borderColor: colors.border }}>
                 <T variant="bodyBold">
-                  {he.programs.set} {i + 1}
+                  {tr.programs.set} {i + 1}
                 </T>
-                <Row label={he.programs.repsRange} stacked>
+                <Row label={tr.programs.repsRange} stacked>
                   <View style={styles.row}>
                     <Stepper value={min} min={1} max={100} onChange={(v) => setDetail(i, { reps_min: v ?? 1, reps_max: Math.max(v ?? 1, max) })} />
                     <T>–</T>
                     <Stepper value={max} min={1} max={100} onChange={(v) => setDetail(i, { reps_min: min, reps_max: Math.max(v ?? 1, min) })} />
                   </View>
                 </Row>
-                <Row label={`${he.programs.weight} (${he.common.kg})`}>
-                  <Stepper value={d?.weight_kg ?? pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => setDetail(i, { weight_kg: v })} />
+                <Row label={`${tr.programs.weight} (${wUnit})`}>
+                  <WeightStepper value={d?.weight_kg ?? pe.weight_kg} allowEmpty onChange={(v) => setDetail(i, { weight_kg: v })} />
                 </Row>
-                <Field placeholder={he.programs.setNote} value={d?.note ?? ''} onChangeText={(t) => setDetail(i, { note: t || null })} />
+                <Field placeholder={tr.programs.setNote} value={d?.note ?? ''} onChangeText={(t) => setDetail(i, { note: t || null })} />
               </View>
             );
           })
         ) : (
           <>
-            <Row label={he.programs.repsRange} stacked>
+            <Row label={tr.programs.repsRange} stacked>
               <View style={styles.row}>
                 <Stepper value={pe.reps_min} min={1} max={100} onChange={(v) => u({ reps_min: v ?? 1, reps_max: Math.max(v ?? 1, pe.reps_max) })} />
                 <T>–</T>
                 <Stepper value={pe.reps_max} min={1} max={100} onChange={(v) => u({ reps_max: Math.max(v ?? 1, pe.reps_min) })} />
               </View>
             </Row>
-            <Row label={`${he.programs.weight} (${he.common.kg})`}>
-              <Stepper value={pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => u({ weight_kg: v })} />
+            <Row label={`${tr.programs.weight} (${wUnit})`}>
+              <WeightStepper value={pe.weight_kg} allowEmpty onChange={(v) => u({ weight_kg: v })} />
             </Row>
           </>
         )}
       </Card>
 
       <Card>
-        <Row label={he.programs.timer}>
+        <Row label={tr.programs.timer}>
           <Switch
-            accessibilityLabel={he.programs.timer}
+            accessibilityLabel={tr.programs.timer}
             value={pe.timer_enabled}
             onValueChange={(v) => u({ timer_enabled: v })}
             trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
           />
         </Row>
         {pe.timer_enabled ? (
-          <Row label={`${he.programs.rest} (${he.common.sec})`}>
+          <Row label={`${tr.programs.rest} (${tr.common.sec})`}>
             <Stepper value={pe.rest_seconds} step={15} max={1800} onChange={(v) => u({ rest_seconds: v ?? 0 })} />
           </Row>
         ) : null}
       </Card>
 
-      <Field label={he.programs.exerciseNotes} value={pe.notes ?? ''} onChangeText={(t) => u({ notes: t || null })} multiline />
+      <Field label={tr.programs.exerciseNotes} value={pe.notes ?? ''} onChangeText={(t) => u({ notes: t || null })} multiline />
 
-      <Button title={he.common.done} onPress={() => router.back()} />
-      <Button variant="danger" title={he.programs.removeExercise} onPress={remove} />
+      <Button title={tr.common.done} onPress={() => router.back()} />
+      <Button variant="danger" title={tr.programs.removeExercise} onPress={remove} />
     </Screen>
   );
 }

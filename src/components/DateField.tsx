@@ -2,7 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { he } from '../strings/he';
+import { locale, tr } from '../strings';
 import { colors, radius, spacing } from '../theme';
 import { Button, T } from './ui';
 
@@ -40,7 +40,7 @@ export function DateField({
           borderRadius: radius.md,
           padding: spacing.md,
         }}>
-        <T muted={!value}>{value ? date.toLocaleDateString('he-IL') : he.common.pickDate}</T>
+        <T muted={!value}>{value ? date.toLocaleDateString(locale) : tr.common.pickDate}</T>
       </Pressable>
       {open ? (
         <View>
@@ -50,7 +50,7 @@ export function DateField({
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
             maximumDate={new Date()}
             minimumDate={new Date(1920, 0, 1)}
-            locale="he-IL"
+            locale={locale}
             themeVariant="dark"
             accentColor={colors.primaryText}
             onChange={(e, d) => {
@@ -59,7 +59,7 @@ export function DateField({
             }}
           />
           {Platform.OS === 'ios' ? (
-            <Button small variant="ghost" title={he.common.done} onPress={() => setOpen(false)} />
+            <Button small variant="ghost" title={tr.common.done} onPress={() => setOpen(false)} />
           ) : null}
         </View>
       ) : null}

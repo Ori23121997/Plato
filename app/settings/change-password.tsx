@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { Button, Field, Screen } from '@/src/components/ui';
 import { changePassword } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 
 export default function ChangePassword() {
   const [password, setPassword] = useState('');
@@ -14,13 +14,13 @@ export default function ChangePassword() {
   const [loading, setLoading] = useState(false);
 
   const save = async () => {
-    if (password.length < 8) return setErrors({ password: he.auth.errors.shortPassword });
-    if (password !== confirm) return setErrors({ confirm: he.auth.errors.passwordsMismatch });
+    if (password.length < 8) return setErrors({ password: tr.auth.errors.shortPassword });
+    if (password !== confirm) return setErrors({ confirm: tr.auth.errors.passwordsMismatch });
     setErrors({});
     setLoading(true);
     try {
       await changePassword(password);
-      Alert.alert(he.settings.changePasswordDone);
+      Alert.alert(tr.settings.changePasswordDone);
       router.back();
     } catch (e) {
       setErrors({ password: authErrorMessage(e) });
@@ -32,7 +32,7 @@ export default function ChangePassword() {
   return (
     <Screen edges={[]}>
       <Field
-        label={he.settings.newPassword}
+        label={tr.settings.newPassword}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
@@ -42,7 +42,7 @@ export default function ChangePassword() {
         textContentType="newPassword"
       />
       <Field
-        label={he.auth.confirmPassword}
+        label={tr.auth.confirmPassword}
         value={confirm}
         onChangeText={setConfirm}
         error={errors.confirm}
@@ -51,7 +51,7 @@ export default function ChangePassword() {
         textContentType="newPassword"
         onSubmitEditing={save}
       />
-      <Button title={he.common.save} loading={loading} onPress={save} />
+      <Button title={tr.common.save} loading={loading} onPress={save} />
     </Screen>
   );
 }

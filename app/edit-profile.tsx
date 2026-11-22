@@ -9,7 +9,7 @@ import { usernameAvailable } from '@/src/features/auth/api';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { ProfileForm, profileSchema } from '@/src/features/auth/validation';
 import { useData } from '@/src/stores/data';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 
 /** Weight / height are edited from the Profile tab's measure cards (they keep a history). */
 export default function EditProfile() {
@@ -39,13 +39,13 @@ export default function EditProfile() {
     setLoading(true);
     try {
       if (values.username.toLowerCase() !== profile.username.toLowerCase() && !(await usernameAvailable(values.username))) {
-        setError('username', { message: he.auth.errors.usernameTaken });
+        setError('username', { message: tr.auth.errors.usernameTaken });
         return;
       }
       useData.getState().updateProfile(values);
       router.back();
     } catch (e) {
-      Alert.alert(he.common.error, e instanceof Error ? e.message : String(e));
+      Alert.alert(tr.common.error, e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -53,8 +53,8 @@ export default function EditProfile() {
 
   return (
     <Screen edges={[]}>
-      <ProfileFields control={control} errors={errors} hideMeasures />
-      <Button title={he.common.save} loading={loading} onPress={onSubmit} />
+      <ProfileFields control={control} errors={errors} />
+      <Button title={tr.common.save} loading={loading} onPress={onSubmit} />
     </Screen>
   );
 }

@@ -4,12 +4,14 @@ import { View } from 'react-native';
 
 import { Button, Card, Field, Screen, styles, T } from '@/src/components/ui';
 import { formatDuration, workoutVolume } from '@/src/lib/stats';
+import { useUnits } from '@/src/lib/useUnits';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
-import { he } from '@/src/strings/he';
+import { tr } from '@/src/strings';
 
 export default function Finish() {
   const [note, setNote] = useState('');
+  const u = useUnits();
   const preview = useMemo(() => useActiveWorkout.getState().buildWorkout(null), []);
 
   if (!preview) return null;
@@ -29,31 +31,31 @@ export default function Finish() {
     <Screen edges={[]}>
       <T variant="title">{preview.program_name_snapshot}</T>
       <Card>
-        <Stat label={he.workout.duration} value={formatDuration(preview.duration_sec)} />
-        <Stat label={he.workout.setsDone} value={`${setsDone}/${preview.sets.length}`} />
-        <Stat label={he.workout.volume} value={`${Math.round(workoutVolume(preview))} ${he.common.kg}`} />
+        <Stat label={tr.workout.duration} value={formatDuration(preview.duration_sec)} />
+        <Stat label={tr.workout.setsDone} value={`${setsDone}/${preview.sets.length}`} />
+        <Stat label={tr.workout.volume} value={`${Math.round(u.w(workoutVolume(preview)))} ${u.wUnit}`} />
       </Card>
 
       <Field
-        label={he.workout.noteLabel}
-        placeholder={he.workout.notePlaceholder}
+        label={tr.workout.noteLabel}
+        placeholder={tr.workout.notePlaceholder}
         value={note}
         onChangeText={setNote}
         multiline
       />
       <View style={[styles.row, { flexWrap: 'wrap' }]}>
-        {he.workout.quickNotes.map((q) => (
+        {tr.workout.quickNotes.map((q) => (
           <Button key={q} small variant="secondary" title={q} onPress={() => setNote((n) => (n ? `${n}, ${q}` : q))} />
         ))}
       </View>
 
-      <Button title={he.workout.saveToHistory} onPress={save} disabled={setsDone === 0} />
+      <Button title={tr.workout.saveToHistory} onPress={save} disabled={setsDone === 0} />
       {setsDone === 0 ? (
         <T variant="small" muted center>
-          {he.workout.markOneSet}
+          {tr.workout.markOneSet}
         </T>
       ) : null}
-      <Button variant="ghost" title={he.common.cancel} onPress={() => router.back()} />
+      <Button variant="ghost" title={tr.common.cancel} onPress={() => router.back()} />
     </Screen>
   );
 }

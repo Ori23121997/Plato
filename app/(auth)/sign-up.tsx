@@ -9,7 +9,8 @@ import { signUpEmail, usernameAvailable } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { SignUpForm, signUpSchema } from '@/src/features/auth/validation';
-import { he } from '@/src/strings/he';
+import { useSettings } from '@/src/stores/settings';
+import { tr } from '@/src/strings';
 
 export default function SignUp() {
   const [loading, setLoading] = useState(false);
@@ -38,17 +39,20 @@ export default function SignUp() {
     setLoading(true);
     try {
       if (!(await usernameAvailable(values.username))) {
-        setError('username', { message: he.auth.errors.usernameTaken });
+        setError('username', { message: tr.auth.errors.usernameTaken });
         return;
       }
+      // weight, height and level are asked one per screen once the account exists
+      useSettings.getState().setOnboardingPending(true);
       const { needsEmailConfirm } = await signUpEmail(values);
       if (needsEmailConfirm) {
-        Alert.alert(he.auth.signUp, he.auth.checkEmail);
+        Alert.alert(tr.auth.signUp, tr.auth.checkEmail);
         router.replace('/(auth)/sign-in');
       }
       // otherwise AuthProvider picks up the new session and routes into the app
     } catch (e) {
-      Alert.alert(he.common.error, authErrorMessage(e));
+      useSettings.getState().setOnboardingPending(false);
+      Alert.alert(tr.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -56,14 +60,14 @@ export default function SignUp() {
 
   return (
     <Screen edges={[]}>
-      <T variant="title">{he.auth.signUp}</T>
+      <T variant="title">{tr.auth.signUp}</T>
       <ProfileFields control={control} errors={errors} />
       <Controller
         control={control}
         name="email"
         render={({ field }) => (
           <Field
-            label={he.auth.email}
+            label={tr.auth.email}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.email?.message}
@@ -79,7 +83,7 @@ export default function SignUp() {
         name="password"
         render={({ field }) => (
           <Field
-            label={he.auth.password}
+            label={tr.auth.password}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.password?.message}
@@ -94,7 +98,7 @@ export default function SignUp() {
         name="confirm"
         render={({ field }) => (
           <Field
-            label={he.auth.confirmPassword}
+            label={tr.auth.confirmPassword}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.confirm?.message}
@@ -104,8 +108,8 @@ export default function SignUp() {
           />
         )}
       />
-      <Button title={he.auth.signUp} loading={loading} onPress={onSubmit} />
-      <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.replace('/(auth)/sign-in')} />
+      <Button title={tr.auth.signUp} loading={loading} onPress={onSubmit} />
+      <Button variant="ghost" title={tr.auth.haveAccount} onPress={() => router.replace('/(auth)/sign-in')} />
     </Screen>
   );
 }

@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
-import { he } from '../strings/he';
+import { tr } from '../strings';
 
 // Show the rest-timer alert even when the app is in the foreground.
 Notifications.setNotificationHandler({
@@ -28,7 +28,7 @@ export async function scheduleRestDone(seconds: number): Promise<string | null> 
   try {
     if (!(await ensureNotificationPermission())) return null;
     return await Notifications.scheduleNotificationAsync({
-      content: { title: he.workout.restDoneTitle, body: he.workout.restDoneBody, sound: true },
+      content: { title: tr.workout.restDoneTitle, body: tr.workout.restDoneBody, sound: true },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.max(1, seconds) },
     });
   } catch (e) {

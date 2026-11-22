@@ -1,6 +1,6 @@
 import { authErrorMessage } from '../../features/auth/errors';
 import { signInSchema } from '../../features/auth/validation';
-import { he } from '../../strings/he';
+import { tr } from '../../strings';
 import { cleanEmail, cleanUsername } from '../text';
 
 describe('cleanEmail', () => {
@@ -25,7 +25,7 @@ describe('email validation (regression: RTL keyboard marks rejected valid emails
 });
 
 describe('authErrorMessage', () => {
-  const m = he.auth.errors;
+  const m = tr.auth.errors;
   it('maps Supabase error codes to Hebrew', () => {
     expect(authErrorMessage({ code: 'email_address_invalid', message: 'Email address "a@b.c" is invalid' })).toBe(m.emailRejected);
     expect(authErrorMessage({ code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' })).toBe(m.emailRateLimit);
