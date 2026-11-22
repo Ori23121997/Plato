@@ -1,4 +1,4 @@
--- RaccoonReps initial schema
+-- Plato initial schema
 -- Every user-owned table is protected by Row Level Security: a user can only touch their own rows.
 
 create extension if not exists "pgcrypto";

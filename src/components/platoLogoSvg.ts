@@ -1,4 +1,4 @@
-// Single source of the Plato logo, shared by <RaccoonLogo> and scripts/render-icons.mjs.
+// Single source of the Plato logo, shared by <PlatoLogo> and scripts/render-icons.mjs.
 // (The file and component keep their old names so nothing that imports them has to change.)
 // Self-contained (no imports) so Node can load it directly for icon rendering.
 
@@ -11,7 +11,7 @@ const c = {
 };
 
 /** Loaded bar: a barbell with four plates growing 10 → 25 kg, which also reads as a rising chart. */
-export function raccoonLogoSvg({ mono = false }: { mono?: boolean } = {}): string {
+export function platoLogoSvg({ mono = false }: { mono?: boolean } = {}): string {
   // mono: one solid color for Android's themed (monochrome) icon; the OS tints it.
   const f = (color: string) => (mono ? '#FFFFFF' : color);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">

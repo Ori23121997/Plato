@@ -1,4 +1,4 @@
--- RaccoonReps: global exercise list (~60 popular gym exercises)
+-- Plato: global exercise list (~60 popular gym exercises)
 -- default_youtube_url: a curated 2-4 minute form guide on YouTube for each exercise.
 
 insert into public.exercises (name_he, name_en, muscle_group, equipment, default_youtube_url)

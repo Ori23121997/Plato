@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
-import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Button, Screen, T } from '@/src/components/ui';
 import { appleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
@@ -34,7 +34,7 @@ export default function Welcome() {
     <Screen style={{ flexGrow: 1, justifyContent: 'center' }} edges={['top', 'bottom']}>
       <View style={{ alignItems: 'center', gap: spacing.md, marginBottom: spacing.xxl }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <RaccoonLogo size={150} />
+          <PlatoLogo size={150} />
         </View>
         <T variant="title" center>
           {he.appName}

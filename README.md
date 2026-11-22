@@ -1,4 +1,4 @@
-# RaccoonReps 🦝
+# Plato
 
 A Hebrew (RTL) gym-tracking app for iPhone. Build training programs, run workouts with rest timers, and keep a history with notes.
 
@@ -47,7 +47,7 @@ The first launch switches the app to RTL and reloads it once.
 ## 3. Publishing (the only paid step)
 1. Join the Apple Developer Program ($99/yr).
 2. Sign in with Apple: enable the Apple provider in Supabase (Client ID = `com.raccoonreps.app`). Add `"usesAppleSignIn": true` under `ios` in `app.json`, and set `EXPO_PUBLIC_ENABLE_APPLE=true`. Apple requires this button whenever Google sign-in is offered.
-3. Replace the placeholder icon and splash in `assets/images/` with the raccoon artwork (1024×1024 icon).
+3. Replace the placeholder icon and splash in `assets/images/` with the Plato artwork (1024×1024 icon; `npm run icons` renders it from the logo).
 4. Publish a privacy policy page (free, e.g. GitHub Pages) and fill in the App Store privacy labels.
 5. Run `npx eas-cli@latest build --platform ios --profile production`, then `npx eas-cli@latest submit --platform ios`. The free EAS tier is enough.
 6. Test with TestFlight, then submit for review.
@@ -57,7 +57,7 @@ The first launch switches the app to RTL and reloads it once.
 - `src/stores/data.ts`: the **device is the source of truth**. Every change updates the local store right away and is queued in an **outbox**. `sync()` pushes the queue to Supabase when online, then pulls fresh data. IDs are generated on the device, so retries are safe.
 - `src/stores/activeWorkout.ts`: the running workout, persisted, so killing the app never loses it. It also handles the rest timer and its local notification.
 - `src/lib/sync/outbox.ts`: replays queued writes. It stops on a network error and drops writes the server permanently rejects.
-- `src/strings/he.ts`: all UI text. `src/theme`: black and white raccoon palette.
+- `src/strings/he.ts`: all UI text. `src/theme`: kg plate color palette.
 - `supabase/`: schema, Row Level Security (each user sees only their own rows), sign-up trigger, account-deletion RPC, exercise seed.
 
 YouTube guides: every seeded exercise links to a curated 2-4 minute form video (`supabase/seed.sql`; for an existing database, run `supabase/migrations/0003_exercise_videos.sql`). A direct video link (youtu.be/… or watch?v=…) plays inside the app; you can paste your own per exercise in the program editor.

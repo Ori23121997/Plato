@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
 import { Icon } from '@/src/components/Icon';
-import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Button, Card, Empty, Screen, styles, T } from '@/src/components/ui';
 import { formatDate } from '@/src/lib/stats';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
@@ -35,7 +35,7 @@ export default function WorkoutTab() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', gap: spacing.sm }}>
-        <RaccoonLogo size={72} />
+        <PlatoLogo size={72} />
         <T variant="title">{he.workout.choose}</T>
       </View>
 

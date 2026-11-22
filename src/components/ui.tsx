@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, font, MAX_FONT_SCALE, radius, spacing } from '../theme';
 import { he } from '../strings/he';
 import { Icon, IconName } from './Icon';
-import { RaccoonLogo } from './RaccoonLogo';
+import { PlatoLogo } from './PlatoLogo';
 
 // ---------- Text ----------
 export function T({
@@ -423,7 +423,7 @@ export function Empty({ text, children }: { text: string; children?: ReactNode }
   return (
     <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxl }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <RaccoonLogo size={72} />
+        <PlatoLogo size={72} />
       </View>
       <T muted center>
         {text}

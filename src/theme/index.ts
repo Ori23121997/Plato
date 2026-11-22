@@ -18,7 +18,7 @@ export const colors = {
   danger: '#FF5A4E', // plate red (25 kg): delete and warnings only
   onDanger: '#101216',
   shadow: '#000000',
-} as const; // logo colors live in src/components/raccoonLogoSvg.ts
+} as const; // logo colors live in src/components/platoLogoSvg.ts
 
 /** iOS "Larger Text" can grow text at most this much, so layouts can't blow past the screen. */
 export const MAX_FONT_SCALE = 1.3;

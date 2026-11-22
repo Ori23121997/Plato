@@ -4,7 +4,7 @@ import { ReactNode, useMemo, useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 
 import { Icon } from '@/src/components/Icon';
-import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Card, Chips, Section, Screen, T } from '@/src/components/ui';
 import { WeightChart } from '@/src/components/WeightChart';
 import { pickAndUploadAvatar, removeAvatar } from '@/src/features/profile/avatar';
@@ -87,7 +87,7 @@ export default function Profile() {
           ) : profile.avatar_url ? (
             <Image source={{ uri: profile.avatar_url }} style={{ width: '100%', height: '100%' }} />
           ) : (
-            <RaccoonLogo size={56} />
+            <PlatoLogo size={56} />
           )}
         </Pressable>
         <View style={{ flex: 1, gap: 2 }}>

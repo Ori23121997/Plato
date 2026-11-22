@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert, View } from 'react-native';
 
-import { RaccoonLogo } from '@/src/components/RaccoonLogo';
+import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Button, Screen, T } from '@/src/components/ui';
 import { createProfile, signOut, usernameAvailable } from '@/src/features/auth/api';
 import { useAuth } from '@/src/features/auth/AuthProvider';
@@ -57,7 +57,7 @@ export default function CompleteProfile() {
   return (
     <Screen>
       <View style={{ alignItems: 'center' }}>
-        <RaccoonLogo size={90} />
+        <PlatoLogo size={90} />
       </View>
       <T variant="title" center>
         {he.auth.completeProfileTitle}

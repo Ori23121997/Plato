@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
 
-import { raccoonLogoSvg } from '../src/components/raccoonLogoSvg.ts';
+import { platoLogoSvg } from '../src/components/platoLogoSvg.ts';
 
 const out = (f) => path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'images', f);
 const BG = '#101216';
-const logo = Buffer.from(raccoonLogoSvg());
-const mono = Buffer.from(raccoonLogoSvg({ mono: true }));
+const logo = Buffer.from(platoLogoSvg());
+const mono = Buffer.from(platoLogoSvg({ mono: true }));
 
 const badge = (svg, size) => sharp(svg, { density: 72 * (size / 100) * 1.5 }).resize(size, size).png().toBuffer();
 

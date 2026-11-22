@@ -8,7 +8,7 @@ import { useNow } from '../lib/useNow';
 import { useActiveWorkout } from '../stores/activeWorkout';
 import { he } from '../strings/he';
 import { colors, radius, spacing } from '../theme';
-import { RaccoonLogo } from './RaccoonLogo';
+import { PlatoLogo } from './PlatoLogo';
 import { Button, styles, T } from './ui';
 
 /** Floating rest countdown. Based on an absolute end time, so it stays right after backgrounding. */
@@ -52,7 +52,7 @@ export function RestTimer() {
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
         <T muted>{he.workout.rest}</T>
         {remaining === 0 ? (
-          <RaccoonLogo size={44} />
+          <PlatoLogo size={44} />
         ) : (
           <T variant="display" style={{ color: colors.primaryText }}>
             {formatDuration(remaining)}
