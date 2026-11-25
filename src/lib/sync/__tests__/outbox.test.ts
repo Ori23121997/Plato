@@ -1,8 +1,9 @@
-import { flushOutbox, Op } from '../outbox';
+import { flushOutbox, isRetryable, Op } from '../outbox';
 
 // Each call to supabase.from(...).<method>() resolves with the next queued result.
-const mockResults: { error: { message?: string; code?: string } | null }[] = [];
+const mockResults: { error: { message?: string; code?: string } | null; status?: number }[] = [];
 const mockCalls: string[] = [];
+const mockAuth = { session: {} as object | null };
 
 jest.mock('../../supabase', () => {
   const builder = (table: string) => {
@@ -16,7 +17,12 @@ jest.mock('../../supabase', () => {
       delete: () => ({ eq: () => resolve('delete') }),
     };
   };
-  return { supabase: { from: builder } };
+  return {
+    supabase: {
+      from: builder,
+      auth: { getSession: () => Promise.resolve({ data: { session: mockAuth.session } }) },
+    },
+  };
 });
 
 const ops: Op[] = [
@@ -29,6 +35,7 @@ const ops: Op[] = [
 beforeEach(() => {
   mockResults.length = 0;
   mockCalls.length = 0;
+  mockAuth.session = {};
 });
 
 it('replays all ops in order when online', async () => {
@@ -54,4 +61,34 @@ it('skips empty upserts without a request', async () => {
   const res = await flushOutbox([{ id: 'x', kind: 'upsert', table: 'program_sets', rows: [] }]);
   expect(res.done).toEqual(['x']);
   expect(mockCalls).toHaveLength(0);
+});
+
+it('keeps everything queued when the user has no login session', async () => {
+  mockAuth.session = null;
+  const res = await flushOutbox(ops);
+  expect(res).toEqual({ done: [], offline: true });
+  expect(mockCalls).toHaveLength(0);
+});
+
+it('keeps the op queued when the login token expired', async () => {
+  mockResults.push({ error: null }, { error: { message: 'JWT expired', code: 'PGRST303' }, status: 401 });
+  const res = await flushOutbox(ops);
+  expect(res).toEqual({ done: ['1'], offline: true });
+});
+
+it('keeps the op queued during a server outage', async () => {
+  mockResults.push({ error: { message: 'Service Unavailable', code: '503' }, status: 503 });
+  const res = await flushOutbox(ops);
+  expect(res).toEqual({ done: [], offline: true });
+});
+
+it('classifies errors', () => {
+  expect(isRetryable({ message: 'Network request failed' })).toBe(true);
+  expect(isRetryable({ message: 'x', code: '' }, 0)).toBe(true);
+  expect(isRetryable({ code: 'PGRST301' }, 401)).toBe(true);
+  expect(isRetryable({ code: '57014' }, 500)).toBe(true);
+  expect(isRetryable({ code: '' }, 429)).toBe(true);
+  expect(isRetryable({ code: '23505' }, 409)).toBe(false);
+  expect(isRetryable({ code: '23514' }, 400)).toBe(false);
+  expect(isRetryable({ code: '42501' }, 403)).toBe(false);
 });

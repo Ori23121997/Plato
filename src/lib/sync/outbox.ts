@@ -10,13 +10,27 @@ export type Op =
   | { id: string; kind: 'update'; table: string; match: Record<string, unknown>; patch: Record<string, unknown> }
   | { id: string; kind: 'delete'; table: string; column: string; value: string };
 
+/** `offline`: the flush stopped early and the remaining ops must stay queued for the next sync. */
 export type FlushResult = { done: string[]; offline: boolean };
 
-// PostgREST / Postgres errors carry a code (e.g. "23505", "PGRST116"); network failures don't,
-// so a code-less error means "try again later".
-const isNetworkError = (err: { code?: string }) => !err.code;
+type OpError = { message?: string; code?: string };
 
-async function run(op: Op) {
+/**
+ * Errors that go away by themselves, so the op must be kept and retried later (dropping it loses data):
+ * - no code: network failure (offline, timeout);
+ * - PGRST30x / HTTP 401: the login token expired or is invalid; it is refreshed before the next sync;
+ * - 408 / 429 / 5xx: server timeout, rate limit or outage.
+ * Anything else (constraint violation, bad column, RLS rejection with a valid login) will fail the same
+ * way on every retry, so the op is dropped instead of blocking the queue forever.
+ */
+export function isRetryable(error: OpError, status?: number): boolean {
+  if (!error.code) return true;
+  if (error.code.startsWith('PGRST30')) return true;
+  if (status === 401 || status === 408 || status === 429) return true;
+  return status !== undefined && status >= 500;
+}
+
+async function run(op: Op): Promise<{ error: OpError | null; status?: number }> {
   switch (op.kind) {
     case 'upsert':
       if (op.rows.length === 0) return { error: null };
@@ -28,17 +42,29 @@ async function run(op: Op) {
   }
 }
 
-/** Replays ops in order. Stops at the first network failure; drops ops the server rejects. */
+/** Replays ops in order. Stops at the first retryable failure; drops ops the server permanently rejects. */
 export async function flushOutbox(ops: Op[]): Promise<FlushResult> {
   const done: string[] = [];
+  if (ops.length === 0) return { done, offline: false };
+
+  // Without a valid login every write is rejected by RLS (and would be dropped as "permanent"),
+  // so wait until there is one. getSession() also refreshes an expired token.
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return { done, offline: true };
+  } catch {
+    return { done, offline: true };
+  }
+
   for (const op of ops) {
-    let error: { message?: string; code?: string } | null = null;
+    let error: OpError | null = null;
+    let status: number | undefined;
     try {
-      ({ error } = await run(op));
+      ({ error, status } = await run(op));
     } catch (e) {
       error = { message: String(e) };
     }
-    if (error && isNetworkError(error)) return { done, offline: true };
+    if (error && isRetryable(error, status)) return { done, offline: true };
     if (error) console.warn(`[sync] server rejected ${op.kind} ${op.table}:`, error.message);
     done.push(op.id); // success, or a permanent server rejection that retrying won't fix
   }
