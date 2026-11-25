@@ -9,6 +9,7 @@ import { signUpEmail, usernameAvailable } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { SignUpForm, signUpSchema } from '@/src/features/auth/validation';
+import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 
 export default function SignUp() {
@@ -41,6 +42,8 @@ export default function SignUp() {
         setError('username', { message: he.auth.errors.usernameTaken });
         return;
       }
+      // weight, height and level are asked one per screen once the account exists
+      useSettings.getState().setOnboardingFor(values.email.trim().toLowerCase());
       const { needsEmailConfirm } = await signUpEmail(values);
       if (needsEmailConfirm) {
         Alert.alert(he.auth.signUp, he.auth.checkEmail);
@@ -48,6 +51,7 @@ export default function SignUp() {
       }
       // otherwise AuthProvider picks up the new session and routes into the app
     } catch (e) {
+      useSettings.getState().setOnboardingFor(null);
       Alert.alert(he.common.error, authErrorMessage(e));
     } finally {
       setLoading(false);

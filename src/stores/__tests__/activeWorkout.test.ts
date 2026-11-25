@@ -114,3 +114,17 @@ it('add and remove sets', () => {
   store().removeSet(ex().key, ex().sets[3].id);
   expect(ex().sets).toHaveLength(3);
 });
+
+it('never produces a negative duration when the phone clock moved backwards', () => {
+  const s = store().session!;
+  useActiveWorkout.setState({ session: { ...s, started_at: new Date(Date.now() + 3_600_000).toISOString() } });
+  const w = store().buildWorkout(null)!;
+  expect(w.duration_sec).toBe(0);
+  expect(new Date(w.finished_at).getTime()).toBeGreaterThanOrEqual(new Date(w.started_at).getTime());
+});
+
+it('a workout in progress survives the app being closed (it is persisted)', () => {
+  expect(useActiveWorkout.persist.getOptions().name).toBe('plato-active-workout');
+  const saved = useActiveWorkout.persist.getOptions().partialize!(store()) as { session: unknown };
+  expect(saved.session).toEqual(store().session); // the whole live session is saved
+});

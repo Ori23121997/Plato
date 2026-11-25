@@ -13,13 +13,19 @@ Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: a
 - Node may not be on PATH in Bash: `export PATH="/c/Program Files/nodejs:$PATH"`
 
 ## Architecture
-- `app/`: routes. Auth gating is in `app/_layout.tsx` via `Stack.Protected` on `useAuth().status` (`signedOut` | `needsProfile` | `ready`).
-- `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth. Mutations update local state, then `enqueue(...)` ops to the outbox; `sync()` = flush outbox, then pull (only when the outbox is empty). New tables need row mappers there.
+- `app/`: routes. Auth gating is in `app/_layout.tsx` via `Stack.Protected` on `useAuth().status` (`signedOut` | `needsProfile` | `ready`). Right after sign-up, `onboardingFor` (settings store, the new account's email or id; read with `useOnboardingPending()`) shows `app/onboarding/{weight,height,level}` instead of the tabs.
+- `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth.
+  - Mutations update local state, then `enqueue(...)` ops to the outbox. New tables need row mappers there.
+  - `sync()` = flush the outbox, then pull, but only when the outbox is empty.
+  - Flush (`src/lib/sync/outbox.ts`): waits for a valid session. Network, auth, 408/429 and 5xx errors keep the op for later; only permanent data errors drop it.
+  - Pull (`src/lib/sync/pull.ts`): every list is paged past Supabase's 1000-row cap. Workouts are pulled incrementally from `workoutsCursor` (server `updated_at`), plus the id list to catch deletions. A full pull runs daily, and immediately if a server workout is missing locally.
 - `src/stores/activeWorkout.ts`: live workout plus the rest timer (absolute `endsAt`, plus a local notification).
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.
-- `src/stores/settings.ts`: device-only preferences (first day of week, keep screen awake), not synced.
-- `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`; `0003`: exercise videos); run each new one in the Supabase SQL editor.
-- UI text only in `src/strings/he.ts`; colors in `src/theme`.
+- `src/stores/settings.ts`: device-only preferences, not synced: first day of week, keep screen awake, units (`metric` | `imperial`), `onboardingFor`. It loads asynchronously, so the root layout waits for `useSettingsHydrated()`.
+- **Units:** data is always stored in kg/cm. Convert only for display and input with `useUnits()` (`src/lib/useUnits.ts`) and `WeightStepper`.
+- `supabase/migrations/`: `0001_init.sql` = schema, RLS, `handle_new_user` trigger (creates the profile from sign-up metadata), `username_available` and `delete_my_account` RPCs. Later files add to it (`0002`: `profiles.goal`; `0003`: exercise videos; `0004`: set changes bump the workout's `updated_at`, for incremental sync). Run each new one in the Supabase SQL editor.
+- UI text only in `src/strings/he.ts`; colors in `src/theme`. No English for now: an earlier attempt (commit b3fbbc4, reverted) broke RTL in Expo Go.
+- Launch steps done outside the code (Supabase, GitHub secrets, Apple, EAS, App Store) are in `docs/LAUNCH.md`. The listing text is in `docs/app-store-listing.md`, the privacy page in `docs/privacy.html`.
 
 ## Exercise YouTube guides
 - **Data:** each global exercise has a curated 2-4 min form video in `exercises.default_youtube_url` (a direct `watch?v=` link). The full name → link list, with each video's length and channel, is in `supabase/migrations/0003_exercise_videos.sql` (updates an existing DB; run it in the Supabase SQL editor) and `supabase/seed.sql` (fresh DB). To change a video, edit both files.

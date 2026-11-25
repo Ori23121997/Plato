@@ -6,11 +6,16 @@ import { Pressable, Switch, View } from 'react-native';
 import { colors, radius, spacing } from '../theme';
 import { T } from './ui';
 
-/** A rounded block of rows with hairline separators (iOS Settings style). */
-export function SettingsGroup({ children, footer }: { children: ReactNode; footer?: string }) {
+/** A rounded block of rows with hairline separators (iOS Settings style), with an optional small heading. */
+export function SettingsGroup({ children, title, footer }: { children: ReactNode; title?: string; footer?: string }) {
   const rows = Children.toArray(children).filter(Boolean);
   return (
     <View style={{ gap: spacing.xs }}>
+      {title ? (
+        <T variant="small" muted style={{ paddingHorizontal: spacing.lg }}>
+          {title}
+        </T>
+      ) : null}
       <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
         {rows.map((row, i) => (
           <Fragment key={i}>

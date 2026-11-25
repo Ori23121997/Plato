@@ -1,0 +1,94 @@
+# Launch checklist (iPhone only)
+
+Steps you do yourself, in order, in dashboards the code can't reach. Code-side work is already in the repo.
+Only step 5 costs money.
+
+## Now (free, before more testing)
+
+### 1. Run the new database file
+Supabase → SQL Editor → paste `supabase/migrations/0004_incremental_sync.sql` → Run.
+
+Run it **before** using the new app version. Without it, an edit to a set's note doesn't reach your other devices until the daily full sync.
+
+### 2. Keep the free database awake
+The free Supabase plan pauses after 7 days with no activity. `.github/workflows/keep-supabase-awake.yml` reads one row twice a week to prevent that.
+
+1. GitHub → the Plato repo → Settings → Secrets and variables → Actions → **New repository secret**, twice:
+   - `SUPABASE_URL` = the `EXPO_PUBLIC_SUPABASE_URL` value from `.env`
+   - `SUPABASE_ANON_KEY` = the `EXPO_PUBLIC_SUPABASE_ANON_KEY` value from `.env`
+2. Actions tab → "Keep Supabase awake" → **Run workflow**, and check it turns green.
+
+If the repo is public, GitHub switches scheduled jobs off after 60 days with no commits. It emails you first; click to re-enable.
+
+### 3. Emails that actually arrive (Resend, free up to 3,000 a month)
+Supabase's built-in email sends only a few messages an hour, so sign-up confirmations and password resets fail once several people register.
+1. Sign up at resend.com.
+2. Domains → add a domain. You need one for real use; without one, Resend only sends to your own address, which is fine for testing.
+3. API Keys → create a key.
+4. Supabase → Authentication → Emails → SMTP Settings → enable custom SMTP:
+   - Host `smtp.resend.com`, port `465`
+   - User `resend`, password = the API key
+   - Sender = `no-reply@<your domain>`, name `Plato`
+5. Authentication → Rate Limits: raise "emails per hour" (e.g. 30).
+
+### 4. Redirect URL
+Supabase → Authentication → URL Configuration → Redirect URLs: add `plato://**`. Needed for password reset and Google sign-in links.
+
+## Before the App Store
+
+### 5. Apple Developer account ($99 a year)
+developer.apple.com/programs → enroll as an individual. Approval takes 1–2 days.
+
+### 6. Sign in with Apple is required
+The app offers Google sign-in, so Apple requires Sign in with Apple too (App Review guideline 4.8).
+1. Apple Developer → Identifiers → `com.origerstein.plato` → enable **Sign in with Apple**.
+2. Supabase → Authentication → Providers → Apple → enable. Client ID = `com.origerstein.plato`.
+3. In `.env` set `EXPO_PUBLIC_ENABLE_APPLE=true`.
+
+### 7. Demo account for Apple's reviewers
+Sign up in the app with a new email you control, e.g. `plato.gymapp+review@gmail.com`. Create one sample plan with 3 exercises and finish one workout.
+
+Put the email and password only in App Store Connect → App Review Information, never in the repo.
+
+### 8. Expo account and first build (free tier)
+Run these in this folder:
+```powershell
+npm install -g eas-cli
+```
+```powershell
+eas login
+```
+```powershell
+eas init
+```
+```powershell
+eas build --platform ios --profile production
+```
+`eas init` links the project and writes its id into `app.json`, so commit that change. The build asks for your Apple login and creates the certificates for you. The free tier includes a limited number of iOS builds a month, which is plenty.
+
+### 9. Crash reports and quick fixes (after the first build works)
+These need a real build, so they're added at this step, not in Expo Go. Ask Claude to do it:
+- **EAS Update:** run `npx expo install expo-updates`, then `eas update:configure`. It lets you ship JavaScript fixes without a new App Review.
+- **Sentry, free plan:** run `npx expo install @sentry/react-native` and set it up with the Sentry wizard. You'll get an email when the app crashes on someone's phone.
+
+### 10. Privacy policy web page (free)
+`docs/privacy.html` is ready.
+1. GitHub → repo Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/docs`.
+2. The page appears at `https://<github-user>.github.io/Plato/privacy.html`.
+3. GitHub Pages is free only for public repos. If the repo is private, paste the same text into a public Notion page and use that link.
+
+### 11. App Store Connect
+1. appstoreconnect.apple.com → My Apps → **+** → New App: iOS, Hebrew, bundle id `com.origerstein.plato`, SKU `plato`.
+2. Fill the listing from `docs/app-store-listing.md`: name, subtitle, description, keywords, URLs, review notes, privacy labels.
+3. Take the screenshots on your phone. Apple needs the 6.9" and 6.5" sizes, and screenshots from a recent large iPhone (Pro Max / Plus) fit.
+
+### 12. TestFlight beta (1–2 weeks)
+1. `eas submit --platform ios --latest` uploads the build.
+2. App Store Connect → TestFlight → add yourself, then 5–10 friends as **external testers**. The first external build gets a short review of about a day.
+3. Collect what breaks, fix it, build again.
+4. When it's stable: App Store tab → choose the build → **Submit for Review**.
+
+## Notes kept for later
+- **Two iPhones on one account:** the last save wins. A workout edited on two phones while both are offline keeps the version that syncs last. This is fine for one person with one phone; revisit if people share accounts.
+- **Local storage size:** all history is saved as one block on the phone. That's fine for years of normal use (about 5 MB per 1,000 workouts). Split it only if saving feels slow.
+- **Backups:** the free Supabase plan has no automatic backups. Once a month, Supabase → Database → Backups, or export with `pg_dump`. Phase 4.

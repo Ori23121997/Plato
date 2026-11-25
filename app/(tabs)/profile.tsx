@@ -9,6 +9,8 @@ import { Card, Chips, Section, Screen, T } from '@/src/components/ui';
 import { WeightChart } from '@/src/components/WeightChart';
 import { pickAndUploadAvatar, removeAvatar } from '@/src/features/profile/avatar';
 import { countWorkouts, formatDate, lastWorkout, StatRange } from '@/src/lib/stats';
+import { bodyWeightRange, formatHeight, parseFeetInches } from '@/src/lib/units';
+import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
@@ -23,6 +25,7 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false);
   const [range, setRange] = useState<StatRange>('week');
   const weekStart = useSettings((s) => s.weekStart);
+  const u = useUnits();
   const count = useMemo(() => countWorkouts(workouts, range, new Date(), weekStart), [workouts, range, weekStart]);
   const last = useMemo(() => lastWorkout(workouts), [workouts]);
 
@@ -59,21 +62,39 @@ export default function Profile() {
     );
   };
 
-  const promptMeasure = (kind: 'weight' | 'height') => {
-    const title = kind === 'weight' ? `${he.profile.updateWeight} (${he.common.kg})` : `${he.profile.updateHeight} (${he.common.cm})`;
-    const current = kind === 'weight' ? currentWeight : currentHeight;
+  const imperial = u.units === 'imperial';
+
+  const promptWeight = () => {
+    const [min, max] = bodyWeightRange(u.units);
     Alert.prompt(
-      title,
+      `${he.profile.updateWeight} (${u.wUnit})`,
       undefined,
       (text) => {
         const n = Number(text.replace(',', '.'));
-        const [min, max] = kind === 'weight' ? [20, 400] : [50, 260];
-        if (!Number.isFinite(n) || n < min || n > max) return Alert.alert(he.common.error, `${min}–${max}`);
-        useData.getState().addMeasurement(kind === 'weight' ? { weight_kg: n } : { height_cm: n });
+        if (!Number.isFinite(n) || n < min || n > max) return Alert.alert(he.common.error, `${min}–${max} ${u.wUnit}`);
+        useData.getState().addMeasurement({ weight_kg: u.toKg(n) });
       },
       'plain-text',
-      current != null ? String(current) : '',
+      currentWeight != null ? String(u.w(currentWeight)) : '',
       'decimal-pad',
+    );
+  };
+
+  // Imperial heights are typed as feet and inches, e.g. 5'10" or "5 10".
+  const promptHeight = () => {
+    Alert.prompt(
+      `${he.profile.updateHeight} (${imperial ? he.common.ftIn : he.common.cm})`,
+      imperial ? `5'10"` : undefined,
+      (text) => {
+        const cm = imperial ? parseFeetInches(text) : Number(text.replace(',', '.'));
+        if (cm == null || !Number.isFinite(cm) || cm < 50 || cm > 260) {
+          return Alert.alert(he.common.error, imperial ? `1'8" – 8'6"` : `50–260 ${he.common.cm}`);
+        }
+        useData.getState().addMeasurement({ height_cm: cm });
+      },
+      'plain-text',
+      currentHeight != null ? formatHeight(currentHeight, u.units) : '',
+      imperial ? 'numbers-and-punctuation' : 'decimal-pad',
     );
   };
 
@@ -123,15 +144,16 @@ export default function Profile() {
       {/* measures */}
       <Section title={he.profile.measures}>
         <View style={{ flexDirection: 'row', gap: spacing.md }}>
-          <MeasureCard label={he.auth.weight} value={currentWeight} unit={he.common.kg} onPress={() => promptMeasure('weight')} />
-          <MeasureCard label={he.auth.height} value={currentHeight} unit={he.common.cm} onPress={() => promptMeasure('height')} />
+          <MeasureCard label={he.auth.weight} value={currentWeight != null ? u.wText(currentWeight) : null} onPress={promptWeight} />
+          <MeasureCard label={he.auth.height} value={currentHeight != null ? u.hText(currentHeight) : null} onPress={promptHeight} />
         </View>
         {weights.length > 1 ? (
           <WeightChart
             points={weights
               .slice(0, 20)
               .reverse()
-              .map((m) => ({ value: m.weight_kg as number, date: m.measured_at }))}
+              .map((m) => ({ value: u.w(m.weight_kg as number), date: m.measured_at }))}
+            unit={u.wUnit}
           />
         ) : null}
       </Section>
@@ -161,19 +183,16 @@ function StatTile({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function MeasureCard({ label, value, unit, onPress }: { label: string; value: number | null; unit: string; onPress: () => void }) {
+function MeasureCard({ label, value, onPress }: { label: string; value: string | null; onPress: () => void }) {
   return (
-    <Card
-      style={{ flex: 1 }}
-      onPress={onPress}
-      accessibilityLabel={`${he.a11y.editMeasure(label)}: ${value != null ? `${value} ${unit}` : he.settings.notSet}`}>
+    <Card style={{ flex: 1 }} onPress={onPress} accessibilityLabel={`${he.a11y.editMeasure(label)}: ${value ?? he.settings.notSet}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <T variant="small" muted style={{ flexShrink: 1 }}>
           {label}
         </T>
         <Icon name="edit" size={12} color={colors.textMuted} />
       </View>
-      <T variant="h2">{value != null ? `${value} ${unit}` : '—'}</T>
+      <T variant="h2">{value ?? '—'}</T>
     </Card>
   );
 }

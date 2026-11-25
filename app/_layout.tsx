@@ -7,6 +7,8 @@ import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
+import { useOnboardingPending } from '@/src/features/onboarding/OnboardingStep';
+import { useSettingsHydrated } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 import { colors } from '@/src/theme';
 
@@ -50,12 +52,15 @@ export default function RootLayout() {
 
 function RootNav() {
   const { status } = useAuth();
+  const onboarding = useOnboardingPending();
+  const settingsReady = useSettingsHydrated(); // the onboarding flag lives there
+  const loading = status === 'loading' || !settingsReady;
 
   useEffect(() => {
-    if (status !== 'loading') SplashScreen.hideAsync();
-  }, [status]);
+    if (!loading) SplashScreen.hideAsync();
+  }, [loading]);
 
-  if (status === 'loading') return null; // splash stays visible
+  if (loading) return null; // splash stays visible
 
   return (
     <Stack
@@ -75,7 +80,14 @@ function RootNav() {
         <Stack.Screen name="complete-profile" options={{ headerShown: false }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={status === 'ready'}>
+      {/* right after sign-up: weight, height and level, one question per screen */}
+      <Stack.Protected guard={status === 'ready' && onboarding}>
+        <Stack.Screen name="onboarding/weight" options={{ title: '' }} />
+        <Stack.Screen name="onboarding/height" options={{ title: '' }} />
+        <Stack.Screen name="onboarding/level" options={{ title: '' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'ready' && !onboarding}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="program/[id]" options={{ title: '' }} />
         <Stack.Screen name="program/exercise" options={{ presentation: 'modal', title: '' }} />
@@ -90,6 +102,13 @@ function RootNav() {
         <Stack.Screen name="settings/account" options={{ title: he.settings.account }} />
         <Stack.Screen name="settings/change-email" options={{ title: he.settings.changeEmail }} />
         <Stack.Screen name="settings/change-password" options={{ title: he.settings.changePassword }} />
+        <Stack.Screen name="settings/units" options={{ title: he.menu.units }} />
+        <Stack.Screen name="settings/export" options={{ title: he.menu.exportData }} />
+        <Stack.Screen name="settings/privacy" options={{ title: he.menu.privacy }} />
+        <Stack.Screen name="settings/faq" options={{ title: he.menu.faq }} />
+        <Stack.Screen name="settings/guide" options={{ title: he.menu.guide }} />
+        <Stack.Screen name="settings/contact" options={{ title: he.menu.contact }} />
+        <Stack.Screen name="settings/about" options={{ title: he.menu.about }} />
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: he.profile.editProfile }} />
       </Stack.Protected>
     </Stack>

@@ -53,7 +53,7 @@ export default function EditProfile() {
 
   return (
     <Screen edges={[]}>
-      <ProfileFields control={control} errors={errors} hideMeasures />
+      <ProfileFields control={control} errors={errors} />
       <Button title={he.common.save} loading={loading} onPress={onSubmit} />
     </Screen>
   );

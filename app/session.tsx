@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RestTimer } from '@/src/components/RestTimer';
 import { Icon } from '@/src/components/Icon';
 import { Button, Card, IconButton, IconLine, Stepper, styles, T } from '@/src/components/ui';
+import { WeightStepper } from '@/src/components/WeightStepper';
 import { formatDuration } from '@/src/lib/stats';
 import { useNow } from '@/src/lib/useNow';
 import { LiveExercise, useActiveWorkout } from '@/src/stores/activeWorkout';
@@ -161,14 +162,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
                 suffix={he.programs.reps}
                 onChange={(v) => updateSet(ex.key, s.id, { reps: v })}
               />
-              <Stepper
-                value={s.weight_kg}
-                step={2.5}
-                max={1000}
-                allowEmpty
-                suffix={he.common.kg}
-                onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })}
-              />
+              <WeightStepper value={s.weight_kg} allowEmpty showUnit onChange={(v) => updateSet(ex.key, s.id, { weight_kg: v })} />
             </View>
           ) : null}
           {s.planNote ? (

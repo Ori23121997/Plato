@@ -3,6 +3,8 @@ import { ReactNode, useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 
 import { Button, Card, Field, Screen, Stepper, styles, T } from '@/src/components/ui';
+import { WeightStepper } from '@/src/components/WeightStepper';
+import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
 import { he } from '@/src/strings/he';
@@ -34,6 +36,7 @@ function Editor({ pe }: { pe: ProgramExercise }) {
   const { updateExercise, removeExercise } = useProgramDraft.getState();
   const [perSet, setPerSet] = useState(pe.set_details.length > 0);
   const u = (patch: Partial<ProgramExercise>) => updateExercise(pe.id, patch);
+  const { wUnit } = useUnits();
 
   const setDetail = (i: number, patch: Partial<ProgramSet>) => {
     const existing = pe.set_details.find((s) => s.set_index === i);
@@ -108,8 +111,8 @@ function Editor({ pe }: { pe: ProgramExercise }) {
                     <Stepper value={max} min={1} max={100} onChange={(v) => setDetail(i, { reps_min: min, reps_max: Math.max(v ?? 1, min) })} />
                   </View>
                 </Row>
-                <Row label={`${he.programs.weight} (${he.common.kg})`}>
-                  <Stepper value={d?.weight_kg ?? pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => setDetail(i, { weight_kg: v })} />
+                <Row label={`${he.programs.weight} (${wUnit})`}>
+                  <WeightStepper value={d?.weight_kg ?? pe.weight_kg} allowEmpty onChange={(v) => setDetail(i, { weight_kg: v })} />
                 </Row>
                 <Field placeholder={he.programs.setNote} value={d?.note ?? ''} onChangeText={(t) => setDetail(i, { note: t || null })} />
               </View>
@@ -124,8 +127,8 @@ function Editor({ pe }: { pe: ProgramExercise }) {
                 <Stepper value={pe.reps_max} min={1} max={100} onChange={(v) => u({ reps_max: Math.max(v ?? 1, pe.reps_min) })} />
               </View>
             </Row>
-            <Row label={`${he.programs.weight} (${he.common.kg})`}>
-              <Stepper value={pe.weight_kg} step={2.5} max={1000} allowEmpty onChange={(v) => u({ weight_kg: v })} />
+            <Row label={`${he.programs.weight} (${wUnit})`}>
+              <WeightStepper value={pe.weight_kg} allowEmpty onChange={(v) => u({ weight_kg: v })} />
             </Row>
           </>
         )}

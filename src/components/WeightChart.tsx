@@ -15,7 +15,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { d
  * Line chart of weigh-ins, oldest on the left → newest on the right (charts read left-to-right
  * even in Hebrew, so the date row is pinned to LTR).
  */
-export function WeightChart({ points }: { points: { value: number; date: string }[] }) {
+export function WeightChart({ points, unit = he.common.kg }: { points: { value: number; date: string }[]; unit?: string }) {
   const [width, setWidth] = useState(0);
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
@@ -34,7 +34,7 @@ export function WeightChart({ points }: { points: { value: number; date: string 
           {he.profile.weightHistory}
         </T>
         <T variant="small" muted>
-          {min}–{max} {he.common.kg}
+          {min}–{max} {unit}
         </T>
       </View>
 

@@ -4,12 +4,14 @@ import { View } from 'react-native';
 
 import { Button, Card, Field, Screen, styles, T } from '@/src/components/ui';
 import { formatDuration, workoutVolume } from '@/src/lib/stats';
+import { useUnits } from '@/src/lib/useUnits';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 
 export default function Finish() {
   const [note, setNote] = useState('');
+  const u = useUnits();
   const preview = useMemo(() => useActiveWorkout.getState().buildWorkout(null), []);
 
   if (!preview) return null;
@@ -31,7 +33,7 @@ export default function Finish() {
       <Card>
         <Stat label={he.workout.duration} value={formatDuration(preview.duration_sec)} />
         <Stat label={he.workout.setsDone} value={`${setsDone}/${preview.sets.length}`} />
-        <Stat label={he.workout.volume} value={`${Math.round(workoutVolume(preview))} ${he.common.kg}`} />
+        <Stat label={he.workout.volume} value={`${Math.round(u.w(workoutVolume(preview)))} ${u.wUnit}`} />
       </Card>
 
       <Field

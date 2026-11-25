@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import { newId } from '../lib/id';
 import { supabase } from '../lib/supabase';
 import { flushOutbox, Op, OpInput } from '../lib/sync/outbox';
+import { fetchAll, fetchAllIds, mergeWorkouts, needsFullPull, nextCursor } from '../lib/sync/pull';
 import type { Exercise, Measurement, Profile, Program, ProgramExercise, Workout } from '../types/models';
 import { persistStorage } from './storage';
 
@@ -21,6 +22,10 @@ interface DataState {
   outbox: Op[];
   syncing: boolean;
   lastSyncAt: string | null;
+  /** Server time from which the next pull asks for changed workouts (null = pull everything). */
+  workoutsCursor: string | null;
+  /** When the whole history was last re-read (the daily safety net). */
+  lastFullPullAt: string | null;
 
   bindUser: (userId: string) => void;
   reset: () => void;
@@ -48,6 +53,8 @@ const empty = {
   outbox: [],
   syncing: false,
   lastSyncAt: null,
+  workoutsCursor: null,
+  lastFullPullAt: null,
 };
 
 // ---------- row mappers (local nested shape <-> flat DB rows) ----------
@@ -162,31 +169,64 @@ export const useData = create<DataState>()(
             if (offline || get().outbox.length > 0) return; // pull only when local queue is clean
 
             const userId = uid();
-            const [profile, measurements, exercises, programs, workouts] = await Promise.all([
+            const full = needsFullPull(get().workoutsCursor, get().lastFullPullAt);
+            const cursor = full ? null : get().workoutsCursor;
+            // Every list is read page by page (Supabase stops at 1000 rows). Workouts, the list that keeps
+            // growing, are pulled incrementally: only rows changed since the cursor, plus the id list to
+            // notice workouts deleted on another device. Once a day the whole history is re-read anyway.
+            const [profile, measurements, exercises, programs, workoutIds, changedWorkouts] = await Promise.all([
               supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
-              supabase.from('body_measurements').select('*').order('measured_at', { ascending: false }).limit(200),
-              supabase.from('exercises').select('*').order('name_he'),
-              supabase.from('programs').select('*, program_exercises(*, program_sets(*))').order('updated_at', { ascending: false }),
-              supabase.from('workouts').select('*, workout_sets(*)').order('started_at', { ascending: false }),
+              fetchAll<any>((from, to) =>
+                supabase.from('body_measurements').select('*').order('measured_at', { ascending: false }).order('id').range(from, to),
+              ),
+              fetchAll<any>((from, to) => supabase.from('exercises').select('*').order('name_he').order('id').range(from, to)),
+              fetchAll<any>((from, to) =>
+                supabase
+                  .from('programs')
+                  .select('*, program_exercises(*, program_sets(*))')
+                  .order('updated_at', { ascending: false })
+                  .order('id')
+                  .range(from, to),
+              ),
+              fetchAllIds((afterId, limit) => {
+                let q = supabase.from('workouts').select('id');
+                if (afterId) q = q.gt('id', afterId);
+                return q.order('id').limit(limit);
+              }),
+              fetchAll<any>((from, to) => {
+                let q = supabase.from('workouts').select('*, workout_sets(*)');
+                if (cursor) q = q.gt('updated_at', cursor);
+                return q.order('updated_at').order('id').range(from, to);
+              }, 200),
             ]);
-            const failed = [profile, measurements, exercises, programs, workouts].find((r) => r.error);
+            const failed = [profile, measurements, exercises, programs, workoutIds, changedWorkouts].find((r) => r.error);
             if (failed) {
               console.warn('[sync] pull failed:', failed.error?.message);
               return;
             }
             // Something may have been queued while we were pulling; keep local data in that case.
             if (get().outbox.length > 0 || get().userId !== userId) return;
+            const merged = mergeWorkouts(
+              get().workouts,
+              changedWorkouts.data.map(mapWorkout),
+              new Set(workoutIds.data.map((w) => w.id)),
+            );
+            const now = new Date().toISOString();
             set({
               profile: (profile.data as Profile | null) ?? get().profile,
-              measurements: (measurements.data ?? []).map((m) => ({
+              measurements: measurements.data.map((m) => ({
                 ...m,
                 weight_kg: num(m.weight_kg),
                 height_cm: num(m.height_cm),
               })) as Measurement[],
-              exercises: (exercises.data ?? []) as Exercise[],
-              programs: (programs.data ?? []).map(mapProgram),
-              workouts: (workouts.data ?? []).map(mapWorkout),
-              lastSyncAt: new Date().toISOString(),
+              exercises: exercises.data as Exercise[],
+              programs: programs.data.map(mapProgram),
+              workouts: merged.workouts,
+              // A workout the server has but this device missed means the incremental pull lost something:
+              // drop the cursor so the next sync re-reads the whole history.
+              workoutsCursor: merged.complete ? nextCursor(cursor, changedWorkouts.data.map((w) => w.updated_at as string)) : null,
+              lastFullPullAt: full && merged.complete ? now : get().lastFullPullAt,
+              lastSyncAt: now,
             });
           } catch (e) {
             console.warn('[sync] error', e);

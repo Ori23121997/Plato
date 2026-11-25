@@ -9,11 +9,6 @@ import type { Gender, Level } from '../../types/models';
 
 const genderOptions = (Object.keys(he.gender) as Gender[]).map((k) => ({ key: k, label: he.gender[k] }));
 
-const toNum = (t: string) => {
-  const clean = t.replace(',', '.').replace(/[^0-9.]/g, '');
-  return clean === '' ? null : Number(clean);
-};
-
 type Base = {
   full_name: string;
   username: string;
@@ -24,15 +19,13 @@ type Base = {
   level: Level | null;
 };
 
-/** Required + optional profile fields, used by sign-up, complete-profile and edit-profile. */
+/** Required + optional profile fields, used by sign-up, complete-profile and edit-profile. Weight, height and level are asked after sign-up (app/onboarding). */
 export function ProfileFields<F extends FieldValues & Base>({
   control,
   errors,
-  hideMeasures,
 }: {
   control: Control<F>;
   errors: FieldErrors<F>;
-  hideMeasures?: boolean;
 }) {
   const err = (k: keyof Base) => errors[k]?.message as string | undefined;
   const n = (k: keyof Base) => k as Path<F>;
@@ -78,40 +71,6 @@ export function ProfileFields<F extends FieldValues & Base>({
           render={({ field }) => <Chips options={genderOptions} value={field.value} onChange={field.onChange} allowNone />}
         />
       </View>
-      {hideMeasures ? null : (
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
-          <View style={{ flex: 1 }}>
-            <Controller
-              control={control}
-              name={n('weight_kg')}
-              render={({ field }) => (
-                <Field
-                  label={optional(`${he.auth.weight} (${he.common.kg})`)}
-                  value={field.value == null ? '' : String(field.value)}
-                  onChangeText={(t) => field.onChange(toNum(t))}
-                  keyboardType="decimal-pad"
-                  error={err('weight_kg')}
-                />
-              )}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Controller
-              control={control}
-              name={n('height_cm')}
-              render={({ field }) => (
-                <Field
-                  label={optional(`${he.auth.height} (${he.common.cm})`)}
-                  value={field.value == null ? '' : String(field.value)}
-                  onChangeText={(t) => field.onChange(toNum(t))}
-                  keyboardType="decimal-pad"
-                  error={err('height_cm')}
-                />
-              )}
-            />
-          </View>
-        </View>
-      )}
     </View>
   );
 }

@@ -3,8 +3,10 @@ import { persist } from 'zustand/middleware';
 
 import { newId } from '../lib/id';
 import { cancelNotification, scheduleRestDone } from '../lib/notifications';
+import { unitsHelpers } from '../lib/useUnits';
 import { he } from '../strings/he';
 import type { Exercise, Program, Workout } from '../types/models';
+import { useSettings } from './settings';
 import { persistStorage } from './storage';
 
 export interface LiveSet {
@@ -60,7 +62,8 @@ interface ActiveWorkoutState {
   clear: () => void;
 }
 
-const fmtKg = (w: number | null) => (w == null ? '' : ` × ${w} ${he.common.kg}`);
+// Weights shown in the plan text follow the units setting at the moment the workout starts.
+const fmtKg = (w: number | null) => (w == null ? '' : ` × ${unitsHelpers(useSettings.getState().units).wText(w)}`);
 const fmtReps = (min: number | null, max: number | null) =>
   min == null && max == null ? '' : min === max || max == null ? `${min}` : `${min}–${max}`;
 
@@ -195,14 +198,17 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
       buildWorkout: (note) => {
         const s = get().session;
         if (!s) return null;
-        const finished = new Date();
+        // If the phone's clock moved backwards mid-workout, "now" can be before the start; the server
+        // rejects a negative duration (and the workout would be dropped), so never finish before the start.
+        const startMs = new Date(s.started_at).getTime();
+        const finishedMs = Math.max(Date.now(), startMs);
         return {
           id: s.id,
           program_id: s.program_id,
           program_name_snapshot: s.program_name,
           started_at: s.started_at,
-          finished_at: finished.toISOString(),
-          duration_sec: Math.round((finished.getTime() - new Date(s.started_at).getTime()) / 1000),
+          finished_at: new Date(finishedMs).toISOString(),
+          duration_sec: Math.round((finishedMs - startMs) / 1000),
           note: note?.trim() || null,
           sets: s.exercises.flatMap((e, ei) =>
             e.sets.map((x, si) => ({

@@ -11,6 +11,7 @@ import { authErrorMessage } from '@/src/features/auth/errors';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { ProfileForm, profileSchema } from '@/src/features/auth/validation';
 import { useData } from '@/src/stores/data';
+import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 
 /** Shown after Google/Apple sign-in, when the provider didn't give us the required fields. */
@@ -46,6 +47,8 @@ export default function CompleteProfile() {
       }
       const profile = await createProfile({ id: session.user.id, ...values }, weight_kg);
       useData.getState().setProfile(profile);
+      // weight, height and level come next, one question per screen
+      useSettings.getState().setOnboardingFor(session.user.email?.toLowerCase() ?? session.user.id);
       await refreshProfile();
     } catch (e) {
       Alert.alert(he.common.error, authErrorMessage(e));

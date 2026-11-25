@@ -5,6 +5,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { Button, Card, Field, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
 import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
+import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
@@ -15,6 +16,7 @@ export default function WorkoutDetail() {
   const w = useData((s) => s.workouts.find((x) => x.id === id));
   const [note, setNote] = useState(w?.note ?? '');
   const [editing, setEditing] = useState(false);
+  const u = useUnits();
 
   if (!w) return null;
 
@@ -45,7 +47,7 @@ export default function WorkoutDetail() {
       <Stack.Screen options={{ title: w.program_name_snapshot }} />
       <Screen edges={[]}>
         <T muted>
-          {formatDate(w.started_at)} · {formatDuration(w.duration_sec)} · {Math.round(workoutVolume(w))} {he.common.kg}
+          {formatDate(w.started_at)} · {formatDuration(w.duration_sec)} · {Math.round(u.w(workoutVolume(w)))} {u.wUnit}
         </T>
 
         <Card>
@@ -72,7 +74,7 @@ export default function WorkoutDetail() {
                     {he.programs.set} {i + 1}
                   </T>
                   <T variant="bodyBold">
-                    {s.reps ?? '-'} × {s.weight_kg ?? 0} {he.common.kg}
+                    {s.reps ?? '-'} × {u.wText(s.weight_kg ?? 0)}
                   </T>
                 </View>
                 {s.note ? <IconLine icon="note" text={s.note} small muted /> : null}
