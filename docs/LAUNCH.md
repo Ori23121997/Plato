@@ -5,10 +5,13 @@ Only step 5 costs money.
 
 ## Now (free, before more testing)
 
-### 1. Run the new database file
-Supabase → SQL Editor → paste `supabase/migrations/0004_incremental_sync.sql` → Run.
+### 1. Run the new database files
+Supabase → SQL Editor → paste each file → Run, in order:
+- `supabase/migrations/0004_incremental_sync.sql`: run it **before** using the new app version. Without it, an edit to a set's note doesn't reach your other devices until the daily full sync.
+- `supabase/migrations/0005_app_config.sql`: the "please update" switch (does nothing until you set `min_ios_version`), and it stops anyone from listing other users' profile photos.
 
-Run it **before** using the new app version. Without it, an edit to a set's note doesn't reach your other devices until the daily full sync.
+### 1b. Privacy (free)
+Follow "Steps for you" in `docs/PRIVACY-COMPLIANCE.md`: sign the Supabase DPA, note the server region, and decide on the controller name.
 
 ### 2. Keep the free database awake
 The free Supabase plan pauses after 7 days with no activity. `.github/workflows/keep-supabase-awake.yml` reads one row twice a week to prevent that.
@@ -91,4 +94,10 @@ These need a real build, so they're added at this step, not in Expo Go. Ask Clau
 ## Notes kept for later
 - **Two iPhones on one account:** the last save wins. A workout edited on two phones while both are offline keeps the version that syncs last. This is fine for one person with one phone; revisit if people share accounts.
 - **Local storage size:** all history is saved as one block on the phone. That's fine for years of normal use (about 5 MB per 1,000 workouts). Split it only if saving feels slow.
-- **Backups:** the free Supabase plan has no automatic backups. Once a month, Supabase → Database → Backups, or export with `pg_dump`. Phase 4.
+- **Backups:** the free Supabase plan has no backups you can download. Once a month:
+  1. Install the free PostgreSQL command-line tools (postgresql.org → Download → Windows, choose only "Command Line Tools").
+  2. Supabase → Connect → copy the **Session pooler** connection string.
+  3. Run `pg_dump "<connection string>" --no-owner -f plato-backup-YYYY-MM.sql` and type the database password when asked.
+  4. The file holds every user's data: keep it only on your own computer or a private, encrypted drive, never in the repo. Delete backups older than 3 months (the privacy policy promises this).
+- **Usage numbers:** paste `supabase/queries/usage-stats.sql` into the SQL editor: accounts, new sign-ups, workouts and active users per week. Counts only, no personal data.
+- **Forcing an update:** after a change that old app versions can't handle, run in the SQL editor: `update public.app_config set min_ios_version = '1.2.0', store_url = 'https://apps.apple.com/app/id<APP_ID>' where id = 1;`. Older builds then show "please update" instead of the app. Set it back to `null` to undo.

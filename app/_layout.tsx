@@ -8,6 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
 import { useOnboardingPending } from '@/src/features/onboarding/OnboardingStep';
+import { useUpdateRequired } from '@/src/features/update/minVersion';
+import { UpdateRequiredScreen } from '@/src/features/update/UpdateRequiredScreen';
 import { useSettingsHydrated } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 import { colors } from '@/src/theme';
@@ -55,12 +57,14 @@ function RootNav() {
   const onboarding = useOnboardingPending();
   const settingsReady = useSettingsHydrated(); // the onboarding flag lives there
   const loading = status === 'loading' || !settingsReady;
+  const update = useUpdateRequired(); // this build is too old (server-side app_config)
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
 
   if (loading) return null; // splash stays visible
+  if (update) return <UpdateRequiredScreen storeUrl={update.storeUrl} />;
 
   return (
     <Stack
@@ -72,6 +76,9 @@ function RootNav() {
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
       }}>
+      {/* readable before signing in too (linked from sign-up) */}
+      <Stack.Screen name="privacy" options={{ title: he.menu.privacy }} />
+
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
@@ -104,7 +111,6 @@ function RootNav() {
         <Stack.Screen name="settings/change-password" options={{ title: he.settings.changePassword }} />
         <Stack.Screen name="settings/units" options={{ title: he.menu.units }} />
         <Stack.Screen name="settings/export" options={{ title: he.menu.exportData }} />
-        <Stack.Screen name="settings/privacy" options={{ title: he.menu.privacy }} />
         <Stack.Screen name="settings/faq" options={{ title: he.menu.faq }} />
         <Stack.Screen name="settings/guide" options={{ title: he.menu.guide }} />
         <Stack.Screen name="settings/contact" options={{ title: he.menu.contact }} />

@@ -41,7 +41,7 @@ export default function Settings() {
 
       <SettingsGroup title={m.dataPrivacy}>
         <SettingsRow label={m.exportData} onPress={() => router.push('/settings/export')} />
-        <SettingsRow label={m.privacy} onPress={() => router.push('/settings/privacy')} />
+        <SettingsRow label={m.privacy} onPress={() => router.push('/privacy')} />
       </SettingsGroup>
 
       <SettingsGroup title={m.help}>

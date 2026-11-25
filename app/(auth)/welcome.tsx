@@ -5,6 +5,7 @@ import { Alert, Platform, View } from 'react-native';
 
 import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Button, Screen, T } from '@/src/components/ui';
+import { PrivacyConsent } from '@/src/features/auth/PrivacyConsent';
 import { appleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { isSupabaseConfigured } from '@/src/lib/supabase';
@@ -68,6 +69,7 @@ export default function Welcome() {
         />
         <Button title={he.auth.continueEmail} onPress={() => router.push('/(auth)/sign-up')} />
         <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.push('/(auth)/sign-in')} />
+        <PrivacyConsent />
       </View>
     </Screen>
   );

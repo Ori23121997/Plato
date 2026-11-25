@@ -8,6 +8,7 @@ import { Button, Screen, T } from '@/src/components/ui';
 import { createProfile, signOut, usernameAvailable } from '@/src/features/auth/api';
 import { useAuth } from '@/src/features/auth/AuthProvider';
 import { authErrorMessage } from '@/src/features/auth/errors';
+import { PrivacyConsent } from '@/src/features/auth/PrivacyConsent';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { ProfileForm, profileSchema } from '@/src/features/auth/validation';
 import { useData } from '@/src/stores/data';
@@ -69,6 +70,7 @@ export default function CompleteProfile() {
         {he.auth.completeProfileSub}
       </T>
       <ProfileFields control={control} errors={errors} />
+      <PrivacyConsent />
       <Button title={he.common.save} loading={loading} onPress={onSubmit} />
       <Button variant="ghost" title={he.auth.signOut} onPress={signOut} />
     </Screen>

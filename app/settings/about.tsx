@@ -21,7 +21,7 @@ export default function About() {
       </T>
       <T>{he.about.body}</T>
       <SettingsGroup>
-        <SettingsRow label={he.menu.privacy} onPress={() => router.push('/settings/privacy')} />
+        <SettingsRow label={he.menu.privacy} onPress={() => router.push('/privacy')} />
         <SettingsRow label={he.menu.contact} onPress={() => router.push('/settings/contact')} />
       </SettingsGroup>
     </Screen>

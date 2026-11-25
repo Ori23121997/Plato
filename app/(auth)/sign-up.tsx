@@ -7,6 +7,7 @@ import { Alert } from 'react-native';
 import { Button, Field, Screen, T } from '@/src/components/ui';
 import { signUpEmail, usernameAvailable } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
+import { PrivacyConsent } from '@/src/features/auth/PrivacyConsent';
 import { ProfileFields } from '@/src/features/auth/ProfileFields';
 import { SignUpForm, signUpSchema } from '@/src/features/auth/validation';
 import { useSettings } from '@/src/stores/settings';
@@ -108,6 +109,7 @@ export default function SignUp() {
           />
         )}
       />
+      <PrivacyConsent />
       <Button title={he.auth.signUp} loading={loading} onPress={onSubmit} />
       <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.replace('/(auth)/sign-in')} />
     </Screen>

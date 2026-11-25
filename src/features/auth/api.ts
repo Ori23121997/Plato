@@ -135,8 +135,13 @@ export async function signOut() {
 export async function deleteAccount() {
   const userId = useData.getState().userId;
   if (userId) {
-    const { data: files } = await supabase.storage.from('avatars').list(userId);
-    if (files?.length) await supabase.storage.from('avatars').remove(files.map((f) => `${userId}/${f.name}`));
+    // the photo must be gone before the account is: afterwards nobody can remove it any more
+    const { data: files, error: listErr } = await supabase.storage.from('avatars').list(userId);
+    if (listErr) throw listErr;
+    if (files?.length) {
+      const { error: rmErr } = await supabase.storage.from('avatars').remove(files.map((f) => `${userId}/${f.name}`));
+      if (rmErr) throw rmErr;
+    }
   }
   const { error } = await supabase.rpc('delete_my_account');
   if (error) throw error;
