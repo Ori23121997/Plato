@@ -38,8 +38,11 @@ Plato היא אפליקציה פשוטה ומהירה למעקב אחרי אימ
 כושר,חדר כושר,אימון,כוח,משקולות,תוכנית אימון,מעקב,סטים,חזרות,gym,workout,fitness
 
 ## URLs
-- Support URL: must be a web page (an email address is not accepted). Use the privacy page, which has the contact email: `https://<github-user>.github.io/Plato/privacy.html`
-- Privacy policy URL: the same page
+The three pages are in `docs/` (`support.html`, `privacy.html`, `terms.html`) and must be on a public website. The code repo is private, so they go in a separate public repo, `plato-site` (see `docs/LAUNCH.md` step 10):
+- Support URL: `https://ori23121997.github.io/plato-site/support.html`
+- Marketing URL (optional): leave empty
+- Privacy policy URL: `https://ori23121997.github.io/plato-site/privacy.html`
+- Terms of use: Apple's standard EULA applies; to use ours, App Information → License Agreement → paste the text of `terms.html`, or put its link at the end of the description.
 
 ## Screenshots
 Required: 6.9" (1320×2868) and 6.5" (1284×2778) iPhone. 3–5 each, in Hebrew:

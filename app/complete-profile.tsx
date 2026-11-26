@@ -19,6 +19,8 @@ import { he } from '@/src/strings/he';
 export default function CompleteProfile() {
   const { session, refreshProfile } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [triedSubmit, setTriedSubmit] = useState(false);
   const meta = session?.user.user_metadata ?? {};
   const {
     control,
@@ -38,7 +40,8 @@ export default function CompleteProfile() {
     },
   });
 
-  const onSubmit = handleSubmit(async ({ weight_kg, ...values }) => {
+  const submit = handleSubmit(async ({ weight_kg, ...values }) => {
+    if (!agreed) return; // the privacy box shows its own error
     if (!session) return;
     setLoading(true);
     try {
@@ -58,6 +61,11 @@ export default function CompleteProfile() {
     }
   });
 
+  const onSubmit = () => {
+    setTriedSubmit(true);
+    void submit(); // also shows the form's own errors
+  };
+
   return (
     <Screen>
       <View style={{ alignItems: 'center' }}>
@@ -70,7 +78,7 @@ export default function CompleteProfile() {
         {he.auth.completeProfileSub}
       </T>
       <ProfileFields control={control} errors={errors} />
-      <PrivacyConsent />
+      <PrivacyConsent checked={agreed} onChange={setAgreed} showError={triedSubmit} />
       <Button title={he.common.save} loading={loading} onPress={onSubmit} />
       <Button variant="ghost" title={he.auth.signOut} onPress={signOut} />
     </Screen>

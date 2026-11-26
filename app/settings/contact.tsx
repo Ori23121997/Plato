@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Alert, Linking, Platform } from 'react-native';
 
 import { SettingsGroup, SettingsRow } from '@/src/components/SettingsList';
@@ -16,15 +17,15 @@ async function writeTo(subject: string) {
   }
 }
 
+/** Small things go to in-app feedback; the email is for serious matters (privacy, account, lost data). */
 export default function Contact() {
   const c = he.contact;
   return (
     <Screen edges={[]}>
       <T muted>{c.intro}</T>
       <SettingsGroup footer={`${c.emailLabel} ${SUPPORT_EMAIL}`}>
-        <SettingsRow label={c.question} onPress={() => void writeTo(c.question)} />
-        <SettingsRow label={c.bug} onPress={() => void writeTo(c.bug)} />
-        <SettingsRow label={c.feature} onPress={() => void writeTo(c.feature)} />
+        <SettingsRow label={c.feedbackRow} onPress={() => router.push('/settings/feedback')} />
+        <SettingsRow label={c.emailRow} onPress={() => void writeTo(c.emailSubject)} />
       </SettingsGroup>
     </Screen>
   );

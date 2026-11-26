@@ -3,39 +3,39 @@ import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-/** 0 = Sunday … 6 = Saturday (same as Date.getDay()). */
-export type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
-/** metric = kg + cm, imperial = lb + feet/inches. Data is always stored in kg / cm. */
+/** Weight unit: metric = kg, imperial = lb. Data is always stored in kg / cm. */
 export type Units = 'metric' | 'imperial';
+
+/** Unit for height and body measurements. */
+export type LengthUnit = 'cm' | 'in';
 
 /** Device preferences (not synced). */
 interface SettingsState {
-  weekStart: WeekDay;
   keepAwake: boolean;
   units: Units;
+  lengthUnit: LengthUnit;
   /**
    * Set right after sign-up to that account (lower-case email, or user id when the provider gives no email):
    * its weight / height / level questions still need to be shown. Kept per account, so signing into a
    * different account on this phone doesn't show them.
    */
   onboardingFor: string | null;
-  setWeekStart: (d: WeekDay) => void;
   setKeepAwake: (v: boolean) => void;
   setUnits: (u: Units) => void;
+  setLengthUnit: (u: LengthUnit) => void;
   setOnboardingFor: (key: string | null) => void;
 }
 
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      weekStart: 0,
       keepAwake: false,
       units: 'metric',
+      lengthUnit: 'cm',
       onboardingFor: null,
-      setWeekStart: (weekStart) => set({ weekStart }),
       setKeepAwake: (keepAwake) => set({ keepAwake }),
       setUnits: (units) => set({ units }),
+      setLengthUnit: (lengthUnit) => set({ lengthUnit }),
       setOnboardingFor: (onboardingFor) => set({ onboardingFor }),
     }),
     { name: 'settings', storage: createJSONStorage(() => AsyncStorage) },

@@ -8,7 +8,7 @@ import { he } from '@/src/strings/he';
 
 export default function Settings() {
   const profile = useData((s) => s.profile);
-  const { weekStart, keepAwake, setKeepAwake, units } = useSettings();
+  const { keepAwake, setKeepAwake, units, lengthUnit } = useSettings();
   const s = he.settings;
   const m = he.menu;
 
@@ -32,21 +32,22 @@ export default function Settings() {
       <SettingsGroup title={m.preferences} footer={s.keepAwakeHint}>
         <SettingsRow
           label={m.units}
-          value={units === 'imperial' ? m.unitsShortImperial : m.unitsShortMetric}
+          value={`${units === 'imperial' ? he.common.lb : he.common.kg} · ${lengthUnit === 'in' ? he.common.inch : he.common.cm}`}
           onPress={() => router.push('/settings/units')}
         />
-        <SettingsRow label={s.weekStart} value={he.weekDay[weekStart]} onPress={() => router.push('/settings/week-start')} />
         <SettingsSwitchRow label={s.keepAwake} value={keepAwake} onChange={setKeepAwake} />
       </SettingsGroup>
 
       <SettingsGroup title={m.dataPrivacy}>
         <SettingsRow label={m.exportData} onPress={() => router.push('/settings/export')} />
         <SettingsRow label={m.privacy} onPress={() => router.push('/privacy')} />
+        <SettingsRow label={m.terms} onPress={() => router.push('/terms')} />
       </SettingsGroup>
 
       <SettingsGroup title={m.help}>
         <SettingsRow label={m.faq} onPress={() => router.push('/settings/faq')} />
         <SettingsRow label={m.guide} onPress={() => router.push('/settings/guide')} />
+        <SettingsRow label={m.feedback} onPress={() => router.push('/settings/feedback')} />
         <SettingsRow label={m.contact} onPress={() => router.push('/settings/contact')} />
         <SettingsRow label={m.about} onPress={() => router.push('/settings/about')} />
       </SettingsGroup>

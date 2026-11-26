@@ -78,6 +78,7 @@ function RootNav() {
       }}>
       {/* readable before signing in too (linked from sign-up) */}
       <Stack.Screen name="privacy" options={{ title: he.menu.privacy }} />
+      <Stack.Screen name="terms" options={{ title: he.menu.terms }} />
 
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
@@ -105,7 +106,6 @@ function RootNav() {
         <Stack.Screen name="settings/index" options={{ title: he.profile.settings }} />
         <Stack.Screen name="settings/level" options={{ title: he.settings.level }} />
         <Stack.Screen name="settings/goal" options={{ title: he.settings.goal }} />
-        <Stack.Screen name="settings/week-start" options={{ title: he.settings.weekStart }} />
         <Stack.Screen name="settings/account" options={{ title: he.settings.account }} />
         <Stack.Screen name="settings/change-email" options={{ title: he.settings.changeEmail }} />
         <Stack.Screen name="settings/change-password" options={{ title: he.settings.changePassword }} />
@@ -113,6 +113,7 @@ function RootNav() {
         <Stack.Screen name="settings/export" options={{ title: he.menu.exportData }} />
         <Stack.Screen name="settings/faq" options={{ title: he.menu.faq }} />
         <Stack.Screen name="settings/guide" options={{ title: he.menu.guide }} />
+        <Stack.Screen name="settings/feedback" options={{ title: he.feedback.title }} />
         <Stack.Screen name="settings/contact" options={{ title: he.menu.contact }} />
         <Stack.Screen name="settings/about" options={{ title: he.menu.about }} />
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal', title: he.profile.editProfile }} />

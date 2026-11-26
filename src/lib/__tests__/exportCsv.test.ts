@@ -40,13 +40,14 @@ test('weights follow the chosen units', () => {
   expect(lines[0]).toContain(`${c.weight} (lb)`);
 });
 
-test('measurements export', () => {
+test('measurements export: weight and height in the chosen units', () => {
   const csv = measurementsCsv(
     [{ id: 'm1', user_id: 'u', weight_kg: 80, height_cm: 178, measured_at: '2026-11-01T10:00:00.000Z' }],
     'imperial',
+    'in',
     c,
     'lb',
-    'ft',
+    'in',
   );
-  expect(csv.trim().split('\r\n')[1]).toBe('2026-11-01,176.4,"5\'10"""');
+  expect(csv.trim().split('\r\n')[1]).toBe('2026-11-01,176.4,70.1');
 });

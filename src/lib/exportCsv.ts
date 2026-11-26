@@ -1,7 +1,7 @@
-import type { Units } from '../stores/settings';
+import type { LengthUnit, Units } from '../stores/settings';
 import type { he } from '../strings/he';
 import type { Measurement, Workout } from '../types/models';
-import { displayWeight, formatHeight } from './units';
+import { displayLength, displayWeight } from './units';
 
 type Cols = (typeof he)['exportData']['columns'];
 type Cell = string | number | null | undefined;
@@ -48,14 +48,21 @@ export function workoutsCsv(workouts: Workout[], units: Units, c: Cols, unitLabe
 }
 
 /** Body measurements → date, weight, height (oldest first). */
-export function measurementsCsv(list: Measurement[], units: Units, c: Cols, weightUnit: string, heightUnit: string): string {
+export function measurementsCsv(
+  list: Measurement[],
+  units: Units,
+  lengthUnit: LengthUnit,
+  c: Cols,
+  weightUnit: string,
+  heightUnit: string,
+): string {
   const rows: Cell[][] = [[c.date, `${c.weight} (${weightUnit})`, `${c.height} (${heightUnit})`]];
   const sorted = [...list].sort((a, b) => Date.parse(a.measured_at) - Date.parse(b.measured_at));
   for (const m of sorted) {
     rows.push([
       day(m.measured_at),
       m.weight_kg == null ? null : displayWeight(m.weight_kg, units),
-      m.height_cm == null ? null : formatHeight(m.height_cm, units),
+      m.height_cm == null ? null : displayLength(m.height_cm, lengthUnit),
     ]);
   }
   return toCsv(rows);

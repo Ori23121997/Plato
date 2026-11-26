@@ -15,6 +15,8 @@ import { he } from '@/src/strings/he';
 
 export default function SignUp() {
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [triedSubmit, setTriedSubmit] = useState(false);
   const {
     control,
     handleSubmit,
@@ -36,7 +38,8 @@ export default function SignUp() {
     },
   });
 
-  const onSubmit = handleSubmit(async ({ confirm: _c, ...values }) => {
+  const submit = handleSubmit(async ({ confirm: _c, ...values }) => {
+    if (!agreed) return; // the privacy box shows its own error
     setLoading(true);
     try {
       if (!(await usernameAvailable(values.username))) {
@@ -58,6 +61,11 @@ export default function SignUp() {
       setLoading(false);
     }
   });
+
+  const onSubmit = () => {
+    setTriedSubmit(true);
+    void submit(); // also shows the form's own errors
+  };
 
   return (
     <Screen edges={[]}>
@@ -109,7 +117,7 @@ export default function SignUp() {
           />
         )}
       />
-      <PrivacyConsent />
+      <PrivacyConsent checked={agreed} onChange={setAgreed} showError={triedSubmit} />
       <Button title={he.auth.signUp} loading={loading} onPress={onSubmit} />
       <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.replace('/(auth)/sign-in')} />
     </Screen>

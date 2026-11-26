@@ -7,7 +7,7 @@ Internal notes on how Plato meets the Israeli Protection of Privacy Law, 1981, a
 | Rule | Applies? | Status |
 |---|---|---|
 | **Notice when collecting data** (sec. 11): purpose, required vs optional, what happens if you refuse, who receives it, who the controller is, the right to review and correct | Yes | Done: in-app privacy page, `docs/privacy.html`, consent line on sign-up |
-| **Consent** (informed, for this purpose only) | Yes | Done: "by continuing you accept the privacy policy" link on the welcome, sign-up and complete-profile screens |
+| **Consent** (informed, active; the PPA's Feb 2026 opinion treats "by continuing you agree" as weak) | Yes | Done: a required, unticked "I have read and agree to the privacy policy" box on sign-up and complete-profile (every Google/Apple sign-up passes through complete-profile). Withdrawal = delete the account |
 | **Sensitive information** (Amendment 13 counts health data as "information of special sensitivity"; weight and height may be read as health data) | Probably | Done: weight and height are optional, asked on their own screens with "not required" and the purpose. They are deleted with the account; there is no single-measurement delete in the app yet, so a request by email is handled by deleting the rows in the dashboard |
 | **Register the database** with the Privacy Protection Authority | No | Since Amendment 13, only databases over 10,000 people whose main purpose is passing data to others, and public bodies, must register |
 | **Appoint a privacy officer (DPO)** | No | Only for public bodies, data brokers, and large-scale processing of sensitive data as a core activity |
@@ -20,13 +20,13 @@ Internal notes on how Plato meets the Israeli Protection of Privacy Law, 1981, a
 ## Steps for you (free)
 1. **Sign the Supabase DPA before the public launch** (the privacy page already says Supabase is bound to protect the data): Supabase dashboard → Organization → Legal Documents → Data Processing Addendum. Keep the PDF. This is the written commitment the transfer regulations and regulation 15 (outsourcing) ask for.
 2. **Check the server region:** Supabase → Project Settings → General → Region. An EU region (e.g. Frankfurt) is the simplest, because Israeli rules allow transfers to countries covered by EU data protection. If it's in the US, the DPA from step 1 is what makes the transfer allowed. Write the region here: `____`.
-3. **Controller name:** the privacy page says "an independent developer". The notice duty asks for the controller's identity. Before the public launch, decide whether to add your full name (or a business name, if you open one) to the "who is responsible" section in `src/strings/he.ts` and `docs/privacy.html`.
+3. **Controller name:** done, Ori Gerstein (אורי גרשטיין) in both policies. Check the Hebrew spelling. If you later open a business, switch to its name.
 4. **Answer privacy emails** at plato.gymapp@gmail.com within 30 days.
 
 ## Database definitions (regulation 2)
-- **Name:** Plato users. **Controller:** the developer. **Contact:** plato.gymapp@gmail.com.
+- **Name:** Plato users. **Controller:** Ori Gerstein. **Contact:** plato.gymapp@gmail.com.
 - **Purpose:** running a personal workout tracker: storing a user's own plans, workouts and body measurements and syncing them between that user's devices. No other use.
-- **Data:** account (email, full name, username, birth date, optional gender, level), optional body measurements (weight, height), optional profile photo, workout plans, workouts, sets, notes.
+- **Data:** account (email, full name, username, birth date, optional gender, level, goal), optional body measurements (weight, height), optional profile photo, workout plans, workouts, sets, notes, feedback messages (with app and iOS version; table `feedback`, 0006, users can write but not read them).
 - **People with access:** the developer only (Supabase dashboard). No employees.
 - **Systems:** Supabase (Postgres, Auth, Storage) as processor; the iPhone app stores a copy of the user's own data on their phone.
 - **Transfers:** Supabase servers outside Israel (region above). Google / Apple sign-in pass name, email and (Google) the profile picture link to us. No other recipients.
@@ -44,6 +44,12 @@ Internal notes on how Plato meets the Israeli Protection of Privacy Law, 1981, a
 2. Write down what happened, when, which data and how many users.
 3. If it's serious (for example health data, or many users' data exposed), report it to the Privacy Protection Authority right away through its online form on gov.il, and email the affected users.
 4. Fix the cause and note it here.
+
+## Still open (decide before the public launch)
+- **Terms of use:** done (`he.ts` `terms`, `app/terms.tsx`, `docs/terms.html`), linked in the sign-up box. A lawyer should read them once before charging money.
+- **Delete one measurement:** by email request (delete the row in the dashboard) or by deleting the account. Decided not to add a button for now.
+- **YouTube guide:** once it is on a screen, add to the policy that YouTube/Google receive the IP address when a video plays.
+- At over 100,000 people's sensitive data, the Authority must be notified.
 
 ## When to look again
 - Adding analytics, crash reports (Sentry), ads, or any new outside service: add it to "who receives data" on the privacy page first. Sentry must not send names, emails or body measurements.

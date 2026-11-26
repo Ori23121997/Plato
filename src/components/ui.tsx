@@ -330,6 +330,40 @@ export function Chips<K extends string>({
   );
 }
 
+// ---------- Segmented control (one of 2–3 short options, full width) ----------
+export function Segmented<K extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { key: K; label: string }[];
+  value: K;
+  onChange: (k: K) => void;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" style={styles.segmented}>
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <Pressable
+            key={o.key}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(o.key)}
+            style={[styles.segment, active && styles.segmentActive]}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              numberOfLines={1}
+              style={[font.bodyBold, { color: active ? colors.onPrimary : colors.text, textAlign: 'center' }]}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // ---------- Number stepper ----------
 export function Stepper({
   value,
@@ -477,6 +511,17 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  segmented: {
+    flexDirection: 'row',
+    padding: spacing.xs,
+    gap: spacing.xs,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
+  segmentActive: { backgroundColor: colors.primary },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   stepBtn: {
     width: 36,

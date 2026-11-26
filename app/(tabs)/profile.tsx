@@ -9,10 +9,9 @@ import { Card, Chips, Section, Screen, T } from '@/src/components/ui';
 import { WeightChart } from '@/src/components/WeightChart';
 import { pickAndUploadAvatar, removeAvatar } from '@/src/features/profile/avatar';
 import { countWorkouts, formatDate, lastWorkout, StatRange } from '@/src/lib/stats';
-import { bodyWeightRange, formatHeight, parseFeetInches } from '@/src/lib/units';
+import { bodyWeightRange } from '@/src/lib/units';
 import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
-import { useSettings } from '@/src/stores/settings';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
 
@@ -24,9 +23,8 @@ export default function Profile() {
   const measurements = useData((s) => s.measurements);
   const [uploading, setUploading] = useState(false);
   const [range, setRange] = useState<StatRange>('week');
-  const weekStart = useSettings((s) => s.weekStart);
   const u = useUnits();
-  const count = useMemo(() => countWorkouts(workouts, range, new Date(), weekStart), [workouts, range, weekStart]);
+  const count = useMemo(() => countWorkouts(workouts, range, new Date()), [workouts, range]);
   const last = useMemo(() => lastWorkout(workouts), [workouts]);
 
   const weights = measurements.filter((m) => m.weight_kg != null);
@@ -62,8 +60,6 @@ export default function Profile() {
     );
   };
 
-  const imperial = u.units === 'imperial';
-
   const promptWeight = () => {
     const [min, max] = bodyWeightRange(u.units);
     Alert.prompt(
@@ -80,21 +76,21 @@ export default function Profile() {
     );
   };
 
-  // Imperial heights are typed as feet and inches, e.g. 5'10" or "5 10".
   const promptHeight = () => {
     Alert.prompt(
-      `${he.profile.updateHeight} (${imperial ? he.common.ftIn : he.common.cm})`,
-      imperial ? `5'10"` : undefined,
+      `${he.profile.updateHeight} (${u.hUnit})`,
+      undefined,
       (text) => {
-        const cm = imperial ? parseFeetInches(text) : Number(text.replace(',', '.'));
-        if (cm == null || !Number.isFinite(cm) || cm < 50 || cm > 260) {
-          return Alert.alert(he.common.error, imperial ? `1'8" – 8'6"` : `50–260 ${he.common.cm}`);
+        const n = Number(text.replace(',', '.'));
+        const [min, max] = u.hRange;
+        if (!Number.isFinite(n) || n < min || n > max) {
+          return Alert.alert(he.common.error, `${min}–${max} ${u.hUnit}`);
         }
-        useData.getState().addMeasurement({ height_cm: cm });
+        useData.getState().addMeasurement({ height_cm: u.toCm(n) });
       },
       'plain-text',
-      currentHeight != null ? formatHeight(currentHeight, u.units) : '',
-      imperial ? 'numbers-and-punctuation' : 'decimal-pad',
+      currentHeight != null ? String(u.h(currentHeight)) : '',
+      'decimal-pad',
     );
   };
 

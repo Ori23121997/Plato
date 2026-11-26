@@ -9,6 +9,8 @@ Only step 5 costs money.
 Supabase → SQL Editor → paste each file → Run, in order:
 - `supabase/migrations/0004_incremental_sync.sql`: run it **before** using the new app version. Without it, an edit to a set's note doesn't reach your other devices until the daily full sync.
 - `supabase/migrations/0005_app_config.sql`: the "please update" switch (does nothing until you set `min_ios_version`), and it stops anyone from listing other users' profile photos.
+- `supabase/migrations/0006_feedback.sql`: the in-app feedback box. Read the messages in Supabase → Table Editor → feedback.
+- `supabase/migrations/0007_more_exercises.sql`: about 65 more exercises in the list. Safe to run again.
 
 ### 1b. Privacy (free)
 Follow "Steps for you" in `docs/PRIVACY-COMPLIANCE.md`: sign the Supabase DPA, note the server region, and decide on the controller name.
@@ -74,11 +76,15 @@ These need a real build, so they're added at this step, not in Expo Go. Ask Clau
 - **EAS Update:** run `npx expo install expo-updates`, then `eas update:configure`. It lets you ship JavaScript fixes without a new App Review.
 - **Sentry, free plan:** run `npx expo install @sentry/react-native` and set it up with the Sentry wizard. You'll get an email when the app crashes on someone's phone.
 
-### 10. Privacy policy web page (free)
-`docs/privacy.html` is ready.
-1. GitHub → repo Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/docs`.
-2. The page appears at `https://<github-user>.github.io/Plato/privacy.html`.
-3. GitHub Pages is free only for public repos. If the repo is private, paste the same text into a public Notion page and use that link.
+### 10. Support, privacy and terms web pages (free)
+Apple asks for a Support URL and a Privacy Policy URL. The pages are ready in `docs/`: `support.html`, `privacy.html`, `terms.html` and `index.html`. The Plato repo is private, and GitHub Pages is free only for public repos, so put just these four files in a small public repo:
+1. github.com → **New repository** → name `plato-site`, **Public** → Create.
+2. **Add file → Upload files** → drag in the 4 files from `docs/` → Commit.
+3. The new repo → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save. Wait 1–2 minutes.
+4. Check the pages open:
+   - Support URL: `https://ori23121997.github.io/plato-site/support.html`
+   - Privacy Policy URL: `https://ori23121997.github.io/plato-site/privacy.html`
+5. After changing a page in `docs/`, upload it to `plato-site` again.
 
 ### 11. App Store Connect
 1. appstoreconnect.apple.com → My Apps → **+** → New App: iOS, Hebrew, bundle id `com.origerstein.plato`, SKU `plato`.

@@ -24,14 +24,15 @@ export default function ExportData() {
   const [busy, setBusy] = useState<'workouts' | 'measurements' | null>(null);
   const e = he.exportData;
   const weightUnit = units === 'imperial' ? he.common.lb : he.common.kg;
-  const heightUnit = units === 'imperial' ? he.common.ftIn : he.common.cm;
+  const lengthUnit = useSettings((s) => s.lengthUnit);
+  const heightUnit = lengthUnit === 'in' ? he.common.inch : he.common.cm;
   const today = new Date().toISOString().slice(0, 10);
 
   const run = async (kind: 'workouts' | 'measurements') => {
     setBusy(kind);
     try {
       if (kind === 'workouts') await share(`plato-workouts-${today}.csv`, workoutsCsv(workouts, units, e.columns, weightUnit));
-      else await share(`plato-measurements-${today}.csv`, measurementsCsv(measurements, units, e.columns, weightUnit, heightUnit));
+      else await share(`plato-measurements-${today}.csv`, measurementsCsv(measurements, units, lengthUnit, e.columns, weightUnit, heightUnit));
     } catch (err) {
       Alert.alert(he.common.error, err instanceof Error ? err.message : String(err));
     } finally {
