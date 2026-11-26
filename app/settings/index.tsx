@@ -4,6 +4,7 @@ import { SettingsGroup, SettingsRow, SettingsSwitchRow } from '@/src/components/
 import { Screen } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useSettings } from '@/src/stores/settings';
+import { openPolicy } from '@/src/lib/openPolicy';
 import { he } from '@/src/strings/he';
 
 export default function Settings() {
@@ -32,7 +33,7 @@ export default function Settings() {
       <SettingsGroup title={m.preferences} footer={s.keepAwakeHint}>
         <SettingsRow
           label={m.units}
-          value={`${units === 'imperial' ? he.common.lb : he.common.kg} · ${lengthUnit === 'in' ? he.common.inch : he.common.cm}`}
+          value={`${units === 'imperial' ? 'lb' : 'kg'} · ${lengthUnit === 'in' ? 'in' : 'cm'}`}
           onPress={() => router.push('/settings/units')}
         />
         <SettingsSwitchRow label={s.keepAwake} value={keepAwake} onChange={setKeepAwake} />
@@ -40,8 +41,8 @@ export default function Settings() {
 
       <SettingsGroup title={m.dataPrivacy}>
         <SettingsRow label={m.exportData} onPress={() => router.push('/settings/export')} />
-        <SettingsRow label={m.privacy} onPress={() => router.push('/privacy')} />
-        <SettingsRow label={m.terms} onPress={() => router.push('/terms')} />
+        <SettingsRow label={m.privacy} onPress={() => void openPolicy('privacy')} />
+        <SettingsRow label={m.terms} onPress={() => void openPolicy('terms')} />
       </SettingsGroup>
 
       <SettingsGroup title={m.help}>

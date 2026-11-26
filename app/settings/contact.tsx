@@ -3,7 +3,7 @@ import { Alert, Linking, Platform } from 'react-native';
 
 import { SettingsGroup, SettingsRow } from '@/src/components/SettingsList';
 import { Screen, T } from '@/src/components/ui';
-import { APP_VERSION, SUPPORT_EMAIL } from '@/src/lib/app';
+import { APP_VERSION, SUPPORT_EMAIL, SUPPORT_URL } from '@/src/lib/app';
 import { he } from '@/src/strings/he';
 
 /** Opens the mail app with the subject filled in, plus app/OS version to help with bug reports. */
@@ -26,6 +26,7 @@ export default function Contact() {
       <SettingsGroup footer={`${c.emailLabel} ${SUPPORT_EMAIL}`}>
         <SettingsRow label={c.feedbackRow} onPress={() => router.push('/settings/feedback')} />
         <SettingsRow label={c.emailRow} onPress={() => void writeTo(c.emailSubject)} />
+        <SettingsRow label={he.about.website} onPress={() => void Linking.openURL(SUPPORT_URL)} />
       </SettingsGroup>
     </Screen>
   );

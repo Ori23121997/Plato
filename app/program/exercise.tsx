@@ -1,8 +1,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { Alert, Switch, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
-import { Button, Card, Field, Screen, Stepper, styles, T } from '@/src/components/ui';
+import { Button, Card, Field, Screen, Stepper, styles, T, Toggle } from '@/src/components/ui';
 import { WeightStepper } from '@/src/components/WeightStepper';
 import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
@@ -86,12 +86,7 @@ function Editor({ pe }: { pe: ProgramExercise }) {
           />
         </Row>
         <Row label={he.programs.perSet}>
-          <Switch
-            accessibilityLabel={he.programs.perSet}
-            value={perSet}
-            onValueChange={togglePerSet}
-            trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
-          />
+          <Toggle label={he.programs.perSet} value={perSet} onChange={togglePerSet} />
         </Row>
 
         {perSet ? (
@@ -136,12 +131,7 @@ function Editor({ pe }: { pe: ProgramExercise }) {
 
       <Card>
         <Row label={he.programs.timer}>
-          <Switch
-            accessibilityLabel={he.programs.timer}
-            value={pe.timer_enabled}
-            onValueChange={(v) => u({ timer_enabled: v })}
-            trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
-          />
+          <Toggle label={he.programs.timer} value={pe.timer_enabled} onChange={(v) => u({ timer_enabled: v })} />
         </Row>
         {pe.timer_enabled ? (
           <Row label={`${he.programs.rest} (${he.common.sec})`}>

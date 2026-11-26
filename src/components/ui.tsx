@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleProp,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TextInputProps,
@@ -326,6 +327,24 @@ export function Chips<K extends string>({
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+// ---------- Toggle (on/off switch) ----------
+/**
+ * Use this instead of a bare <Switch>. Under forced RTL (Expo Go) iOS draws the native switch off its frame,
+ * shifted and cut at the edge; a fixed-size LTR box keeps it exactly in its slot.
+ */
+export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <View style={{ width: 51, height: 31, direction: 'ltr', justifyContent: 'center', alignItems: 'center' }}>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
+        accessibilityLabel={label}
+      />
     </View>
   );
 }

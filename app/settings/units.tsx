@@ -6,14 +6,15 @@ import { he } from '@/src/strings/he';
 import { spacing } from '@/src/theme';
 
 const weightOptions: { key: Units; label: string }[] = [
-  { key: 'metric', label: he.common.kg },
-  { key: 'imperial', label: he.common.lb },
+  { key: 'metric', label: 'kg' },
+  { key: 'imperial', label: 'lb' },
 ];
 const lengthOptions: { key: LengthUnit; label: string }[] = [
-  { key: 'cm', label: he.common.cm },
-  { key: 'in', label: he.common.inch },
+  { key: 'cm', label: 'cm' },
+  { key: 'in', label: 'in' },
 ];
 
+// Unit symbols are written in English on purpose (the user asked), like kg / lb on gym plates.
 /** One segmented control per kind of unit. Data is always stored in kg / cm; this only changes the display. */
 export default function UnitsSetting() {
   const units = useSettings((s) => s.units);

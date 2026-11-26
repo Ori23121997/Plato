@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '../../components/Icon';
+import { openPolicy } from '../../lib/openPolicy';
 import { he } from '../../strings/he';
 import { colors, font, MAX_FONT_SCALE, radius, spacing } from '../../theme';
 
@@ -46,14 +46,14 @@ export function PrivacyConsent({
           {he.auth.consent}
           <Text
             accessibilityRole="link"
-            onPress={() => router.push('/terms')}
+            onPress={() => void openPolicy('terms')}
             style={{ color: colors.primaryText, textDecorationLine: 'underline' }}>
             {he.auth.consentTerms}
           </Text>
           {he.auth.consentAnd}
           <Text
             accessibilityRole="link"
-            onPress={() => router.push('/privacy')}
+            onPress={() => void openPolicy('privacy')}
             style={{ color: colors.primaryText, textDecorationLine: 'underline' }}>
             {he.auth.consentLink}
           </Text>

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Children, Fragment, ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, radius, spacing } from '../theme';
-import { T } from './ui';
+import { T, Toggle } from './ui';
 
 /** A rounded block of rows with hairline separators (iOS Settings style), with an optional small heading. */
 export function SettingsGroup({ children, title, footer }: { children: ReactNode; title?: string; footer?: string }) {
@@ -86,7 +86,7 @@ export function SettingsSwitchRow({ label, value, onChange }: { label: string; v
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52, paddingHorizontal: spacing.lg }}>
       <T style={{ flex: 1 }}>{label}</T>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.surfaceRaised }} accessibilityLabel={label} />
+      <Toggle value={value} onChange={onChange} label={label} />
     </View>
   );
 }

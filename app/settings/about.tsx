@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { SettingsGroup, SettingsRow } from '@/src/components/SettingsList';
 import { Screen, T } from '@/src/components/ui';
-import { APP_VERSION } from '@/src/lib/app';
+import { APP_VERSION, SUPPORT_URL } from '@/src/lib/app';
+import { openPolicy } from '@/src/lib/openPolicy';
 import { he } from '@/src/strings/he';
 import { spacing } from '@/src/theme';
 
@@ -21,7 +22,9 @@ export default function About() {
       </T>
       <T>{he.about.body}</T>
       <SettingsGroup>
-        <SettingsRow label={he.menu.privacy} onPress={() => router.push('/privacy')} />
+        <SettingsRow label={he.menu.privacy} onPress={() => void openPolicy('privacy')} />
+        <SettingsRow label={he.menu.terms} onPress={() => void openPolicy('terms')} />
+        <SettingsRow label={he.about.website} onPress={() => void Linking.openURL(SUPPORT_URL)} />
         <SettingsRow label={he.menu.contact} onPress={() => router.push('/settings/contact')} />
       </SettingsGroup>
     </Screen>
