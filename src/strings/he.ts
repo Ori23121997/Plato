@@ -155,6 +155,7 @@ export const he = {
     updateWeight: 'עדכון משקל',
     updateHeight: 'עדכון גובה',
     weightHistory: 'היסטוריית משקל',
+    weightFirstPoint: 'עדכנו משקל שוב בהמשך כדי לראות את המגמה',
     settings: 'הגדרות',
     editProfile: 'עריכת פרופיל',
     changePhoto: 'החלפת תמונה',
@@ -413,7 +414,6 @@ export const he = {
     setsAndReps: 'סטים, חזרות ומשקל',
     removeExercise: 'הסרת תרגיל',
     tapToEdit: 'הקישו על תרגיל כדי לקבוע סטים, חזרות ומשקל',
-    exerciseActions: 'פעולות לתרגיל',
   },
   workout: {
     start: 'התחלת אימון',

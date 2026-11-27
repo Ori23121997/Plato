@@ -1,6 +1,6 @@
 -- More global exercises (about 65). Safe to run again: an exercise is only added if no global exercise
 -- with the same English name exists. Run it in the Supabase SQL editor; the app picks them up on the
--- next sync. No form videos yet (default_youtube_url is null; the guide button isn't on any screen).
+-- next sync. Their form videos are added by 0009_more_exercise_videos.sql.
 
 insert into public.exercises (name_he, name_en, muscle_group, equipment)
 select t.name_he, t.name_en, t.muscle::muscle_t, t.equipment

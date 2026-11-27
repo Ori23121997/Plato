@@ -52,7 +52,7 @@ export default function WorkoutTab() {
       ) : null}
 
       {programs.length === 0 ? (
-        <Empty text={he.workout.empty}>
+        <Empty text={he.workout.empty} logo={false}>
           <Button title={he.programs.new} onPress={() => router.push('/program/new')} />
         </Empty>
       ) : (

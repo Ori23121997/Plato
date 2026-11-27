@@ -23,8 +23,10 @@ export function WeightChart({ points, unit = he.common.kg }: { points: { value: 
   const span = max - min || 1;
   const last = points.length - 1;
 
+  // A brand-new member has one weigh-in: show it as a single dot in the middle, plus a hint.
+  const single = last === 0;
   const x = (i: number) => PAD + (last ? i / last : 0.5) * (width - PAD * 2);
-  const y = (v: number) => PAD + (1 - (v - min) / span) * (HEIGHT - PAD * 2);
+  const y = (v: number) => (single ? HEIGHT / 2 : PAD + (1 - (v - min) / span) * (HEIGHT - PAD * 2));
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
 
   return (
@@ -34,14 +36,14 @@ export function WeightChart({ points, unit = he.common.kg }: { points: { value: 
           {he.profile.weightHistory}
         </T>
         <T variant="small" muted>
-          {min}–{max} {unit}
+          {single ? max : `${min}–${max}`} {unit}
         </T>
       </View>
 
       <View style={{ height: HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 ? (
           <Svg width={width} height={HEIGHT}>
-            {[min, max].map((v) => (
+            {(single ? [min] : [min, max]).map((v) => (
               <Line key={v} x1={0} x2={width} y1={y(v)} y2={y(v)} stroke={colors.border} strokeWidth={1} strokeDasharray="4 4" />
             ))}
             <Path d={d} fill="none" stroke={colors.primaryText} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
@@ -60,14 +62,20 @@ export function WeightChart({ points, unit = he.common.kg }: { points: { value: 
         ) : null}
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', direction: 'ltr', marginTop: -spacing.xs }}>
-        <T variant="small" muted>
-          {shortDate(points[0].date)}
+      {single ? (
+        <T variant="small" muted center>
+          {shortDate(points[0].date)} · {he.profile.weightFirstPoint}
         </T>
-        <T variant="small" muted>
-          {shortDate(points[last].date)}
-        </T>
-      </View>
+      ) : (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', direction: 'ltr', marginTop: -spacing.xs }}>
+          <T variant="small" muted>
+            {shortDate(points[0].date)}
+          </T>
+          <T variant="small" muted>
+            {shortDate(points[last].date)}
+          </T>
+        </View>
+      )}
     </Card>
   );
 }

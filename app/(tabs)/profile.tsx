@@ -143,7 +143,7 @@ export default function Profile() {
           <MeasureCard label={he.auth.weight} value={currentWeight != null ? u.wText(currentWeight) : null} onPress={promptWeight} />
           <MeasureCard label={he.auth.height} value={currentHeight != null ? u.hText(currentHeight) : null} onPress={promptHeight} />
         </View>
-        {weights.length > 1 ? (
+        {weights.length > 0 ? (
           <WeightChart
             points={weights
               .slice(0, 20)

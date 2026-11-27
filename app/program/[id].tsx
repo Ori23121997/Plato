@@ -1,8 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Alert, AlertButton, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
-import { Icon } from '@/src/components/Icon';
 import { Button, Card, Field, IconButton, Screen, styles, T } from '@/src/components/ui';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
@@ -77,14 +76,12 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
   const { removeExercise, moveExercise } = useProgramDraft.getState();
   const open = () => router.push({ pathname: '/program/exercise', params: { peId: pe.id } });
 
-  const actions = () => {
-    const buttons: AlertButton[] = [];
-    if (index > 0) buttons.push({ text: he.programs.moveUp, onPress: () => moveExercise(pe.id, -1) });
-    if (index < count - 1) buttons.push({ text: he.programs.moveDown, onPress: () => moveExercise(pe.id, 1) });
-    buttons.push({ text: he.programs.removeExercise, style: 'destructive', onPress: () => removeExercise(pe.id) });
-    buttons.push({ text: he.common.cancel, style: 'cancel' });
-    Alert.alert(name, undefined, buttons);
-  };
+  // One tap on the trash still asks first, so a mis-tap doesn't lose the exercise's sets and notes.
+  const remove = () =>
+    Alert.alert(name, undefined, [
+      { text: he.common.cancel, style: 'cancel' },
+      { text: he.programs.removeExercise, style: 'destructive', onPress: () => removeExercise(pe.id) },
+    ]);
 
   return (
     <Card onPress={open} accessibilityLabel={`${name}, ${summary}`} style={{ paddingVertical: spacing.md }}>
@@ -110,8 +107,26 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
             {summary}
           </T>
         </View>
-        <IconButton icon="more" label={`${he.programs.exerciseActions}: ${name}`} color={colors.textMuted} onPress={actions} />
-        <Icon name="forward" size={14} color={colors.textMuted} />
+        {/* reorder and remove right on the row; tapping the row itself opens the editor */}
+        <View style={{ flexDirection: 'row' }}>
+          <IconButton
+            icon="up"
+            size={17}
+            label={`${he.programs.moveUp}: ${name}`}
+            color={colors.textMuted}
+            disabled={index === 0}
+            onPress={() => moveExercise(pe.id, -1)}
+          />
+          <IconButton
+            icon="down"
+            size={17}
+            label={`${he.programs.moveDown}: ${name}`}
+            color={colors.textMuted}
+            disabled={index === count - 1}
+            onPress={() => moveExercise(pe.id, 1)}
+          />
+          <IconButton icon="trash" size={17} label={`${he.programs.removeExercise}: ${name}`} color={colors.textMuted} onPress={remove} />
+        </View>
       </View>
     </Card>
   );

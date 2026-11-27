@@ -472,12 +472,15 @@ export function Section({ title, children, right }: { title: string; children: R
   );
 }
 
-export function Empty({ text, children }: { text: string; children?: ReactNode }) {
+/** `logo={false}` when the screen already shows the logo above (one logo per screen). */
+export function Empty({ text, children, logo = true }: { text: string; children?: ReactNode; logo?: boolean }) {
   return (
-    <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxl }}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <PlatoLogo size={72} />
-      </View>
+    <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: logo ? spacing.xxl : spacing.lg }}>
+      {logo ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <PlatoLogo size={72} />
+        </View>
+      ) : null}
       <T muted center>
         {text}
       </T>
