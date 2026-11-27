@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Alert } from 'react-native';
 
 import { Button, Field, Screen, T } from '@/src/components/ui';
-import { resetPassword, signInEmail } from '@/src/features/auth/api';
+import { signInEmail } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { SignInForm, signInSchema } from '@/src/features/auth/validation';
 import { he } from '@/src/strings/he';
@@ -30,16 +30,8 @@ export default function SignIn() {
     }
   });
 
-  const onForgot = async () => {
-    const email = getValues('email');
-    if (!email) return Alert.alert(he.auth.forgotPassword, he.auth.errors.invalidEmail);
-    try {
-      await resetPassword(email);
-      Alert.alert(he.auth.forgotPassword, he.auth.resetSent);
-    } catch (e) {
-      Alert.alert(he.common.error, authErrorMessage(e));
-    }
-  };
+  // Opens its own screen that asks for the email (prefilled if one was typed here).
+  const onForgot = () => router.push({ pathname: '/forgot-password', params: { email: getValues('email') } });
 
   return (
     <Screen edges={[]}>

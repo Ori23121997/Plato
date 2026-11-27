@@ -54,9 +54,18 @@ export async function signInEmail(email: string, password: string) {
   if (error) throw error;
 }
 
+/**
+ * Web page that forwards the reset link into the app (docs/reset.html on plato-site). Mail apps and
+ * Supabase's redirect check handle an https link more reliably than an app link; the page then opens
+ * `app` with the code. Its address must be in Supabase → Authentication → Redirect URLs.
+ */
+export const RESET_BRIDGE_URL = 'https://ori23121997.github.io/plato-site/reset.html';
+
+/** The emailed link opens the bridge page, which opens `app/reset-password.tsx` to choose the new password. */
 export async function resetPassword(email: string) {
+  const app = Linking.createURL('reset-password'); // plato://… in the real app, exp://… in Expo Go
   const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), {
-    redirectTo: Linking.createURL('auth-callback'),
+    redirectTo: `${RESET_BRIDGE_URL}?app=${encodeURIComponent(app)}`,
   });
   if (error) throw error;
 }

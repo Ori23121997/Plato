@@ -79,6 +79,8 @@ function RootNav() {
       {/* readable before signing in too (linked from sign-up) */}
       <Stack.Screen name="privacy" options={{ title: he.menu.privacy }} />
       <Stack.Screen name="terms" options={{ title: he.menu.terms }} />
+      {/* opened by the password-reset email while signed out, so outside the guards */}
+      <Stack.Screen name="reset-password" options={{ title: '', headerBackVisible: false, gestureEnabled: false }} />
 
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

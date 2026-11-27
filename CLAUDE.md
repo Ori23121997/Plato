@@ -13,7 +13,7 @@ Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: a
 - Node may not be on PATH in Bash: `export PATH="/c/Program Files/nodejs:$PATH"`
 
 ## Architecture
-- `app/`: routes. Auth gating is in `app/_layout.tsx` via `Stack.Protected` on `useAuth().status` (`signedOut` | `needsProfile` | `ready`). Right after sign-up, `onboardingFor` (settings store, the new account's email or id; read with `useOnboardingPending()`) shows `app/onboarding/{weight,height,level}` instead of the tabs.
+- `app/`: routes. Auth gating is in `app/_layout.tsx` via `Stack.Protected` on `useAuth().status` (`signedOut` | `needsProfile` | `ready`). Password reset: "forgot password" opens `app/(auth)/forgot-password.tsx`; the emailed link goes to the web page `docs/reset.html` on plato-site (`RESET_BRIDGE_URL` in `src/features/auth/api.ts`; must be in Supabase's Redirect URLs), which forwards the code to the app address passed as `?app=` (`plato://reset-password`, or `exp://…` in Expo Go) and so opens `app/reset-password.tsx`, which is outside the guards and exchanges the code (works only on the phone that asked, PKCE) before asking for the new password. Right after sign-up, `onboardingFor` (settings store, the new account's email or id; read with `useOnboardingPending()`) shows `app/onboarding/{weight,height,level}` instead of the tabs.
 - `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth.
   - Mutations update local state, then `enqueue(...)` ops to the outbox. New tables need row mappers there.
   - `sync()` = flush the outbox, then pull, but only when the outbox is empty.

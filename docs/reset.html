@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Plato – איפוס סיסמה</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #ffffff; --text: #16181d; --muted: #5b6270; --accent: #1f6fe5; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #101216; --text: #eef0f4; --muted: #a3a9b5; --accent: #5b9bff; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, "Segoe UI", Arial, sans-serif; }
+    main { max-width: 520px; margin: 0 auto; padding: 48px 16px 64px; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 26px; margin: 0; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 15px; }
+    .button { display: block; text-align: center; background: #2f6bf0; color: #fff; text-decoration: none; font-weight: 600; padding: 14px 16px; border-radius: 12px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>איפוס סיסמה – Plato</h1>
+
+  <!-- the link worked: hand the code to the app -->
+  <section id="open" hidden>
+    <p>פותחים את Plato כדי לבחור סיסמה חדשה…</p>
+    <p><a id="open-link" class="button" href="#">פתיחת Plato</a></p>
+    <p class="muted">אם האפליקציה לא נפתחה, הקישו על הכפתור. הקישור עובד רק בטלפון שבו ביקשתם את האיפוס.</p>
+  </section>
+
+  <!-- expired, already used, or opened without a code -->
+  <section id="invalid" hidden>
+    <p>הקישור לא תקף או שפג תוקפו.</p>
+    <p class="muted">באפליקציה: התחברות ← "שכחתי סיסמה", ובקשו קישור חדש. פתחו אותו בטלפון שבו מותקנת האפליקציה.</p>
+  </section>
+</main>
+<script>
+  // Supabase sends the password-reset email link here with ?code=… (and ?app=…, the address of the
+  // app that asked: plato://reset-password, or exp://…/--/reset-password while testing in Expo Go).
+  // This page only forwards the code to the app; the code is useless without the secret kept on
+  // the phone that asked for the reset, and nothing is stored or sent anywhere else.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var code = q.get('code');
+    var app = q.get('app') || 'plato://reset-password';
+    // only ever forward to the app itself, never to another website
+    if (!/^(plato|exp):\/\//i.test(app)) app = 'plato://reset-password';
+    if (!code) { document.getElementById('invalid').hidden = false; return; }
+    var target = app + (app.indexOf('?') < 0 ? '?' : '&') + 'code=' + encodeURIComponent(code);
+    document.getElementById('open-link').href = target;
+    document.getElementById('open').hidden = false;
+    location.href = target;
+  })();
+</script>
+</body>
+</html>

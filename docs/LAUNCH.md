@@ -39,7 +39,9 @@ Supabase's built-in email sends only a few messages an hour, so sign-up confirma
 5. Authentication → Rate Limits: raise "emails per hour" (e.g. 30).
 
 ### 4. Redirect URL
-Supabase → Authentication → URL Configuration → Redirect URLs: add `plato://**`. Needed for password reset and Google sign-in links.
+Supabase → Authentication → URL Configuration:
+- **Site URL:** `https://ori23121997.github.io/plato-site/` (Supabase sends people here when a link's return address isn't allowed; the default `localhost:3000` shows a server error on phones).
+- **Redirect URLs:** add `plato://**` and `https://ori23121997.github.io/plato-site/reset.html**` (the password-reset page, which opens the app). Needed for password reset and Google sign-in links. While testing in Expo Go, also add `exp://**` (Expo Go's own links); delete it before the public launch, since any Expo Go app could match it.
 
 ## Before the App Store
 
