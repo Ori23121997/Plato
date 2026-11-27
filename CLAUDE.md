@@ -17,7 +17,7 @@ Guidance for Claude Code in this repository. See also `AGENTS.md` (Expo rules: a
 - `src/stores/data.ts`: persisted Zustand store. It's the UI's source of truth.
   - Mutations update local state, then `enqueue(...)` ops to the outbox. New tables need row mappers there.
   - `sync()` = flush the outbox, then pull, but only when the outbox is empty.
-  - Flush (`src/lib/sync/outbox.ts`): waits for a valid session. Network, auth, 408/429 and 5xx errors keep the op for later; only permanent data errors drop it.
+  - Flush (`src/lib/sync/outbox.ts`): waits for a valid session. Network, auth, 408/429 and 5xx errors keep the op for later, and so does a missing column/table (a migration not run yet: PGRST204/205/202, 42703/42P01/42883), so run new migrations before shipping the app that needs them. Only permanent data errors drop the op.
   - Pull (`src/lib/sync/pull.ts`): every list is paged past Supabase's 1000-row cap. Workouts are pulled incrementally from `workoutsCursor` (server `updated_at`), plus the id list to catch deletions. A full pull runs daily, and immediately if a server workout is missing locally.
 - `src/stores/activeWorkout.ts`: live workout plus the rest timer (absolute `endsAt`, plus a local notification).
 - `src/stores/programDraft.ts`: program-editor draft shared with the exercise-picker modal.

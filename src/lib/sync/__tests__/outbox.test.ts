@@ -91,4 +91,16 @@ it('classifies errors', () => {
   expect(isRetryable({ code: '23505' }, 409)).toBe(false);
   expect(isRetryable({ code: '23514' }, 400)).toBe(false);
   expect(isRetryable({ code: '42501' }, 403)).toBe(false);
+  // database older than the app (migration not run yet): keep the op
+  expect(isRetryable({ code: 'PGRST204' }, 400)).toBe(true);
+  expect(isRetryable({ code: '42703' }, 400)).toBe(true);
+  expect(isRetryable({ code: 'PGRST205' }, 404)).toBe(true);
+});
+
+it('keeps the op queued when the database is missing a column (migration not run yet)', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  mockResults.push({ error: null }, { error: { message: "Could not find the 'distance_m' column", code: 'PGRST204' }, status: 400 });
+  const res = await flushOutbox(ops);
+  expect(res).toEqual({ done: ['1'], offline: true });
+  warn.mockRestore();
 });

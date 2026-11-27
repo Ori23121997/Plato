@@ -15,17 +15,24 @@ export type FlushResult = { done: string[]; offline: boolean };
 
 type OpError = { message?: string; code?: string };
 
+/** The database is older than the app: run the missing migration and the queued ops go through. */
+const SCHEMA_MISSING = new Set(['PGRST202', 'PGRST204', 'PGRST205', '42703', '42P01', '42883']);
+
 /**
  * Errors that go away by themselves, so the op must be kept and retried later (dropping it loses data):
  * - no code: network failure (offline, timeout);
  * - PGRST30x / HTTP 401: the login token expired or is invalid; it is refreshed before the next sync;
  * - 408 / 429 / 5xx: server timeout, rate limit or outage.
- * Anything else (constraint violation, bad column, RLS rejection with a valid login) will fail the same
- * way on every retry, so the op is dropped instead of blocking the queue forever.
+ * - a column, table or function the app expects is missing (a database migration hasn't been run yet):
+ *   PGRST204/PGRST205/PGRST202, or Postgres 42703/42P01/42883. The op waits until the migration is run,
+ *   instead of the workout being thrown away.
+ * Anything else (constraint violation, RLS rejection with a valid login) will fail the same way on every
+ * retry, so the op is dropped instead of blocking the queue forever.
  */
 export function isRetryable(error: OpError, status?: number): boolean {
   if (!error.code) return true;
   if (error.code.startsWith('PGRST30')) return true;
+  if (SCHEMA_MISSING.has(error.code)) return true;
   if (status === 401 || status === 408 || status === 429) return true;
   return status !== undefined && status >= 500;
 }
@@ -64,7 +71,11 @@ export async function flushOutbox(ops: Op[]): Promise<FlushResult> {
     } catch (e) {
       error = { message: String(e) };
     }
-    if (error && isRetryable(error, status)) return { done, offline: true };
+    if (error && isRetryable(error, status)) {
+      if (error.code && SCHEMA_MISSING.has(error.code))
+        console.warn(`[sync] ${op.table} is missing a column or table; run the latest migration. Kept for later:`, error.message);
+      return { done, offline: true };
+    }
     if (error) console.warn(`[sync] server rejected ${op.kind} ${op.table}:`, error.message);
     done.push(op.id); // success, or a permanent server rejection that retrying won't fix
   }
