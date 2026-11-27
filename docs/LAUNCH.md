@@ -28,6 +28,8 @@ The free Supabase plan pauses after 7 days with no activity. `.github/workflows/
 If the repo is public, GitHub switches scheduled jobs off after 60 days with no commits. It emails you first; click to re-enable.
 
 ### 3. Emails that actually arrive (Resend, free up to 3,000 a month)
+**Decided 27 Nov 2026: wait until just before the public launch.** Supabase's built-in email is enough for testing and the TestFlight beta. Resend only emails other people once you own a domain (about $10–15 a year), so buy the domain then.
+
 Supabase's built-in email sends only a few messages an hour, so sign-up confirmations and password resets fail once several people register.
 1. Sign up at resend.com.
 2. Domains → add a domain. You need one for real use; without one, Resend only sends to your own address, which is fine for testing.
