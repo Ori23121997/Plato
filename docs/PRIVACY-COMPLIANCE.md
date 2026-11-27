@@ -18,8 +18,8 @@ Internal notes on how Plato meets the Israeli Protection of Privacy Law, 1981, a
 | **Spam law** (Communications Law sec. 30A) | No | The app sends no marketing email. Account emails (confirmation, password reset) are allowed |
 
 ## Steps for you (free)
-1. **Sign the Supabase DPA before the public launch** (the privacy page already says Supabase is bound to protect the data): Supabase dashboard → Organization → Legal Documents → Data Processing Addendum. Keep the PDF. This is the written commitment the transfer regulations and regulation 15 (outsourcing) ask for.
-2. **Check the server region:** Supabase → Project Settings → General → Region. An EU region (e.g. Frankfurt) is the simplest, because Israeli rules allow transfers to countries covered by EU data protection. If it's in the US, the DPA from step 1 is what makes the transfer allowed. Write the region here: `____`.
+1. **Supabase DPA: already in force, no signature needed.** Supabase's DPA (https://supabase.com/legal/dpa, version of 1 Aug 2026) "supplements and forms part of" the Supabase Terms of Service, so it took effect when the Supabase account was created; it also says accepting the terms has the same effect as signing the standard transfer clauses (SCCs). Keep a copy: open that page in a browser → Ctrl+P → Save as PDF, and store it with your own records (not in the repo). This is the written commitment the transfer regulations and regulation 15 (outsourcing) ask for.
+2. **Check the server region:** Supabase → Project Settings → General → Region. An EU region (e.g. Frankfurt) is the simplest, because Israeli rules allow transfers to countries covered by EU data protection. If it's in the US, the DPA from step 1 is what makes the transfer allowed. **Region: Ireland (EU), checked 27 Nov 2026.** So the transfer is allowed under the EU-country route (regulation 2), and the DPA adds the provider's written commitment (regulation 3).
 3. **Controller name:** done, Ori Gerstein (אורי גרשטיין) in both policies. Check the Hebrew spelling. If you later open a business, switch to its name.
 4. **Answer privacy emails** at plato.gymapp@gmail.com within 30 days.
 
