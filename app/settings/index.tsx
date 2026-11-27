@@ -9,7 +9,7 @@ import { he } from '@/src/strings/he';
 
 export default function Settings() {
   const profile = useData((s) => s.profile);
-  const { keepAwake, setKeepAwake, units, lengthUnit } = useSettings();
+  const { keepAwake, setKeepAwake, units, lengthUnit, distanceUnit } = useSettings();
   const s = he.settings;
   const m = he.menu;
 
@@ -33,7 +33,7 @@ export default function Settings() {
       <SettingsGroup title={m.preferences} footer={s.keepAwakeHint}>
         <SettingsRow
           label={m.units}
-          value={`${units === 'imperial' ? 'lb' : 'kg'} · ${lengthUnit === 'in' ? 'in' : 'cm'}`}
+          value={`${units === 'imperial' ? 'lb' : 'kg'} · ${distanceUnit} · ${lengthUnit}`}
           onPress={() => router.push('/settings/units')}
         />
         <SettingsSwitchRow label={s.keepAwake} value={keepAwake} onChange={setKeepAwake} />

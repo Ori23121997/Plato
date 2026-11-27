@@ -75,6 +75,9 @@ function programRows(p: Program, userId: string) {
     timer_enabled: e.timer_enabled,
     youtube_url: e.youtube_url,
     notes: e.notes,
+    // only sent when set, so strength plans keep working on a database without 0008
+    ...(e.duration_sec != null ? { duration_sec: e.duration_sec } : {}),
+    ...(e.distance_m != null ? { distance_m: e.distance_m } : {}),
   }));
   const sets = p.exercises.flatMap((e) =>
     e.set_details.map((s) => ({ program_exercise_id: e.id, ...s })),
@@ -86,7 +89,13 @@ function workoutRows(w: Workout, userId: string) {
   const { sets, ...rest } = w;
   return {
     workout: { ...rest, user_id: userId },
-    sets: sets.map((s) => ({ ...s, workout_id: w.id })),
+    // cardio fields only when set, so strength workouts keep working on a database without 0008
+    sets: sets.map(({ duration_sec, distance_m, ...s }) => ({
+      ...s,
+      workout_id: w.id,
+      ...(duration_sec != null ? { duration_sec } : {}),
+      ...(distance_m != null ? { distance_m } : {}),
+    })),
   };
 }
 
@@ -111,6 +120,8 @@ function mapProgram(r: any): Program {
           timer_enabled: e.timer_enabled,
           youtube_url: e.youtube_url,
           notes: e.notes,
+          duration_sec: e.duration_sec ?? null,
+          distance_m: num(e.distance_m),
           set_details: ((e.program_sets ?? []) as any[])
             .sort((a, b) => a.set_index - b.set_index)
             .map((s) => ({
@@ -132,7 +143,7 @@ function mapWorkout(r: any): Workout {
     sets: ((workout_sets ?? []) as any[])
       .map((s) => {
         const { workout_id: _w, ...set } = s;
-        return { ...set, weight_kg: num(s.weight_kg) };
+        return { ...set, weight_kg: num(s.weight_kg), duration_sec: s.duration_sec ?? null, distance_m: num(s.distance_m) };
       })
       .sort((a, b) => a.exercise_order - b.exercise_order || a.set_index - b.set_index),
   };

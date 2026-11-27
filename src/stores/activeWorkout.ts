@@ -5,7 +5,8 @@ import { newId } from '../lib/id';
 import { cancelNotification, scheduleRestDone } from '../lib/notifications';
 import { unitsHelpers } from '../lib/useUnits';
 import { he } from '../strings/he';
-import type { Exercise, Program, Workout } from '../types/models';
+import { formatClock } from '../lib/units';
+import { isCardio, type Exercise, type Program, type Workout } from '../types/models';
 import { useSettings } from './settings';
 import { persistStorage } from './storage';
 
@@ -14,6 +15,9 @@ export interface LiveSet {
   target: string; // e.g. "8–12 × 60 ק"ג"
   reps: number | null;
   weight_kg: number | null;
+  /** Cardio: time and distance of this segment (prefilled from the plan or last time, editable). */
+  duration_sec?: number | null;
+  distance_m?: number | null;
   completed: boolean;
   note: string | null;
   planNote: string | null;
@@ -25,6 +29,8 @@ export interface LiveExercise {
   key: string;
   exercise_id: string;
   name: string;
+  /** Logged as time + distance instead of reps × weight. */
+  cardio?: boolean;
   youtube_url: string | null;
   rest_seconds: number;
   timer_enabled: boolean;
@@ -64,18 +70,41 @@ interface ActiveWorkoutState {
 
 // Weights shown in the plan text follow the units setting at the moment the workout starts.
 const fmtKg = (w: number | null) => (w == null ? '' : ` × ${unitsHelpers(useSettings.getState().units).wText(w)}`);
+const units = () => {
+  const s = useSettings.getState();
+  return unitsHelpers(s.units, s.lengthUnit, s.distanceUnit);
+};
+/** "30:00 · 5 ק"מ" (either part may be missing). */
+export const fmtCardio = (sec: number | null | undefined, m: number | null | undefined) =>
+  [sec ? formatClock(sec) : null, m ? units().dText(m) : null].filter(Boolean).join(' · ');
 const fmtReps = (min: number | null, max: number | null) =>
   min == null && max == null ? '' : min === max || max == null ? `${min}` : `${min}–${max}`;
 
 /** "Last time" summary for an exercise from the most recent workout that included it. */
-function lastTimeSummary(exerciseId: string, history: Workout[]): { text: string; weight: number | null } | null {
+function lastTimeSummary(
+  exerciseId: string,
+  history: Workout[],
+  cardio: boolean,
+): { text: string; weight: number | null; duration: number | null; distance: number | null } | null {
   for (const w of history) {
     const sets = w.sets.filter((s) => s.exercise_id === exerciseId && s.completed);
+    if (sets.length && cardio) {
+      const time = sets.reduce((t, s) => t + (s.duration_sec ?? 0), 0);
+      const dist = sets.reduce((t, s) => t + (s.distance_m ?? 0), 0);
+      return {
+        text: [he.count.segments(sets.length), fmtCardio(time, dist)].filter(Boolean).join(', '),
+        weight: null,
+        duration: sets[0].duration_sec ?? null,
+        distance: sets[0].distance_m ?? null,
+      };
+    }
     if (sets.length) {
       const top = sets.reduce((a, b) => ((b.weight_kg ?? 0) > (a.weight_kg ?? 0) ? b : a));
       return {
         text: he.workout.lastTimeSummary(he.count.sets(sets.length), `${top.reps ?? '-'}${fmtKg(top.weight_kg)}`),
         weight: top.weight_kg,
+        duration: null,
+        distance: null,
       };
     }
   }
@@ -102,17 +131,34 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
             started_at: new Date().toISOString(),
             exercises: program.exercises.map((pe) => {
               const ex = byId.get(pe.exercise_id);
-              const last = lastTimeSummary(pe.exercise_id, history);
+              const cardio = isCardio(ex);
+              const last = lastTimeSummary(pe.exercise_id, history, cardio);
               return {
                 key: newId(),
                 exercise_id: pe.exercise_id,
                 name: ex?.name_he ?? '—',
+                cardio,
                 youtube_url: pe.youtube_url || ex?.default_youtube_url || null,
                 rest_seconds: pe.rest_seconds,
                 timer_enabled: pe.timer_enabled,
                 notes: pe.notes,
                 last: last?.text ?? null,
                 sets: Array.from({ length: pe.sets }, (_, i) => {
+                  if (cardio) {
+                    const duration = pe.duration_sec ?? last?.duration ?? null;
+                    const distance = pe.distance_m ?? last?.distance ?? null;
+                    return {
+                      id: newId(),
+                      target: fmtCardio(pe.duration_sec, pe.distance_m),
+                      reps: null,
+                      weight_kg: null,
+                      duration_sec: duration,
+                      distance_m: distance,
+                      completed: false,
+                      note: null,
+                      planNote: null,
+                    };
+                  }
                   const d = pe.set_details.find((x) => x.set_index === i);
                   const min = d?.reps_min ?? pe.reps_min;
                   const max = d?.reps_max ?? pe.reps_max;
@@ -158,6 +204,8 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
                   target: '',
                   reps: prev?.reps ?? null,
                   weight_kg: prev?.weight_kg ?? null,
+                  duration_sec: prev?.duration_sec ?? null,
+                  distance_m: prev?.distance_m ?? null,
                   completed: false,
                   note: null,
                   planNote: null,
@@ -217,8 +265,10 @@ export const useActiveWorkout = create<ActiveWorkoutState>()(
               exercise_name_snapshot: e.name,
               exercise_order: ei,
               set_index: si,
-              reps: x.reps,
-              weight_kg: x.weight_kg,
+              reps: e.cardio ? null : x.reps,
+              weight_kg: e.cardio ? null : x.weight_kg,
+              duration_sec: e.cardio ? (x.duration_sec ?? null) : null,
+              distance_m: e.cardio ? (x.distance_m ?? null) : null,
               completed: x.completed,
               note: x.note?.trim() || null,
             })),

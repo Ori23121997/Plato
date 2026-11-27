@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { clone, newId } from '../lib/id';
-import type { Exercise, Program, ProgramExercise } from '../types/models';
+import { isCardio, type Exercise, type Program, type ProgramExercise } from '../types/models';
 
 /** The program currently open in the editor (shared with the exercise-picker modal). */
 interface DraftState {
@@ -28,7 +28,9 @@ export const useProgramDraft = create<DraftState>()((set) => {
     draft: null,
     load: (p) => set({ draft: p ? clone(p) : blankProgram() }),
     patch: (patch) => edit((p) => ({ ...p, ...patch })),
-    addExercise: (e) =>
+    addExercise: (e) => {
+      // Cardio: one 20-minute segment, no rest timer. Strength: 3 × 8–12 with 90 s rest.
+      const cardio = isCardio(e);
       edit((p) => ({
         ...p,
         exercises: [
@@ -37,18 +39,21 @@ export const useProgramDraft = create<DraftState>()((set) => {
             id: newId(),
             exercise_id: e.id,
             order_index: p.exercises.length,
-            sets: 3,
+            sets: cardio ? 1 : 3,
             reps_min: 8,
             reps_max: 12,
             weight_kg: null,
-            rest_seconds: 90,
-            timer_enabled: true,
+            rest_seconds: cardio ? 60 : 90,
+            timer_enabled: !cardio,
+            duration_sec: cardio ? 20 * 60 : null,
+            distance_m: null,
             youtube_url: null,
             notes: null,
             set_details: [],
           },
         ],
-      })),
+      }));
+    },
     updateExercise: (id, patch) =>
       edit((p) => ({ ...p, exercises: p.exercises.map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
     removeExercise: (id) => edit((p) => ({ ...p, exercises: p.exercises.filter((x) => x.id !== id) })),

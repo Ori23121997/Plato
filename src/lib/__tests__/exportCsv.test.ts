@@ -30,13 +30,13 @@ test('one row per set, in order, with a BOM for Excel', () => {
   expect(csv.startsWith('﻿')).toBe(true);
   const lines = csv.slice(1).trim().split('\r\n');
   expect(lines).toHaveLength(3);
-  expect(lines[1]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,1,10,60,${c.yes},"קל ""מדי"""`);
-  expect(lines[2]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,2,8,60,${c.no},`);
+  expect(lines[1]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,1,10,60,,,${c.yes},"קל ""מדי"""`);
+  expect(lines[2]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,2,8,60,,,${c.no},`);
 });
 
 test('weights follow the chosen units', () => {
   const lines = workoutsCsv([workout], 'imperial', c, 'lb').trim().split('\r\n');
-  expect(lines[1]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,1,10,132.3,${c.yes},"קל ""מדי"""`);
+  expect(lines[1]).toBe(`2026-11-20,"Push, A",60,לחיצת חזה,1,10,132.3,,,${c.yes},"קל ""מדי"""`);
   expect(lines[0]).toContain(`${c.weight} (lb)`);
 });
 
@@ -50,4 +50,16 @@ test('measurements export: weight and height in the chosen units', () => {
     'in',
   );
   expect(csv.trim().split('\r\n')[1]).toBe('2026-11-01,176.4,70.1');
+});
+
+test('cardio segments fill time (minutes) and distance, not reps and weight', () => {
+  const run: Workout = {
+    ...workout,
+    sets: [
+      { id: 'r1', exercise_id: 'e2', exercise_name_snapshot: 'run', exercise_order: 0, set_index: 0, reps: null, weight_kg: null, duration_sec: 1530, distance_m: 5000, completed: true, note: null },
+    ],
+  };
+  const lines = workoutsCsv([run], 'metric', c, 'kg', 'mi', 'mi').trim().split('\r\n');
+  expect(lines[0]).toContain(`${c.distance} (mi)`);
+  expect(lines[1]).toBe(`2026-11-20,"Push, A",60,run,1,,,25.5,3.11,${c.yes},`);
 });

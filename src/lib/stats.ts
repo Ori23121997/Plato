@@ -11,6 +11,11 @@ export function workoutVolume(w: Workout): number {
   return w.sets.reduce((sum, s) => (s.completed ? sum + (s.reps ?? 0) * (s.weight_kg ?? 0) : sum), 0);
 }
 
+/** Total cardio distance (meters) of the completed segments. */
+export function workoutDistance(w: Workout): number {
+  return w.sets.reduce((sum, s) => (s.completed ? sum + (s.distance_m ?? 0) : sum), 0);
+}
+
 export type StatRange = 'week' | 'month' | 'year' | 'all';
 
 /** Number of workouts started in the current week / month / year, or ever. */

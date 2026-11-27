@@ -25,6 +25,9 @@ export interface Measurement {
   measured_at: string;
 }
 
+/** Cardio exercises are logged as time + distance; everything else as reps + weight. */
+export const isCardio = (e: { muscle_group: Muscle } | null | undefined) => e?.muscle_group === 'cardio';
+
 export interface Exercise {
   id: string;
   name_he: string;
@@ -56,6 +59,9 @@ export interface ProgramExercise {
   timer_enabled: boolean;
   youtube_url: string | null;
   notes: string | null;
+  /** Cardio only: target time and distance for each segment (null = not set). */
+  duration_sec?: number | null;
+  distance_m?: number | null;
   set_details: ProgramSet[]; // optional per-set overrides
 }
 
@@ -75,6 +81,9 @@ export interface WorkoutSet {
   set_index: number;
   reps: number | null;
   weight_kg: number | null;
+  /** Cardio only: time and distance done in this segment. */
+  duration_sec?: number | null;
+  distance_m?: number | null;
   completed: boolean;
   note: string | null;
 }

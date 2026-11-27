@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, Field, Screen, styles, T } from '@/src/components/ui';
-import { formatDuration, workoutVolume } from '@/src/lib/stats';
+import { formatDuration, workoutDistance, workoutVolume } from '@/src/lib/stats';
 import { useUnits } from '@/src/lib/useUnits';
 import { useActiveWorkout } from '@/src/stores/activeWorkout';
 import { useData } from '@/src/stores/data';
@@ -34,6 +34,7 @@ export default function Finish() {
         <Stat label={he.workout.duration} value={formatDuration(preview.duration_sec)} />
         <Stat label={he.workout.setsDone} value={`${setsDone}/${preview.sets.length}`} />
         <Stat label={he.workout.volume} value={`${Math.round(u.w(workoutVolume(preview)))} ${u.wUnit}`} />
+        {workoutDistance(preview) > 0 ? <Stat label={he.cardio.totalDistance} value={u.dText(workoutDistance(preview))} /> : null}
       </Card>
 
       <Field

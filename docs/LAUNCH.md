@@ -11,6 +11,7 @@ Supabase → SQL Editor → paste each file → Run, in order:
 - `supabase/migrations/0005_app_config.sql`: the "please update" switch (does nothing until you set `min_ios_version`), and it stops anyone from listing other users' profile photos.
 - `supabase/migrations/0006_feedback.sql`: the in-app feedback box. Read the messages in Supabase → Table Editor → feedback.
 - `supabase/migrations/0007_more_exercises.sql`: about 65 more exercises in the list. Safe to run again.
+- `supabase/migrations/0008_cardio.sql`: time and distance columns for cardio (running, rowing...). Run it before releasing the cardio version, or cardio workouts fail to sync. Safe to run again.
 
 ### 1b. Privacy (free)
 Follow "Steps for you" in `docs/PRIVACY-COMPLIANCE.md`: sign the Supabase DPA, note the server region, and decide on the controller name.

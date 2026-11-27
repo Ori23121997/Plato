@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Icon } from '@/src/components/Icon';
 import { Card, Empty, IconButton, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
-import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
+import { formatDate, formatDuration, workoutDistance, workoutVolume } from '@/src/lib/stats';
 import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
@@ -45,6 +45,7 @@ export default function History() {
               </View>
               <T variant="small" muted>
                 {he.count.exercises(exerciseCount)} · {he.count.sets(w.sets.length)} · {Math.round(u.w(workoutVolume(w)))} {u.wUnit}
+                {workoutDistance(w) > 0 ? ` · ${u.dText(workoutDistance(w))}` : ''}
               </T>
               {w.note ? <IconLine icon="note" text={w.note} /> : null}
             </Card>

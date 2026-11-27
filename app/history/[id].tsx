@@ -4,12 +4,16 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { Button, Card, Field, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
-import { formatDate, formatDuration, workoutVolume } from '@/src/lib/stats';
+import { formatDate, formatDuration, workoutDistance, workoutVolume } from '@/src/lib/stats';
+import { formatClock } from '@/src/lib/units';
 import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
 import type { WorkoutSet } from '@/src/types/models';
+
+/** A cardio segment has time or distance instead of reps and weight. */
+const isCardioSet = (s: WorkoutSet) => s.duration_sec != null || s.distance_m != null;
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,6 +52,7 @@ export default function WorkoutDetail() {
       <Screen edges={[]}>
         <T muted>
           {formatDate(w.started_at)} · {formatDuration(w.duration_sec)} · {Math.round(u.w(workoutVolume(w)))} {u.wUnit}
+          {workoutDistance(w) > 0 ? ` · ${u.dText(workoutDistance(w))}` : ''}
         </T>
 
         <Card>
@@ -71,12 +76,21 @@ export default function WorkoutDetail() {
               <Pressable key={s.id} onPress={() => editSetNote(s)} style={{ gap: 2, paddingVertical: spacing.xs, borderTopWidth: i ? 1 : 0, borderColor: colors.border }}>
                 <View style={[styles.row, { justifyContent: 'space-between' }]}>
                   <T>
-                    {he.programs.set} {i + 1}
+                    {isCardioSet(s) ? he.cardio.segment : he.programs.set} {i + 1}
                   </T>
                   <T variant="bodyBold">
-                    {s.reps ?? '-'} × {u.wText(s.weight_kg ?? 0)}
+                    {isCardioSet(s)
+                      ? [s.duration_sec ? formatClock(s.duration_sec) : null, s.distance_m ? u.dText(s.distance_m) : null]
+                          .filter(Boolean)
+                          .join(' · ') || '-'
+                      : `${s.reps ?? '-'} × ${u.wText(s.weight_kg ?? 0)}`}
                   </T>
                 </View>
+                {isCardioSet(s) && u.paceText(s.duration_sec, s.distance_m) ? (
+                  <T variant="small" muted>
+                    {he.cardio.pace}: {u.paceText(s.duration_sec, s.distance_m)}
+                  </T>
+                ) : null}
                 {s.note ? <IconLine icon="note" text={s.note} small muted /> : null}
               </Pressable>
             ))}

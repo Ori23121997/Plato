@@ -1,7 +1,7 @@
-import type { LengthUnit, Units } from '../stores/settings';
+import type { DistanceUnit, LengthUnit, Units } from '../stores/settings';
 import type { he } from '../strings/he';
 import type { Measurement, Workout } from '../types/models';
-import { displayLength, displayWeight } from './units';
+import { displayDistance, displayLength, displayWeight } from './units';
 
 type Cols = (typeof he)['exportData']['columns'];
 type Cell = string | number | null | undefined;
@@ -24,8 +24,27 @@ const day = (iso: string) => {
 };
 
 /** Workouts → one row per set, oldest first, weights in the user's unit. */
-export function workoutsCsv(workouts: Workout[], units: Units, c: Cols, unitLabel: string): string {
-  const header = [c.date, c.workout, c.duration, c.exercise, c.set, c.reps, `${c.weight} (${unitLabel})`, c.done, c.note];
+export function workoutsCsv(
+  workouts: Workout[],
+  units: Units,
+  c: Cols,
+  unitLabel: string,
+  distanceUnit: DistanceUnit = 'km',
+  distanceLabel = 'km',
+): string {
+  const header = [
+    c.date,
+    c.workout,
+    c.duration,
+    c.exercise,
+    c.set,
+    c.reps,
+    `${c.weight} (${unitLabel})`,
+    c.time,
+    `${c.distance} (${distanceLabel})`,
+    c.done,
+    c.note,
+  ];
   const rows: Cell[][] = [header];
   const sorted = [...workouts].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
   for (const w of sorted) {
@@ -39,6 +58,8 @@ export function workoutsCsv(workouts: Workout[], units: Units, c: Cols, unitLabe
         s.set_index + 1,
         s.reps,
         s.weight_kg == null ? null : displayWeight(s.weight_kg, units),
+        s.duration_sec == null ? null : Math.round((s.duration_sec / 60) * 10) / 10,
+        s.distance_m == null ? null : displayDistance(s.distance_m, distanceUnit),
         s.completed ? c.yes : c.no,
         s.note,
       ]);

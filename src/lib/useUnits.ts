@@ -1,9 +1,10 @@
-import { LengthUnit, Units, useSettings } from '../stores/settings';
+import { DistanceUnit, LengthUnit, Units, useSettings } from '../stores/settings';
 import { he } from '../strings/he';
-import { displayLength, displayWeight, heightRange, toCm, toKg, weightStep } from './units';
+import { displayDistance, displayLength, displayWeight, distanceStep, heightRange, pace, toCm, toKg, toMeters, weightStep } from './units';
 
 /** Unit-aware helpers for screens. Values in the store are always kg / cm. */
-export function unitsHelpers(units: Units, lengthUnit: LengthUnit = 'cm') {
+export function unitsHelpers(units: Units, lengthUnit: LengthUnit = 'cm', distanceUnit: DistanceUnit = 'km') {
+  const dUnit = distanceUnit === 'mi' ? he.common.mi : he.common.km;
   const hUnit = lengthUnit === 'in' ? he.common.inch : he.common.cm;
   const imperial = units === 'imperial';
   return {
@@ -27,11 +28,27 @@ export function unitsHelpers(units: Units, lengthUnit: LengthUnit = 'cm') {
     /** number in the user's length unit → cm */
     toCm: (v: number) => toCm(v, lengthUnit),
     hRange: heightRange(lengthUnit),
+    distanceUnit,
+    /** "ק"מ" / "mi" */
+    dUnit,
+    /** meters → number in the user's distance unit */
+    d: (m: number) => displayDistance(m, distanceUnit),
+    /** meters → "5 ק"מ" / "3.11 mi" */
+    dText: (m: number) => `${displayDistance(m, distanceUnit)} ${dUnit}`,
+    /** number in the user's distance unit → meters */
+    toM: (v: number) => toMeters(v, distanceUnit),
+    dStep: distanceStep(distanceUnit),
+    /** "5:30 לק"מ" or null */
+    paceText: (sec: number | null | undefined, m: number | null | undefined) => {
+      const p = pace(sec, m, distanceUnit);
+      return p ? `${p} ${he.cardio.per}${dUnit}` : null;
+    },
   };
 }
 
 export function useUnits() {
   const units = useSettings((s) => s.units);
   const lengthUnit = useSettings((s) => s.lengthUnit);
-  return unitsHelpers(units, lengthUnit);
+  const distanceUnit = useSettings((s) => s.distanceUnit);
+  return unitsHelpers(units, lengthUnit, distanceUnit);
 }

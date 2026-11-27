@@ -8,7 +8,8 @@ import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
 import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
-import type { ProgramExercise } from '@/src/types/models';
+import { fmtCardio } from '@/src/stores/activeWorkout';
+import { isCardio, type ProgramExercise } from '@/src/types/models';
 
 export default function ProgramEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -67,7 +68,12 @@ export default function ProgramEditor() {
 
 /** Compact overview row: number, name and set count. Tap opens the exercise's own edit window. */
 function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number; count: number }) {
-  const name = useData((s) => s.exercises.find((e) => e.id === pe.exercise_id)?.name_he) ?? '—';
+  const exercise = useData((s) => s.exercises.find((e) => e.id === pe.exercise_id));
+  const name = exercise?.name_he ?? '—';
+  // cardio: "1 segment · 30:00 · 5 km"; strength: "3 sets"
+  const summary = isCardio(exercise)
+    ? [he.count.segments(pe.sets), fmtCardio(pe.duration_sec, pe.distance_m)].filter(Boolean).join(' · ')
+    : he.count.sets(pe.sets);
   const { removeExercise, moveExercise } = useProgramDraft.getState();
   const open = () => router.push({ pathname: '/program/exercise', params: { peId: pe.id } });
 
@@ -81,7 +87,7 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
   };
 
   return (
-    <Card onPress={open} accessibilityLabel={`${name}, ${he.count.sets(pe.sets)}`} style={{ paddingVertical: spacing.md }}>
+    <Card onPress={open} accessibilityLabel={`${name}, ${summary}`} style={{ paddingVertical: spacing.md }}>
       <View style={styles.row}>
         <View
           style={{
@@ -101,7 +107,7 @@ function ExerciseRow({ pe, index, count }: { pe: ProgramExercise; index: number;
             {name}
           </T>
           <T variant="small" muted>
-            {he.count.sets(pe.sets)}
+            {summary}
           </T>
         </View>
         <IconButton icon="more" label={`${he.programs.exerciseActions}: ${name}`} color={colors.textMuted} onPress={actions} />
