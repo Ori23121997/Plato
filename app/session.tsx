@@ -9,6 +9,7 @@ import { RestTimer } from '@/src/components/RestTimer';
 import { Icon } from '@/src/components/Icon';
 import { Button, Card, IconButton, IconLine, Stepper, styles, T } from '@/src/components/ui';
 import { WeightStepper } from '@/src/components/WeightStepper';
+import { YouTubeGuide } from '@/src/components/YouTubeGuide';
 import { formatDuration } from '@/src/lib/stats';
 import { useUnits } from '@/src/lib/useUnits';
 import { useNow } from '@/src/lib/useNow';
@@ -100,6 +101,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           {doneCount}/{ex.sets.length} {ex.cardio ? he.cardio.segments : he.programs.sets}
           {ex.timer_enabled ? ` · ${he.workout.rest} ${ex.rest_seconds} ${he.common.sec}` : ''}
         </T>
+        {ex.cardio ? null : <YouTubeGuide url={ex.youtube_url} title={ex.name} />}
       </View>
       {ex.last ? (
         <T variant="small" muted>

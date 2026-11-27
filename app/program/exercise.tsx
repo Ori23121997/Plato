@@ -4,6 +4,7 @@ import { Alert, View } from 'react-native';
 
 import { Button, Card, Field, Screen, Stepper, styles, T, Toggle } from '@/src/components/ui';
 import { WeightStepper } from '@/src/components/WeightStepper';
+import { YouTubeGuide } from '@/src/components/YouTubeGuide';
 import { useUnits } from '@/src/lib/useUnits';
 import { useData } from '@/src/stores/data';
 import { useProgramDraft } from '@/src/stores/programDraft';
@@ -27,12 +28,27 @@ export default function ExerciseEdit() {
           headerRight: () => <Button small variant="ghost" title={he.common.done} onPress={() => router.back()} />,
         }}
       />
-      <Editor pe={pe} cardio={isCardio(exercise)} />
+      <Editor
+        pe={pe}
+        cardio={isCardio(exercise)}
+        guide={pe.youtube_url || exercise?.default_youtube_url}
+        name={exercise?.name_he}
+      />
     </>
   );
 }
 
-function Editor({ pe, cardio }: { pe: ProgramExercise; cardio: boolean }) {
+function Editor({
+  pe,
+  cardio,
+  guide,
+  name,
+}: {
+  pe: ProgramExercise;
+  cardio: boolean;
+  guide?: string | null;
+  name?: string;
+}) {
   const { updateExercise, removeExercise } = useProgramDraft.getState();
   const [perSet, setPerSet] = useState(pe.set_details.length > 0);
   const u = (patch: Partial<ProgramExercise>) => updateExercise(pe.id, patch);
@@ -75,6 +91,7 @@ function Editor({ pe, cardio }: { pe: ProgramExercise; cardio: boolean }) {
 
   return (
     <Screen edges={[]}>
+      {cardio ? null : <YouTubeGuide url={guide} title={name} />}
       {cardio ? (
         <CardioTargets pe={pe} onChange={u} />
       ) : (

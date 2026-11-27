@@ -6,13 +6,14 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { youtubeId } from '../lib/stats';
 import { he } from '../strings/he';
 import { colors, radius, spacing } from '../theme';
+import { Icon } from './Icon';
 import { Button, T } from './ui';
 
 /**
- * "Watch guide" button. A direct video link plays inside the app; anything else
- * (e.g. a YouTube search link) opens in the YouTube app / browser.
+ * Small "▶ watch guide" text link (deliberately quiet, not a button). A direct video link plays
+ * inside the app; anything else (e.g. a YouTube search link) opens in the YouTube app / browser.
  */
-export function YouTubeGuide({ url, title, small = true }: { url: string | null | undefined; title?: string; small?: boolean }) {
+export function YouTubeGuide({ url, title }: { url: string | null | undefined; title?: string }) {
   const [open, setOpen] = useState(false);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -21,13 +22,16 @@ export function YouTubeGuide({ url, title, small = true }: { url: string | null 
 
   return (
     <>
-      <Button
-        small={small}
-        variant="secondary"
-        icon="play"
-        title={he.programs.watchGuide}
+      <Pressable
+        hitSlop={8}
+        accessibilityRole="link"
         onPress={() => (id ? setOpen(true) : Linking.openURL(url))}
-      />
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', opacity: pressed ? 0.5 : 1 })}>
+        <Icon name="play" size={11} color={colors.primaryText} />
+        <T variant="small" style={{ color: colors.primaryText }}>
+          {he.programs.watchGuide}
+        </T>
+      </Pressable>
       {id ? (
         <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
           <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }} onPress={() => setOpen(false)} />
