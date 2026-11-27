@@ -137,7 +137,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
             <Pressable
               hitSlop={8}
               accessibilityRole="checkbox"
-              accessibilityLabel={he.a11y.completeSet(i + 1)}
+              accessibilityLabel={ex.cardio ? he.a11y.completeSegment(i + 1) : he.a11y.completeSet(i + 1)}
               accessibilityState={{ checked: s.completed }}
               onPress={() => {
                 void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -176,10 +176,10 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           {noteFor === s.id || s.note ? (
             <TextInput
               autoFocus={noteFor === s.id && !s.note}
-              placeholder={he.programs.setNote}
+              placeholder={ex.cardio ? he.cardio.segmentNote : he.programs.setNote}
               placeholderTextColor={colors.placeholder}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              accessibilityLabel={he.programs.setNote}
+              accessibilityLabel={ex.cardio ? he.cardio.segmentNote : he.programs.setNote}
               keyboardAppearance="dark"
               selectionColor={colors.primaryText}
               value={s.note ?? ''}
@@ -190,7 +190,7 @@ function ExerciseCard({ ex }: { ex: LiveExercise }) {
           ) : (
             <Pressable onPress={() => setNoteFor(s.id)}>
               <T variant="small" muted>
-                + {he.programs.setNote}
+                + {ex.cardio ? he.cardio.segmentNote : he.programs.setNote}
               </T>
             </Pressable>
           )}

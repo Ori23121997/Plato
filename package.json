@@ -60,7 +60,8 @@
     "lint": "eslint .",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-icons.mjs"
+    "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-icons.mjs",
+    "plans": "node scripts/generate-plans.js"
   },
   "private": true,
   "jest": {

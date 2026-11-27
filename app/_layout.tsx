@@ -21,7 +21,8 @@ export { ErrorBoundary } from 'expo-router';
 if (!I18nManager.isRTL) {
   I18nManager.allowRTL(true);
   I18nManager.forceRTL(true);
-  if (__DEV__) setTimeout(() => DevSettings.reload(), 0);
+  // DevSettings.reload doesn't exist in the browser (web dev builds), only on the phone.
+  if (__DEV__ && DevSettings?.reload) setTimeout(() => DevSettings.reload(), 0);
 }
 
 SplashScreen.preventAutoHideAsync();
@@ -101,6 +102,7 @@ function RootNav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="program/[id]" options={{ title: '' }} />
         <Stack.Screen name="program/exercise" options={{ presentation: 'modal', title: '' }} />
+        <Stack.Screen name="plans/[id]" options={{ title: '' }} />
         <Stack.Screen name="program/pick-exercise" options={{ presentation: 'modal', title: he.programs.pickExercise }} />
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="finish" options={{ presentation: 'modal', title: he.workout.summary }} />

@@ -1,0 +1,2279 @@
+[
+ {
+  "id": "beginner-full-body",
+  "level": "beginner",
+  "sort": 1,
+  "name_he": "פול באדי למתחילים",
+  "short_he": "פול באדי",
+  "description_he": "אימון אחד לכל הגוף, 3 פעמים בשבוע עם יום מנוחה ביניהם. מתאים לחודשים הראשונים בחדר הכושר: לומדים את התרגילים הבסיסיים ומעלים משקל בהדרגה.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "גוף מלא",
+    "exercises": [
+     {
+      "ex": "Goblet Squat",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Machine Chest Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Crunch",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle",
+   "cut"
+  ],
+  "cover": "kettlebell"
+ },
+ {
+  "id": "beginner-full-body-ab",
+  "level": "beginner",
+  "sort": 2,
+  "name_he": "פול באדי A/B",
+  "short_he": "פול באדי AB",
+  "description_he": "שני אימוני גוף מלא שמתחלפים: A, B, A בשבוע אחד ו-B, A, B בשבוע הבא. יותר גיוון מתוכנית של אימון אחד, ועדיין 3 אימונים בשבוע.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Dumbbell Bench Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Dumbbell Curl",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Crunch",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "exercises": [
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Triceps Pushdown",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Lying Leg Raise",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle",
+   "cut"
+  ],
+  "cover": "dumbbell"
+ },
+ {
+  "id": "beginner-machines",
+  "level": "beginner",
+  "sort": 3,
+  "name_he": "מכונות בלבד למתחילים",
+  "short_he": "מכונות",
+  "description_he": "רק מכונות, בלי מוטות חופשיים: קל ללמוד ובטוח להתחיל. אימון גוף מלא, 2–3 פעמים בשבוע.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "גוף מלא",
+    "exercises": [
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Machine Chest Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Machine Shoulder Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Seated Machine Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Cable Crunch",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle",
+   "cut"
+  ],
+  "cover": "machine"
+ },
+ {
+  "id": "beginner-strength-5x5",
+  "level": "beginner",
+  "sort": 4,
+  "name_he": "כוח בסיסי A/B (5×5)",
+  "short_he": "כוח 5×5",
+  "description_he": "שלושה תרגילים גדולים בכל אימון, 5 סטים של 5 חזרות. מחליפים A ו-B, 3 פעמים בשבוע, ומוסיפים מעט משקל בכל אימון שהצלחתם בו את כל החזרות.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 5,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 5,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 5,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 150
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 5,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 5,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Deadlift",
+      "sets": 1,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "strength"
+  ],
+  "cover": "barbell"
+ },
+ {
+  "id": "beginner-upper-lower",
+  "level": "beginner",
+  "sort": 5,
+  "name_he": "עליון/תחתון למתחילים",
+  "short_he": "עליון/תחתון",
+  "description_he": "יום לפלג גוף עליון ויום לרגליים. 4 אימונים בשבוע: עליון, תחתון, מנוחה, עליון, תחתון. צעד טוב אחרי כמה חודשים של פול באדי.",
+  "days_per_week": 4,
+  "days": [
+   {
+    "name": "עליון",
+    "exercises": [
+     {
+      "ex": "Dumbbell Bench Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Dumbbell Curl",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Triceps Pushdown",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "תחתון",
+    "exercises": [
+     {
+      "ex": "Goblet Squat",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Crunch",
+      "sets": 2,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "dumbbell"
+ },
+ {
+  "id": "intermediate-ppl",
+  "level": "intermediate",
+  "sort": 6,
+  "name_he": "פוש/פול/רגליים",
+  "short_he": "PPL",
+  "description_he": "הפיצול הקלאסי: פוש (חזה, כתפיים, יד אחורית), פול (גב, יד קדמית) ורגליים. 3 ימים בשבוע, או 6 אם מסובבים פעמיים.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "פוש",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Cable Crossover",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "פול",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 3,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Face Pull",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 60
+     },
+     {
+      "ex": "Hammer Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "רגליים",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 4,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Hanging Leg Raise",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "barbell"
+ },
+ {
+  "id": "intermediate-upper-lower",
+  "level": "intermediate",
+  "sort": 7,
+  "name_he": "עליון/תחתון 4 ימים",
+  "short_he": "עליון/תחתון 4",
+  "description_he": "שני אימוני עליון ושני אימוני תחתון שונים בשבוע: A מתמקד בתרגילים כבדים, B בתרגילים משלימים. כל שריר מתאמן פעמיים בשבוע.",
+  "days_per_week": 4,
+  "days": [
+   {
+    "name": "עליון A",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Skull Crusher",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "EZ Bar Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "תחתון A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Walking Lunges",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 4,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "עליון B",
+    "exercises": [
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Hammer Curl",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Overhead Triceps Extension",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "תחתון B",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 3,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Front Squat",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Bulgarian Split Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Seated Calf Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Cable Crunch",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle",
+   "strength"
+  ],
+  "cover": "dumbbell"
+ },
+ {
+  "id": "intermediate-abc",
+  "level": "intermediate",
+  "sort": 8,
+  "name_he": "A/B/C",
+  "short_he": "ABC",
+  "description_he": "פיצול לשלושה ימים: A חזה ויד אחורית, B גב ויד קדמית, C רגליים וכתפיים. 3 ימים בשבוע, או מסובבים ברצף.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "A – חזה ויד אחורית",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Pec Deck Machine",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Close Grip Bench Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "B – גב ויד קדמית",
+    "exercises": [
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Straight Arm Pulldown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 60
+     },
+     {
+      "ex": "Hammer Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "C – רגליים וכתפיים",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Reverse Fly",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "machine"
+ },
+ {
+  "id": "intermediate-full-body-muscle",
+  "level": "intermediate",
+  "sort": 9,
+  "name_he": "פול באדי לבניית שריר",
+  "short_he": "פול באדי שריר",
+  "description_he": "שלושה אימוני גוף מלא שונים (A, B, C), 3 פעמים בשבוע. כל שריר מתאמן 3 פעמים בשבוע בנפח בינוני, טוב למי שמעדיף אימונים פחות ארוכים.",
+  "days_per_week": 3,
+  "days": [
+   {
+    "name": "A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 150
+     },
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "EZ Bar Curl",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "exercises": [
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 150
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Chest Supported Dumbbell Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Bulgarian Split Squat",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Cable Crossover",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Overhead Triceps Extension",
+      "sets": 2,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "C",
+    "exercises": [
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Hip Thrust",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Face Pull",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Hanging Leg Raise",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "kettlebell"
+ },
+ {
+  "id": "intermediate-strength-running",
+  "level": "intermediate",
+  "sort": 10,
+  "name_he": "כוח + ריצה",
+  "short_he": "כוח + ריצה",
+  "description_he": "שני אימוני כוח ושני אימוני ריצה בשבוע: ריצה קלה ארוכה ואימון אינטרוולים. לשמור על כוח ושריר תוך שיפור הכושר.",
+  "days_per_week": 4,
+  "days": [
+   {
+    "name": "כוח A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Dead Bug",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "כוח B",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 3,
+      "reps_min": 5,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Walking Lunges",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     }
+    ]
+   },
+   {
+    "name": "ריצה קלה",
+    "exercises": [
+     {
+      "ex": "Treadmill Running",
+      "sets": 1,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 60,
+      "duration_sec": 1800,
+      "distance_m": 5000
+     }
+    ]
+   },
+   {
+    "name": "אינטרוולים",
+    "exercises": [
+     {
+      "ex": "Treadmill Running",
+      "sets": 6,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90,
+      "duration_sec": 120,
+      "distance_m": 400
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "cut",
+   "strength"
+  ],
+  "cover": "run"
+ },
+ {
+  "id": "advanced-ppl-6",
+  "level": "advanced",
+  "sort": 11,
+  "name_he": "פוש/פול/רגליים 6 ימים",
+  "short_he": "PPL 6",
+  "description_he": "כל שריר פעמיים בשבוע, בשתי גרסאות שונות של כל יום: A כבדה יותר, B עם יותר חזרות. 6 ימים ברצף ויום מנוחה.",
+  "days_per_week": 6,
+  "days": [
+   {
+    "name": "פוש A",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 5,
+      "reps_max": 7,
+      "rest": 180
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Cable Lateral Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Skull Crusher",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 75
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "פול A",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 4,
+      "reps_min": 4,
+      "reps_max": 6,
+      "rest": 180
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Pendlay Row",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Face Pull",
+      "sets": 3,
+      "reps_min": 15,
+      "reps_max": 20,
+      "rest": 60
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 75
+     },
+     {
+      "ex": "Hammer Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "רגליים A",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 5,
+      "reps_max": 7,
+      "rest": 180
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 150
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 4,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Hanging Leg Raise",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "פוש B",
+    "exercises": [
+     {
+      "ex": "Incline Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Chest Dips",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Low to High Cable Fly",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 20,
+      "rest": 60
+     },
+     {
+      "ex": "Overhead Triceps Extension",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "פול B",
+    "exercises": [
+     {
+      "ex": "Barbell Row",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Chest Supported Dumbbell Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Reverse Pec Deck",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Incline Dumbbell Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Cable Hammer Curl",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "רגליים B",
+    "exercises": [
+     {
+      "ex": "Front Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Barbell Hip Thrust",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Bulgarian Split Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Seated Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Seated Calf Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "barbell"
+ },
+ {
+  "id": "advanced-split-5",
+  "level": "advanced",
+  "sort": 12,
+  "name_he": "פיצול 5 ימים",
+  "short_he": "פיצול 5",
+  "description_he": "יום לכל קבוצת שרירים: חזה, גב, כתפיים, רגליים וידיים. נפח גבוה לכל שריר פעם בשבוע, למתאמנים ותיקים.",
+  "days_per_week": 5,
+  "days": [
+   {
+    "name": "חזה",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Machine Chest Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Cable Crossover",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Chest Dips",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     }
+    ]
+   },
+   {
+    "name": "גב",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 4,
+      "reps_min": 4,
+      "reps_max": 6,
+      "rest": 180
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "T-Bar Row",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Single Arm Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Straight Arm Pulldown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "כתפיים",
+    "exercises": [
+     {
+      "ex": "Overhead Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Arnold Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Cable Lateral Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Reverse Pec Deck",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Barbell Shrug",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     }
+    ]
+   },
+   {
+    "name": "רגליים",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 4,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "ידיים",
+    "exercises": [
+     {
+      "ex": "Close Grip Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 75
+     },
+     {
+      "ex": "Skull Crusher",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 75
+     },
+     {
+      "ex": "Incline Dumbbell Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Hammer Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "machine"
+ },
+ {
+  "id": "advanced-powerbuilding",
+  "level": "advanced",
+  "sort": 13,
+  "name_he": "פאוורבילדינג 4 ימים",
+  "short_he": "פאוורבילדינג",
+  "description_he": "כל אימון נפתח בתרגיל כוח כבד (סקוואט, לחיצת חזה, דדליפט או לחיצת כתפיים) בחזרות נמוכות, וממשיך בתרגילי עזר לבניית שריר.",
+  "days_per_week": 4,
+  "days": [
+   {
+    "name": "יום סקוואט",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 5,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 210
+     },
+     {
+      "ex": "Front Squat",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Bulgarian Split Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Ab Wheel Rollout",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "יום לחיצת חזה",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 5,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 210
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "יום דדליפט",
+    "exercises": [
+     {
+      "ex": "Deadlift",
+      "sets": 5,
+      "reps_min": 2,
+      "reps_max": 4,
+      "rest": 240
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Hip Thrust",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 90
+     },
+     {
+      "ex": "Hanging Leg Raise",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "יום לחיצת כתפיים",
+    "exercises": [
+     {
+      "ex": "Overhead Press",
+      "sets": 5,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Close Grip Bench Press",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Face Pull",
+      "sets": 3,
+      "reps_min": 15,
+      "reps_max": 20,
+      "rest": 60
+     },
+     {
+      "ex": "EZ Bar Curl",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "strength",
+   "muscle"
+  ],
+  "cover": "barbell"
+ },
+ {
+  "id": "advanced-arnold-split",
+  "level": "advanced",
+  "sort": 14,
+  "name_he": "פיצול ארנולד",
+  "short_he": "ארנולד",
+  "description_he": "הפיצול שארנולד שוורצנגר התאמן בו: חזה וגב יחד, כתפיים וידיים, ורגליים. כל יום פעמיים בשבוע, 6 אימונים. נפח גבוה מאוד.",
+  "days_per_week": 6,
+  "days": [
+   {
+    "name": "חזה וגב",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Dumbbell Fly",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Straight Arm Pulldown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "כתפיים וידיים",
+    "exercises": [
+     {
+      "ex": "Overhead Press",
+      "sets": 4,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 150
+     },
+     {
+      "ex": "Dumbbell Lateral Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Reverse Fly",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 75
+     },
+     {
+      "ex": "Skull Crusher",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 75
+     },
+     {
+      "ex": "Concentration Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Triceps Kickback",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "רגליים",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 5,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 180
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 150
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 5,
+      "reps_min": 10,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "muscle"
+  ],
+  "cover": "dumbbell"
+ },
+ {
+  "id": "advanced-power-volume",
+  "level": "advanced",
+  "sort": 15,
+  "name_he": "עליון/תחתון כוח ונפח",
+  "short_he": "כוח ונפח",
+  "description_he": "שני ימי כוח (חזרות נמוכות, משקל כבד) ושני ימי נפח (יותר חזרות וסטים). משלב עלייה בכוח עם בניית שריר.",
+  "days_per_week": 4,
+  "days": [
+   {
+    "name": "עליון כוח",
+    "exercises": [
+     {
+      "ex": "Barbell Bench Press",
+      "sets": 4,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Barbell Row",
+      "sets": 4,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 180
+     },
+     {
+      "ex": "Overhead Press",
+      "sets": 3,
+      "reps_min": 5,
+      "reps_max": 7,
+      "rest": 150
+     },
+     {
+      "ex": "Pull Up",
+      "sets": 3,
+      "reps_min": 5,
+      "reps_max": 8,
+      "rest": 120
+     },
+     {
+      "ex": "Barbell Curl",
+      "sets": 2,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 75
+     },
+     {
+      "ex": "Skull Crusher",
+      "sets": 2,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 75
+     }
+    ]
+   },
+   {
+    "name": "תחתון כוח",
+    "exercises": [
+     {
+      "ex": "Barbell Back Squat",
+      "sets": 4,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 210
+     },
+     {
+      "ex": "Deadlift",
+      "sets": 3,
+      "reps_min": 3,
+      "reps_max": 5,
+      "rest": 210
+     },
+     {
+      "ex": "Leg Press",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 120
+     },
+     {
+      "ex": "Lying Leg Curl",
+      "sets": 3,
+      "reps_min": 6,
+      "reps_max": 8,
+      "rest": 90
+     },
+     {
+      "ex": "Standing Calf Raise",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "עליון נפח",
+    "exercises": [
+     {
+      "ex": "Incline Dumbbell Press",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Seated Cable Row",
+      "sets": 4,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Seated Dumbbell Shoulder Press",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Lat Pulldown",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Cable Lateral Raise",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Incline Dumbbell Curl",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 60
+     },
+     {
+      "ex": "Rope Triceps Pushdown",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   },
+   {
+    "name": "תחתון נפח",
+    "exercises": [
+     {
+      "ex": "Front Squat",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 10,
+      "rest": 150
+     },
+     {
+      "ex": "Romanian Deadlift",
+      "sets": 3,
+      "reps_min": 8,
+      "reps_max": 12,
+      "rest": 120
+     },
+     {
+      "ex": "Walking Lunges",
+      "sets": 3,
+      "reps_min": 10,
+      "reps_max": 12,
+      "rest": 90
+     },
+     {
+      "ex": "Leg Extension",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Seated Leg Curl",
+      "sets": 3,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     },
+     {
+      "ex": "Seated Calf Raise",
+      "sets": 4,
+      "reps_min": 12,
+      "reps_max": 15,
+      "rest": 60
+     }
+    ]
+   }
+  ],
+  "goals": [
+   "strength",
+   "muscle"
+  ],
+  "cover": "kettlebell"
+ }
+]

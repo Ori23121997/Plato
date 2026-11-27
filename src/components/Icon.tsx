@@ -16,6 +16,7 @@ const icons = {
   sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   share: { ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' },
+  filter: { ios: 'line.3.horizontal.decrease', android: 'filter_list', web: 'filter_list' },
   // The app is always RTL, so "forward" points left.
   forward: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
 } satisfies Record<string, SymbolViewProps['name']>;

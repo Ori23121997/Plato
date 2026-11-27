@@ -65,6 +65,34 @@ export interface ProgramExercise {
   set_details: ProgramSet[]; // optional per-set overrides
 }
 
+/** One exercise of a ready-made plan day. `ex` is the global exercise's English name (`exercises.name_en`). */
+export interface PlanTemplateExercise {
+  ex: string;
+  sets: number;
+  reps_min: number;
+  reps_max: number;
+  rest: number;
+  duration_sec?: number | null;
+  distance_m?: number | null;
+}
+
+/** A ready-made plan from the library (`plan_templates`, read-only). Adding it copies each day into a Program. */
+export interface PlanTemplate {
+  id: string;
+  level: Level;
+  sort: number;
+  name_he: string;
+  /** Prefix for the copied programs' names, e.g. "PPL" → "PPL · פוש". */
+  short_he: string;
+  description_he: string;
+  days_per_week: number;
+  days: { name: string; exercises: PlanTemplateExercise[] }[];
+  /** What the plan is good for (the library's purpose filter). */
+  goals: Goal[];
+  /** Which cover picture to draw (`COVERS` in planCoverSvg.ts); unknown or null falls back to the barbell. */
+  cover: string | null;
+}
+
 export interface Program {
   id: string;
   nickname: string;

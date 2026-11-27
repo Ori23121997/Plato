@@ -54,6 +54,7 @@ export default function WorkoutTab() {
       {programs.length === 0 ? (
         <Empty text={he.workout.empty} logo={false}>
           <Button title={he.programs.new} onPress={() => router.push('/program/new')} />
+          <Button variant="secondary" title={he.plans.browse} onPress={() => router.navigate('/plans')} />
         </Empty>
       ) : (
         programs.map((p) => {

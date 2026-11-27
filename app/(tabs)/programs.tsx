@@ -45,9 +45,10 @@ export default function Programs() {
         </T>
         <Button small title={`+ ${he.programs.new}`} onPress={() => router.push('/program/new')} />
       </View>
-
       {programs.length === 0 ? (
-        <Empty text={he.programs.empty} />
+        <Empty text={he.programs.empty}>
+          <Button variant="secondary" title={he.plans.browse} onPress={() => router.navigate('/plans')} />
+        </Empty>
       ) : (
         programs.map((p) => (
           <Card key={p.id} onPress={() => router.push(`/program/${p.id}`)}>

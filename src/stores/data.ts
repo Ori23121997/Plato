@@ -5,7 +5,7 @@ import { newId } from '../lib/id';
 import { supabase } from '../lib/supabase';
 import { flushOutbox, Op, OpInput } from '../lib/sync/outbox';
 import { fetchAll, fetchAllIds, mergeWorkouts, needsFullPull, nextCursor } from '../lib/sync/pull';
-import type { Exercise, Measurement, Profile, Program, ProgramExercise, Workout } from '../types/models';
+import { isCardio, type Exercise, type Measurement, type PlanTemplate, type Profile, type Program, type ProgramExercise, type Workout } from '../types/models';
 import { persistStorage } from './storage';
 
 /**
@@ -19,6 +19,8 @@ interface DataState {
   exercises: Exercise[];
   programs: Program[];
   workouts: Workout[];
+  /** Ready-made plans from the library (read-only, refreshed on every sync). */
+  templates: PlanTemplate[];
   outbox: Op[];
   syncing: boolean;
   lastSyncAt: string | null;
@@ -37,6 +39,8 @@ interface DataState {
   addCustomExercise: (e: Pick<Exercise, 'name_he' | 'muscle_group'>) => Exercise;
   saveProgram: (p: Program) => void;
   deleteProgram: (id: string) => void;
+  /** Copies a ready-made plan into the user's programs, one per day; returns how many were added. */
+  addPlanTemplate: (t: PlanTemplate) => number;
   addWorkout: (w: Workout) => void;
   updateWorkoutNote: (id: string, note: string | null) => void;
   updateWorkoutSetNote: (workoutId: string, setId: string, note: string | null) => void;
@@ -50,6 +54,7 @@ const empty = {
   exercises: [],
   programs: [],
   workouts: [],
+  templates: [],
   outbox: [],
   syncing: false,
   lastSyncAt: null,
@@ -239,6 +244,10 @@ export const useData = create<DataState>()(
               lastFullPullAt: full && merged.complete ? now : get().lastFullPullAt,
               lastSyncAt: now,
             });
+            // The plan library is optional: if its table isn't there yet (migration 0010), keep what we have.
+            const templates = await supabase.from('plan_templates').select('*').order('sort');
+            // empty or missing (migration not run): keep showing the plans built into the app
+            if (!templates.error && templates.data?.length) set({ templates: templates.data as PlanTemplate[] });
           } catch (e) {
             console.warn('[sync] error', e);
           } finally {
@@ -301,6 +310,44 @@ export const useData = create<DataState>()(
             { kind: 'upsert', table: 'program_exercises', rows: rows.exercises },
             { kind: 'upsert', table: 'program_sets', rows: rows.sets, onConflict: 'program_exercise_id,set_index' },
           );
+        },
+
+        addPlanTemplate: (t) => {
+          // Template exercises are named by their English name; prefer the global exercise of that name.
+          const byName = new Map<string, Exercise>();
+          for (const e of get().exercises) if (!e.is_custom || !byName.has(e.name_en)) byName.set(e.name_en, e);
+          const programs: Program[] = t.days.map((day) => ({
+            id: newId(),
+            nickname: `${t.short_he} · ${day.name}`.slice(0, 40),
+            notes: null,
+            updated_at: new Date().toISOString(),
+            exercises: day.exercises
+              .map((te) => ({ te, ex: byName.get(te.ex) }))
+              .filter((x): x is { te: typeof x.te; ex: Exercise } => !!x.ex)
+              .map(({ te, ex }, i) => {
+                const cardio = isCardio(ex);
+                return {
+                  id: newId(),
+                  exercise_id: ex.id,
+                  order_index: i,
+                  sets: te.sets,
+                  reps_min: te.reps_min,
+                  reps_max: te.reps_max,
+                  weight_kg: null,
+                  rest_seconds: te.rest,
+                  // a single cardio segment needs no rest timer; intervals and strength sets do
+                  timer_enabled: !cardio || te.sets > 1,
+                  youtube_url: null,
+                  notes: null,
+                  duration_sec: cardio ? (te.duration_sec ?? null) : null,
+                  distance_m: cardio ? (te.distance_m ?? null) : null,
+                  set_details: [],
+                };
+              }),
+          }));
+          // saveProgram puts each one on top, so save the last day first to keep the plan's day order.
+          for (const p of [...programs].reverse()) get().saveProgram(p);
+          return programs.length;
         },
 
         deleteProgram: (id) => {
