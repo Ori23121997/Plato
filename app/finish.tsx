@@ -17,13 +17,14 @@ export default function Finish() {
   if (!preview) return null;
   const setsDone = preview.sets.filter((s) => s.completed).length;
 
-  const save = () => {
+  const save = (thenShare = false) => {
     const w = useActiveWorkout.getState().buildWorkout(note);
     if (!w) return;
     // keep only performed sets in history
     useData.getState().addWorkout({ ...w, sets: w.sets.filter((s) => s.completed) });
     router.dismissAll();
     router.navigate('/history');
+    if (thenShare) router.push({ pathname: '/share/[id]', params: { id: w.id } });
     setTimeout(() => useActiveWorkout.getState().clear(), 300); // after the modals are gone
   };
 
@@ -50,7 +51,8 @@ export default function Finish() {
         ))}
       </View>
 
-      <Button title={he.workout.saveToHistory} onPress={save} disabled={setsDone === 0} />
+      <Button title={he.workout.saveToHistory} onPress={() => save()} disabled={setsDone === 0} />
+      <Button variant="secondary" icon="share" title={he.share.saveAndShare} onPress={() => save(true)} disabled={setsDone === 0} />
       {setsDone === 0 ? (
         <T variant="small" muted center>
           {he.workout.markOneSet}

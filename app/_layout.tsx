@@ -107,6 +107,7 @@ function RootNav() {
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="finish" options={{ presentation: 'modal', title: he.workout.summary }} />
         <Stack.Screen name="history/[id]" options={{ title: '' }} />
+        <Stack.Screen name="share/[id]" options={{ presentation: 'modal', title: he.share.title }} />
         <Stack.Screen name="settings/index" options={{ title: he.profile.settings }} />
         <Stack.Screen name="settings/level" options={{ title: he.settings.level }} />
         <Stack.Screen name="settings/goal" options={{ title: he.settings.goal }} />

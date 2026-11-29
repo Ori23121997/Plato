@@ -58,8 +58,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Plato צריכה גישה לתמונות כדי לבחור תמונת פרופיל.",
+          "photosPermission": "Plato צריכה גישה לתמונות כדי לבחור תמונת פרופיל או רקע לתמונת שיתוף של אימון.",
           "cameraPermission": "Plato צריכה גישה למצלמה כדי לצלם תמונת פרופיל."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Plato שומרת בתמונות שלך את תמונת השיתוף של האימון, רק כשביקשת."
         }
       ],
       "expo-notifications",

@@ -2,8 +2,9 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
-import { Button, Card, Field, IconLine, Screen, styles, T } from '@/src/components/ui';
+import { Button, Card, Field, IconButton, IconLine, Screen, styles, T } from '@/src/components/ui';
 import { confirmDeleteWorkout } from '@/src/features/history';
+import { isCardioSet } from '@/src/lib/records';
 import { formatDate, formatDuration, workoutDistance, workoutVolume } from '@/src/lib/stats';
 import { formatClock } from '@/src/lib/units';
 import { useUnits } from '@/src/lib/useUnits';
@@ -12,8 +13,6 @@ import { he } from '@/src/strings/he';
 import { colors, spacing } from '@/src/theme';
 import type { WorkoutSet } from '@/src/types/models';
 
-/** A cardio segment has time or distance instead of reps and weight. */
-const isCardioSet = (s: WorkoutSet) => s.duration_sec != null || s.distance_m != null;
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,7 +47,14 @@ export default function WorkoutDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: w.program_name_snapshot }} />
+      <Stack.Screen
+        options={{
+          title: w.program_name_snapshot,
+          headerRight: () => (
+            <IconButton icon="share" label={he.share.a11y} onPress={() => router.push({ pathname: '/share/[id]', params: { id: w.id } })} />
+          ),
+        }}
+      />
       <Screen edges={[]}>
         <T muted>
           {formatDate(w.started_at)} · {formatDuration(w.duration_sec)} · {Math.round(u.w(workoutVolume(w)))} {u.wUnit}
