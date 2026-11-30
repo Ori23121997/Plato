@@ -22,19 +22,19 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontWeight: '600' },
       }}>
       {/* Under RTL the first tab is the rightmost one, so profile (last) sits on the far left.
-          Five tabs: the two planning tabs, the workout button in the middle, then history and profile. */}
-      <Tabs.Screen
-        name="programs"
-        options={{
-          title: he.tabs.programs,
-          tabBarIcon: icon({ ios: 'list.bullet.clipboard', android: 'list', web: 'list' }),
-        }}
-      />
+          Five tabs: ready plans and the user's own programs (the one beside the workout button), the workout button in the middle, then history and profile. */}
       <Tabs.Screen
         name="plans"
         options={{
           title: he.tabs.plans,
           tabBarIcon: icon({ ios: 'books.vertical', android: 'library_books', web: 'library_books' }),
+        }}
+      />
+      <Tabs.Screen
+        name="programs"
+        options={{
+          title: he.tabs.programs,
+          tabBarIcon: icon({ ios: 'list.bullet.clipboard', android: 'list', web: 'list' }),
         }}
       />
       <Tabs.Screen

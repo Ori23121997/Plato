@@ -285,15 +285,18 @@ export function Card({
   style,
   onPress,
   accessibilityLabel,
+  selected,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** set on cards in a select mode, so VoiceOver reads them as selected or not */
+  selected?: boolean;
 }) {
   if (onPress)
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }, style]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }, style]}>
         {children}
       </Pressable>
     );
