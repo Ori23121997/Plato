@@ -29,7 +29,7 @@ export interface ShareShow {
 /** Route stops a card has room for, with the exercise line under each. More stops drop the lines, then cut to "+N". */
 export const routeFit = (shape: ShareShape) => (shape === 'story' ? { detailed: 6, max: 8 } : { detailed: 3, max: 4 });
 
-// black and white like Strava's overlays: the logo is the only color on the image
+// the overlay is white only, like Strava's: the logo is its only color (the photo keeps its own)
 const WHITE = '#FFFFFF';
 
 export interface ShareCardProps {
@@ -55,7 +55,7 @@ interface Stat {
 }
 
 /**
- * The shared workout image, Strava style: the photo (or a drawn background) with white text straight on it,
+ * The shared workout image, Strava style: the photo (own or built-in) with white text straight on it,
  * no boxes, and the Plato logo. Three layouts: stats stacked in the center, a column at the side, or the
  * workout's route through the muscle groups.
  */
