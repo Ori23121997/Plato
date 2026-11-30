@@ -29,8 +29,8 @@ export interface ShareShow {
 /** Route stops a card has room for, with the exercise line under each. More stops drop the lines, then cut to "+N". */
 export const routeFit = (shape: ShareShape) => (shape === 'story' ? { detailed: 6, max: 8 } : { detailed: 3, max: 4 });
 
-// the plate colors, one per route stop
-const STOP_COLORS = [colors.primary, colors.record, colors.success, colors.danger];
+// black and white like Strava's overlays: the logo is the only color on the image
+const WHITE = '#FFFFFF';
 
 export interface ShareCardProps {
   workout: Workout;
@@ -66,7 +66,7 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
   const square = shape === 'square';
 
   // white text with a soft shadow, so it reads on any photo without a dark band
-  const txt = (size: number, weight: TextStyle['fontWeight'] = '700', color: string = '#FFFFFF'): TextStyle => ({
+  const txt = (size: number, weight: TextStyle['fontWeight'] = '700', color: string = WHITE): TextStyle => ({
     fontSize: size * s,
     lineHeight: size * s * 1.2,
     fontWeight: weight,
@@ -123,7 +123,7 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
       <Text allowFontScaling={false} numberOfLines={1} style={[txt(small, '600'), center && { textAlign: 'center' }]}>
         {x.label}
       </Text>
-      <Text allowFontScaling={false} numberOfLines={1} style={[txt(big, '800', x.record ? colors.record : '#FFFFFF'), center && { textAlign: 'center' }]}>
+      <Text allowFontScaling={false} numberOfLines={1} style={[txt(big, '800'), center && { textAlign: 'center' }]}>
         {x.value}
       </Text>
     </View>
@@ -163,15 +163,15 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
         <View style={{ marginBottom: (square ? 10 : 18) * s }}>{logo}</View>
         {stops.map((st, i) => (
           <View key={i} style={{ alignItems: 'flex-start' }}>
-            {i > 0 ? <View style={{ width: 2 * s, height: link, backgroundColor: '#FFFFFF', marginStart: dot / 2 - 1 * s, marginVertical: 2 * s }} /> : null}
+            {i > 0 ? <View style={{ width: 2 * s, height: link, backgroundColor: WHITE, marginStart: dot / 2 - 1 * s, marginVertical: 2 * s }} /> : null}
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 * s }}>
-              <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2 * s, borderColor: '#FFFFFF', backgroundColor: STOP_COLORS[i % STOP_COLORS.length], marginTop: 3 * s }} />
+              <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2 * s, borderColor: WHITE, backgroundColor: st.record && show.records ? WHITE : 'transparent', marginTop: 3 * s }} />
               <View style={{ flexShrink: 1 }}>
                 <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 14 : 18, '800')}>
                   {he.muscle[st.muscle]}
                 </Text>
                 {detailed ? (
-                  <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 10 : 12, '600', st.record && show.records ? colors.record : '#FFFFFF')}>
+                  <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 10 : 12, st.record && show.records ? '800' : '600')}>
                     {`${st.exercise.name} · ${exerciseValue(st.exercise)}${st.record && show.records ? ` · ${he.share.recordTag}` : ''}`}
                   </Text>
                 ) : null}
