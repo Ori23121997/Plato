@@ -65,7 +65,7 @@ create index programs_user_idx on public.programs (user_id);
 create table public.program_exercises (
   id            uuid primary key default gen_random_uuid(),
   program_id    uuid not null references public.programs (id) on delete cascade,
-  exercise_id   uuid not null references public.exercises (id) on delete restrict,
+  exercise_id   uuid not null references public.exercises (id) on delete cascade, -- was restrict; see 0011
   order_index   int  not null default 0,
   sets          int  not null default 3 check (sets between 1 and 20),
   reps_min      int  not null default 8 check (reps_min between 1 and 100),
