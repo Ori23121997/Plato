@@ -22,6 +22,8 @@ interface DataState {
   /** Ready-made plans from the library (read-only, refreshed on every sync). */
   templates: PlanTemplate[];
   outbox: Op[];
+  /** Ops the server rejected (oldest first). Retried on every sync; their items are kept on the device. */
+  failed: FailedOp[];
   syncing: boolean;
   lastSyncAt: string | null;
   /** Server time from which the next pull asks for changed workouts (null = pull everything). */
@@ -32,6 +34,8 @@ interface DataState {
   bindUser: (userId: string) => void;
   reset: () => void;
   sync: () => Promise<void>;
+  /** Gives up on the rejected changes: their items go back to the server's version at the next pull. */
+  discardFailed: () => void;
 
   setProfile: (p: Profile) => void;
   updateProfile: (patch: Partial<Omit<Profile, 'id'>>) => void;
@@ -56,11 +60,34 @@ const empty = {
   workouts: [],
   templates: [],
   outbox: [],
+  failed: [],
   syncing: false,
   lastSyncAt: null,
   workoutsCursor: null,
   lastFullPullAt: null,
 };
+
+export type FailedOp = Op & { error: string };
+
+/** How many local items have changes the server refused (what the sync-problem banner shows). */
+export const failedItemCount = (failed: FailedOp[]) => new Set(failed.map((o) => o.ref ?? o.id)).size;
+
+/**
+ * Server rows replace local ones at a pull, except items with rejected changes: those keep the
+ * local version (or stay deleted), so the user doesn't lose them while the change waits.
+ */
+function keepHeld<T extends { id: string }>(
+  kind: string,
+  server: T[],
+  local: T[],
+  held: Set<string>,
+  order: (a: T, b: T) => number,
+): T[] {
+  if (![...held].some((r) => r.startsWith(`${kind}:`))) return server;
+  const isHeld = (x: T) => held.has(`${kind}:${x.id}`);
+  return [...local.filter(isHeld), ...server.filter((x) => !isHeld(x))].sort(order);
+}
+const newestFirst = (key: string) => (a: any, b: any) => String(b[key] ?? '').localeCompare(String(a[key] ?? ''));
 
 // ---------- row mappers (local nested shape <-> flat DB rows) ----------
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
@@ -157,8 +184,9 @@ function mapWorkout(r: any): Workout {
 export const useData = create<DataState>()(
   persist(
     (set, get) => {
-      const enqueue = (...ops: OpInput[]) => {
-        set((s) => ({ outbox: [...s.outbox, ...ops.map((o) => ({ ...o, id: newId() }) as Op)] }));
+      /** Queues ops for one local item (`ref`, e.g. "workout:<id>") and starts a sync. */
+      const enqueue = (ref: string, ...ops: OpInput[]) => {
+        set((s) => ({ outbox: [...s.outbox, ...ops.map((o) => ({ ref, ...o, id: newId() }) as Op)] }));
         void get().sync();
       };
       const uid = () => {
@@ -178,10 +206,21 @@ export const useData = create<DataState>()(
         sync: async () => {
           if (get().syncing || !get().userId) return;
           set({ syncing: true });
+          const pending = new Set(get().outbox.map((o) => o.id));
+          let online = false;
           try {
-            const pending = get().outbox;
-            const { done, offline } = await flushOutbox(pending);
-            set((s) => ({ outbox: s.outbox.filter((o) => !done.includes(o.id)) }));
+            // Rejected ops are older than everything in the outbox, so retrying them first keeps order.
+            const { done, rejected, offline } = await flushOutbox([...get().failed, ...get().outbox]);
+            online = !offline;
+            const sent = new Set(done);
+            const refused = new Map(rejected.map((r) => [r.id, r.error]));
+            set((s) => ({
+              failed: [
+                ...s.failed.filter((o) => !sent.has(o.id)).map((o) => ({ ...o, error: refused.get(o.id) ?? o.error })),
+                ...s.outbox.filter((o) => refused.has(o.id)).map((o) => ({ ...o, error: refused.get(o.id)! })),
+              ],
+              outbox: s.outbox.filter((o) => !sent.has(o.id) && !refused.has(o.id)),
+            }));
             if (offline || get().outbox.length > 0) return; // pull only when local queue is clean
 
             const userId = uid();
@@ -222,26 +261,35 @@ export const useData = create<DataState>()(
             }
             // Something may have been queued while we were pulling; keep local data in that case.
             if (get().outbox.length > 0 || get().userId !== userId) return;
+            const s = get();
             const merged = mergeWorkouts(
-              get().workouts,
+              s.workouts,
               changedWorkouts.data.map(mapWorkout),
               new Set(workoutIds.data.map((w) => w.id)),
             );
+            // items with changes the server refused keep their local version until the change goes through
+            const held = new Set(s.failed.map((o) => o.ref).filter((r): r is string => !!r));
             const now = new Date().toISOString();
             set({
-              profile: (profile.data as Profile | null) ?? get().profile,
-              measurements: measurements.data.map((m) => ({
-                ...m,
-                weight_kg: num(m.weight_kg),
-                height_cm: num(m.height_cm),
-              })) as Measurement[],
-              exercises: exercises.data as Exercise[],
-              programs: programs.data.map(mapProgram),
-              workouts: merged.workouts,
+              profile: held.has('profile') ? s.profile : ((profile.data as Profile | null) ?? s.profile),
+              measurements: keepHeld(
+                'measurement',
+                measurements.data.map((m) => ({
+                  ...m,
+                  weight_kg: num(m.weight_kg),
+                  height_cm: num(m.height_cm),
+                })) as Measurement[],
+                s.measurements,
+                held,
+                newestFirst('measured_at'),
+              ),
+              exercises: keepHeld('exercise', exercises.data as Exercise[], s.exercises, held, (a, b) => a.name_he.localeCompare(b.name_he)),
+              programs: keepHeld('program', programs.data.map(mapProgram), s.programs, held, newestFirst('updated_at')),
+              workouts: keepHeld('workout', merged.workouts, s.workouts, held, newestFirst('started_at')),
               // A workout the server has but this device missed means the incremental pull lost something:
               // drop the cursor so the next sync re-reads the whole history.
               workoutsCursor: merged.complete ? nextCursor(cursor, changedWorkouts.data.map((w) => w.updated_at as string)) : null,
-              lastFullPullAt: full && merged.complete ? now : get().lastFullPullAt,
+              lastFullPullAt: full && merged.complete ? now : s.lastFullPullAt,
               lastSyncAt: now,
             });
             // The plan library is optional: if its table isn't there yet (migration 0010), keep what we have.
@@ -249,10 +297,18 @@ export const useData = create<DataState>()(
             // empty or missing (migration not run): keep showing the plans built into the app
             if (!templates.error && templates.data?.length) set({ templates: templates.data as PlanTemplate[] });
           } catch (e) {
+            online = false; // don't loop on an unexpected error; the next trigger retries
             console.warn('[sync] error', e);
           } finally {
             set({ syncing: false });
+            // Changes made while this sync ran called sync() and were skipped; send them now.
+            if (online && get().outbox.some((o) => !pending.has(o.id))) await get().sync();
           }
+        },
+
+        discardFailed: () => {
+          set({ failed: [] });
+          void get().sync();
         },
 
         setProfile: (p) => set({ profile: p }),
@@ -261,7 +317,7 @@ export const useData = create<DataState>()(
           const p = get().profile;
           if (!p) return;
           set({ profile: { ...p, ...patch } });
-          enqueue({ kind: 'update', table: 'profiles', match: { id: p.id }, patch });
+          enqueue('profile', { kind: 'update', table: 'profiles', match: { id: p.id }, patch });
         },
 
         addMeasurement: ({ weight_kg = null, height_cm = null }) => {
@@ -273,12 +329,11 @@ export const useData = create<DataState>()(
             measured_at: new Date().toISOString(),
           };
           set((s) => ({ measurements: [m, ...s.measurements] }));
-          const ops: OpInput[] = [{ kind: 'upsert', table: 'body_measurements', rows: [{ ...m }] }];
+          enqueue(`measurement:${m.id}`, { kind: 'upsert', table: 'body_measurements', rows: [{ ...m }] });
           if (height_cm != null && get().profile) {
             set((s) => ({ profile: s.profile && { ...s.profile, height_cm } }));
-            ops.push({ kind: 'update', table: 'profiles', match: { id: uid() }, patch: { height_cm } });
+            enqueue('profile', { kind: 'update', table: 'profiles', match: { id: uid() }, patch: { height_cm } });
           }
-          enqueue(...ops);
         },
 
         addCustomExercise: ({ name_he, muscle_group }) => {
@@ -293,7 +348,7 @@ export const useData = create<DataState>()(
             owner_id: uid(),
           };
           set((s) => ({ exercises: [...s.exercises, e] }));
-          enqueue({ kind: 'upsert', table: 'exercises', rows: [{ ...e }] });
+          enqueue(`exercise:${e.id}`, { kind: 'upsert', table: 'exercises', rows: [{ ...e }] });
           return e;
         },
 
@@ -305,6 +360,7 @@ export const useData = create<DataState>()(
           const rows = programRows(saved, uid());
           // Replace the program's exercise list (cascade removes old per-set rows).
           enqueue(
+            `program:${p.id}`,
             { kind: 'upsert', table: 'programs', rows: [rows.program] },
             { kind: 'delete', table: 'program_exercises', column: 'program_id', value: p.id },
             { kind: 'upsert', table: 'program_exercises', rows: rows.exercises },
@@ -352,13 +408,14 @@ export const useData = create<DataState>()(
 
         deleteProgram: (id) => {
           set((s) => ({ programs: s.programs.filter((p) => p.id !== id) }));
-          enqueue({ kind: 'delete', table: 'programs', column: 'id', value: id });
+          enqueue(`program:${id}`, { kind: 'delete', table: 'programs', column: 'id', value: id });
         },
 
         addWorkout: (w) => {
           set((s) => ({ workouts: [w, ...s.workouts] }));
           const rows = workoutRows(w, uid());
           enqueue(
+            `workout:${w.id}`,
             { kind: 'upsert', table: 'workouts', rows: [rows.workout] },
             { kind: 'upsert', table: 'workout_sets', rows: rows.sets },
           );
@@ -366,7 +423,7 @@ export const useData = create<DataState>()(
 
         updateWorkoutNote: (id, note) => {
           set((s) => ({ workouts: s.workouts.map((w) => (w.id === id ? { ...w, note } : w)) }));
-          enqueue({ kind: 'update', table: 'workouts', match: { id }, patch: { note } });
+          enqueue(`workout:${id}`, { kind: 'update', table: 'workouts', match: { id }, patch: { note } });
         },
 
         updateWorkoutSetNote: (workoutId, setId, note) => {
@@ -375,12 +432,12 @@ export const useData = create<DataState>()(
               w.id === workoutId ? { ...w, sets: w.sets.map((x) => (x.id === setId ? { ...x, note } : x)) } : w,
             ),
           }));
-          enqueue({ kind: 'update', table: 'workout_sets', match: { id: setId }, patch: { note } });
+          enqueue(`workout:${workoutId}`, { kind: 'update', table: 'workout_sets', match: { id: setId }, patch: { note } });
         },
 
         deleteWorkout: (id) => {
           set((s) => ({ workouts: s.workouts.filter((w) => w.id !== id) }));
-          enqueue({ kind: 'delete', table: 'workouts', column: 'id', value: id });
+          enqueue(`workout:${id}`, { kind: 'delete', table: 'workouts', column: 'id', value: id });
         },
       };
     },

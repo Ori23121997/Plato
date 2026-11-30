@@ -67,6 +67,13 @@ export const he = {
     completeSegment: (n: number) => `סימון קטע ${n} כבוצע`,
     editMeasure: (label: string) => `עריכת ${label}`,
   },
+  syncProblem: {
+    title: 'יש שינויים שהשרת לא קיבל',
+    body: 'הם שמורים בטלפון, וננסה לשלוח אותם שוב בכל סנכרון.',
+    retry: 'לנסות שוב',
+    discard: 'לוותר על השינויים',
+    discardConfirm: 'השינויים האלה יימחקו מהטלפון והנתונים יחזרו לגרסה שבשרת. להמשיך?',
+  },
   auth: {
     welcomeTitle: 'ברוכים הבאים ל-Plato',
     continueApple: 'המשך עם Apple',
@@ -114,6 +121,9 @@ export const he = {
       usernameFormat: '3–24 תווים: אותיות באנגלית, מספרים, _ או .',
       usernameTaken: 'שם המשתמש תפוס',
       nameShort: 'לפחות 2 תווים',
+      nameLong: 'עד 80 תווים',
+      weightRange: 'משקל בין 20 ל-400 ק"ג',
+      heightRange: 'גובה בין 50 ל-260 ס"מ',
       birthDate: 'יש לבחור תאריך לידה',
       tooYoung: 'הגיל המינימלי הוא 13',
       badCredentials: 'אימייל או סיסמה שגויים',
