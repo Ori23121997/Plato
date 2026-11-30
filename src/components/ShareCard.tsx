@@ -1,181 +1,205 @@
-import { type ComponentRef, type ReactNode, type Ref } from 'react';
+import { type ComponentRef, type Ref } from 'react';
 import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { SvgXml } from 'react-native-svg';
 
-import { formatDate, formatDuration, workoutDistance, workoutVolume } from '../lib/stats';
+import { formatDuration, workoutDistance, workoutVolume } from '../lib/stats';
 import { formatClock } from '../lib/units';
-import type { ExerciseHighlight, WorkoutRecord } from '../lib/records';
+import type { ExerciseHighlight, RouteStop, WorkoutRecord } from '../lib/records';
 import { useUnits } from '../lib/useUnits';
 import { he } from '../strings/he';
 import { colors } from '../theme';
 import type { Workout } from '../types/models';
 import { PlatoLogo } from './PlatoLogo';
-import { shareBackgroundSvg } from './shareBackgroundSvg';
+import { SHARE_PHOTOS } from './sharePhotos';
 
-export type ShareShape = 'story' | 'square';
+export type ShareLayout = 'center' | 'column' | 'route';
+export const SHARE_LAYOUTS: ShareLayout[] = ['center', 'column', 'route'];
 
 /** The card is designed 360 wide; everything is multiplied by width / 360, so preview and image match. */
 export const SHARE_DESIGN_WIDTH = 360;
-export const shareHeight = (shape: ShareShape, width: number) => (shape === 'story' ? (width * 16) / 9 : width);
+/** Always a story (9:16). */
+export const shareHeight = (width: number) => (width * 16) / 9;
 
-// darkens a user's photo so white text stays readable on any picture
-const photoShade = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" preserveAspectRatio="none">
-<defs><linearGradient id="share-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.45" stop-color="#000" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0.8"/></linearGradient></defs>
-<rect width="10" height="10" fill="url(#share-shade)"/></svg>`;
+export interface ShareShow {
+  time: boolean;
+  sets: boolean;
+  records: boolean;
+  volume: boolean;
+}
+
+/** Route stops the card has room for, with the exercise line under each. More stops drop the lines, then cut to "+N". */
+export const ROUTE_FIT = { detailed: 6, max: 8 };
+
+// the overlay is white only, like Strava's: the logo is its only color (the photo keeps its own)
+const WHITE = '#FFFFFF';
 
 export interface ShareCardProps {
   workout: Workout;
   records: WorkoutRecord[];
-  highlights: ExerciseHighlight[];
-  shape: ShareShape;
-  background: string;
+  route: RouteStop[];
+  layout: ShareLayout;
+  /** index into SHARE_PHOTOS, used when there's no own photo */
+  background: number;
   photoUri: string | null;
-  show: { stats: boolean; records: boolean; exercises: boolean };
+  show: ShareShow;
   /** width in points */
   width: number;
   /** the view the image is captured from */
   ref?: Ref<ComponentRef<typeof View>>;
 }
 
-/** The shared workout image: background, workout name and date, chosen sections, Plato logo. */
-export function ShareCard({ workout: w, records, highlights, shape, background, photoUri, show, width, ref }: ShareCardProps) {
+interface Stat {
+  label: string;
+  value: string;
+  record?: boolean;
+}
+
+/**
+ * The shared workout image, Strava style: the photo (own or built-in) with white text straight on it,
+ * no boxes, and the Plato logo. Three layouts: stats stacked in the center, a column at the side, or the
+ * workout's route through the muscle groups.
+ */
+export function ShareCard({ workout: w, records, route, layout, background, photoUri, show, width, ref }: ShareCardProps) {
   const u = useUnits();
   const s = width / SHARE_DESIGN_WIDTH;
-  const height = shareHeight(shape, width);
-  const square = shape === 'square';
+  const height = shareHeight(width);
 
-  const txt = (size: number, weight: TextStyle['fontWeight'] = '400', color: string = colors.text): TextStyle => ({
+  // white text with a soft shadow, so it reads on any photo without a dark band
+  const txt = (size: number, weight: TextStyle['fontWeight'] = '700', color: string = WHITE): TextStyle => ({
     fontSize: size * s,
+    lineHeight: size * s * 1.2,
     fontWeight: weight,
     color,
     textAlign: 'left', // start, under RTL
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowOffset: { width: 0, height: 1 * s },
+    textShadowRadius: 5 * s,
+    fontVariant: ['tabular-nums'],
   });
 
-  const done = w.sets.filter((x) => x.completed).length;
-  const volume = workoutVolume(w);
-  const distance = workoutDistance(w);
-  const stats = [
-    { label: he.share.duration, value: formatDuration(w.duration_sec) },
-    // units go in the label, so four numbers fit in one row on the square card
-    volume > 0 ? { label: `${he.share.volume} (${u.wUnit})`, value: Math.round(u.w(volume)).toLocaleString('en-US') } : null,
-    distance > 0 ? { label: `${he.share.distance} (${u.dUnit})`, value: String(u.d(distance)) } : null,
-    { label: he.share.sets, value: String(done) },
-  ].filter((x): x is { label: string; value: string } => x != null);
-
-  const recordText = (r: WorkoutRecord) =>
+  const recordValue = (r: WorkoutRecord) =>
     r.kind === 'distance'
       ? u.dText(r.distance_m ?? 0)
       : r.kind === 'duration'
         ? formatClock(r.duration_sec ?? 0)
-        : r.weight_kg
-          ? `${r.reps} × ${u.wText(r.weight_kg)}`
-          : `${r.reps} ${he.programs.reps}`;
+        : r.kind === 'reps' || !r.weight_kg
+          ? `${r.weight_kg ? `${u.wText(r.weight_kg)} · ` : ''}${he.share.reps(r.reps ?? 0)}`
+          : u.wText(r.weight_kg);
 
-  const highlightText = (h: ExerciseHighlight) =>
+  const exerciseValue = (h: ExerciseHighlight) =>
     h.cardio
-      ? [h.duration_sec ? formatClock(h.duration_sec) : null, h.distance_m ? u.dText(h.distance_m) : null].filter(Boolean).join(' · ')
+      ? h.distance_m
+        ? u.dText(h.distance_m)
+        : formatClock(h.duration_sec)
       : h.weight_kg
-        ? `${h.sets} × ${h.reps} · ${u.wText(h.weight_kg)}`
-        : `${h.sets} × ${h.reps}`;
+        ? u.wText(h.weight_kg)
+        : he.share.reps(h.reps);
 
-  const showRecords = show.records && records.length > 0;
-  const maxRecords = square ? 2 : 3;
-  const maxExercises = square ? (showRecords ? 2 : 3) : showRecords ? 4 : 6;
-  const shownExercises = highlights.slice(0, maxExercises);
-  const pad = (square ? 22 : 28) * s;
-  const gap = (square ? 12 : 20) * s;
+  const done = w.sets.filter((x) => x.completed).length;
+  const volume = workoutVolume(w);
+  const distance = workoutDistance(w);
+  const shownRecords = show.records ? records.slice(0, 2) : [];
+
+  const stats: Stat[] = [
+    show.time ? { label: he.share.duration, value: formatDuration(w.duration_sec) } : null,
+    show.time && distance > 0 ? { label: he.share.distance, value: u.dText(distance) } : null,
+    show.sets ? { label: he.share.sets, value: String(done) } : null,
+    show.volume && volume > 0 ? { label: he.share.volume, value: u.wText(Math.round(volume)) } : null,
+  ].filter((x): x is Stat => x != null);
+  const recordStats: Stat[] = shownRecords.map((r) => ({ label: `${he.share.record} · ${r.exerciseName}`, value: recordValue(r), record: true }));
+
+  const logo = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * s }}>
+      <PlatoLogo size={28 * s} />
+      <Text allowFontScaling={false} style={[txt(16, '900'), { letterSpacing: 3 * s }]}>
+        PLATO
+      </Text>
+    </View>
+  );
+
+  const statBlock = (x: Stat, big: number, small: number, center = false) => (
+    <View key={x.label} style={{ alignItems: center ? 'center' : 'flex-start' }}>
+      <Text allowFontScaling={false} numberOfLines={1} style={[txt(small, '600'), center && { textAlign: 'center' }]}>
+        {x.label}
+      </Text>
+      <Text allowFontScaling={false} numberOfLines={1} style={[txt(big, '800'), center && { textAlign: 'center' }]}>
+        {x.value}
+      </Text>
+    </View>
+  );
+
+  let content;
+
+  if (layout === 'center') {
+    const items = [...stats, ...recordStats].slice(0, 5);
+    content = (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 * s }}>
+        <Text allowFontScaling={false} numberOfLines={1} style={[txt(16, '700'), { textAlign: 'center' }]}>
+          {w.program_name_snapshot}
+        </Text>
+        {items.map((x) => statBlock(x, 34, 12, true))}
+        <View style={{ marginTop: 4 * s }}>{logo}</View>
+      </View>
+    );
+  } else if (layout === 'column') {
+    const items: Stat[] = [{ label: he.share.workout, value: w.program_name_snapshot }, ...stats, ...recordStats].slice(0, 7);
+    content = (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'flex-start', gap: 11 * s }}>
+        <View style={{ marginBottom: 2 * s }}>{logo}</View>
+        {items.map((x) => statBlock(x, 23, 11))}
+      </View>
+    );
+  } else {
+    const cut = route.length > ROUTE_FIT.max;
+    const stops = cut ? route.slice(0, ROUTE_FIT.max - 1) : route;
+    const detailed = stops.length <= ROUTE_FIT.detailed;
+    const dot = 15 * s;
+    const link = (detailed ? 16 : 10) * s;
+    content = (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'flex-start' }}>
+        <View style={{ marginBottom: 18 * s }}>{logo}</View>
+        {stops.map((st, i) => (
+          <View key={i} style={{ alignItems: 'flex-start' }}>
+            {i > 0 ? <View style={{ width: 2 * s, height: link, backgroundColor: WHITE, marginStart: dot / 2 - 1 * s, marginVertical: 2 * s }} /> : null}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 * s }}>
+              <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2 * s, borderColor: WHITE, backgroundColor: st.record && show.records ? WHITE : 'transparent', marginTop: 3 * s }} />
+              <View style={{ flexShrink: 1 }}>
+                <Text allowFontScaling={false} numberOfLines={1} style={txt(18, '800')}>
+                  {he.muscle[st.muscle]}
+                </Text>
+                {detailed ? (
+                  <Text allowFontScaling={false} numberOfLines={1} style={txt(12, st.record && show.records ? '800' : '600')}>
+                    {`${st.exercise.name} · ${exerciseValue(st.exercise)}${st.record && show.records ? ` · ${he.share.recordTag}` : ''}`}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          </View>
+        ))}
+        {cut ? (
+          <Text allowFontScaling={false} style={[txt(13, '700'), { marginTop: 6 * s, marginStart: dot + 10 * s }]}>
+            {he.share.more(route.length - stops.length)}
+          </Text>
+        ) : null}
+        {stats.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 * s, marginTop: 22 * s }}>
+            {stats.map((x) => statBlock(x, 22, 11))}
+          </View>
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <View ref={ref} collapsable={false} style={{ width, height, overflow: 'hidden', backgroundColor: colors.bg }}>
-      {photoUri ? (
-        <>
-          <Image source={{ uri: photoUri }} resizeMode="cover" style={StyleSheet.absoluteFill} />
-          <SvgXml xml={photoShade} width={width} height={height} style={StyleSheet.absoluteFill} />
-        </>
-      ) : (
-        <SvgXml xml={shareBackgroundSvg(background, SHARE_DESIGN_WIDTH, shareHeight(shape, SHARE_DESIGN_WIDTH))} width={width} height={height} style={StyleSheet.absoluteFill} />
-      )}
-
-      <View style={{ flex: 1, padding: pad, paddingTop: pad * (square ? 1 : 2.2), gap }}>
-        <View style={{ gap: 2 * s }}>
-          <Text allowFontScaling={false} style={txt(square ? 12 : 14, '600', colors.textMuted)}>
-            {formatDate(w.started_at)}
-          </Text>
-          <Text allowFontScaling={false} numberOfLines={2} style={txt(square ? 24 : 32, '900')}>
-            {w.program_name_snapshot}
-          </Text>
-        </View>
-
-        {/* the chosen sections, centered between the title and the logo */}
-        <View style={{ flex: 1, justifyContent: 'center', gap, overflow: 'hidden' }}>
-        {show.stats ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 * s }}>
-            {stats.map((x) => (
-              <View key={x.label} style={{ width: square ? `${100 / stats.length}%` : '50%', paddingEnd: 8 * s }}>
-                <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={txt(square ? 20 : 30, '900')}>
-                  {x.value}
-                </Text>
-                <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 11 : 13, '600', colors.textMuted)}>
-                  {x.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-
-        {showRecords ? (
-          <Section title={`🏆 ${records.length === 1 ? he.share.record : he.share.newRecords}`} titleStyle={txt(square ? 12 : 14, '800', colors.record)} gap={4 * s}>
-            {records.slice(0, maxRecords).map((r) => (
-              <Line key={r.exerciseName + r.kind} name={r.exerciseName} value={recordText(r)} nameStyle={txt(square ? 13 : 16, '700')} valueStyle={txt(square ? 13 : 16, '800', colors.record)} />
-            ))}
-          </Section>
-        ) : null}
-
-        {show.exercises && shownExercises.length ? (
-          <Section title={he.share.exercises} titleStyle={txt(square ? 12 : 14, '800', colors.primaryText)} gap={4 * s}>
-            {shownExercises.map((h, i) => (
-              <Line key={h.name + i} name={h.name} value={highlightText(h)} nameStyle={txt(square ? 13 : 15, '600')} valueStyle={txt(square ? 13 : 15, '700', colors.textMuted)} />
-            ))}
-            {highlights.length > shownExercises.length ? (
-              <Text allowFontScaling={false} style={txt(square ? 11 : 13, '600', colors.textMuted)}>
-                {he.share.more(highlights.length - shownExercises.length)}
-              </Text>
-            ) : null}
-          </Section>
-        ) : null}
-
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * s }}>
-          <PlatoLogo size={(square ? 30 : 40) * s} />
-          <Text allowFontScaling={false} style={txt(square ? 18 : 22, '900')}>
-            Plato
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function Section({ title, titleStyle, gap, children }: { title: string; titleStyle: TextStyle; gap: number; children: ReactNode }) {
-  return (
-    <View style={{ gap }}>
-      <Text allowFontScaling={false} style={titleStyle}>
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-function Line({ name, value, nameStyle, valueStyle }: { name: string; value: string; nameStyle: TextStyle; valueStyle: TextStyle }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-      <Text allowFontScaling={false} numberOfLines={1} style={[nameStyle, { flexShrink: 1 }]}>
-        {name}
-      </Text>
-      <Text allowFontScaling={false} numberOfLines={1} style={valueStyle}>
-        {value}
-      </Text>
+      {/* an explicit size: with only absoluteFill, iOS laid the bundled photo out at its full pixel size (zoomed in) */}
+      <Image
+        source={photoUri ? { uri: photoUri } : (SHARE_PHOTOS[background] ?? SHARE_PHOTOS[0])}
+        resizeMode="cover"
+        style={{ position: 'absolute', top: 0, start: 0, width, height }}
+      />
+      {/* a light, even dim: keeps white text readable on bright photos without a visible band */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.2)' }]} />
+      <View style={{ flex: 1, padding: 26 * s }}>{content}</View>
     </View>
   );
 }

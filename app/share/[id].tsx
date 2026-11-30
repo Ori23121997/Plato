@@ -4,13 +4,13 @@ import { useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
-import { SvgXml } from 'react-native-svg';
 
 import { Icon } from '@/src/components/Icon';
-import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareShape } from '@/src/components/ShareCard';
-import { SHARE_BACKGROUNDS, shareBackgroundSvg } from '@/src/components/shareBackgroundSvg';
+import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareLayout, type ShareShow } from '@/src/components/ShareCard';
+import { SHARE_PHOTOS } from '@/src/components/sharePhotos';
 import { Button, Screen, Segmented, styles, T, Toggle } from '@/src/components/ui';
-import { workoutHighlights, workoutRecords } from '@/src/lib/records';
+import { workoutRecords, workoutRoute } from '@/src/lib/records';
+import { workoutVolume } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
@@ -18,35 +18,42 @@ import { colors, radius, spacing } from '@/src/theme';
 const OUTPUT_WIDTH = 1080;
 const THUMB = 56;
 
-/** Share a workout as an image: pick shape, background (built-in or own photo) and what to show. */
+/** Share a workout as an image: pick a style, background (built-in or own photo) and what to show. */
 export default function ShareWorkout() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const workouts = useData((s) => s.workouts);
   const w = workouts.find((x) => x.id === id);
-  const records = useMemo(() => (w ? workoutRecords(w, workouts) : []), [w, workouts]);  const highlights = useMemo(() => (w ? workoutHighlights(w) : []), [w]);
+  const exercises = useData((s) => s.exercises);
+  const records = useMemo(() => (w ? workoutRecords(w, workouts) : []), [w, workouts]);
+  const route = useMemo(() => {
+    if (!w) return [];
+    const muscle = new Map(exercises.map((e) => [e.id, e.muscle_group]));
+    return workoutRoute(w, (id) => muscle.get(id), records);
+  }, [w, exercises, records]);
 
-  const [shape, setShape] = useState<ShareShape>('story');
-  const [background, setBackground] = useState<string>(SHARE_BACKGROUNDS[0]);
+  const [background, setBackground] = useState(0);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [show, setShow] = useState({ stats: true, records: true, exercises: true });
+  const [layout, setLayout] = useState<ShareLayout>('center');
+  // total kg is off by default: time, sets and records say more about most workouts
+  const [show, setShow] = useState<ShareShow>({ time: true, sets: true, records: true, volume: false });
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
   const captureTarget = useRef<ComponentRef<typeof View>>(null);
 
   const { width: winW, height: winH } = useWindowDimensions();
   const avail = winW - spacing.lg * 2;
   // a story preview no taller than ~55% of the screen, so the options stay close
-  const previewW = shape === 'story' ? Math.min(avail, (winH * 0.55 * 9) / 16) : Math.min(avail, winH * 0.45);
+  const previewW = Math.min(avail, (winH * 0.55 * 9) / 16);
 
   if (!w) return null;
 
-  const cardProps = { workout: w, records, highlights, shape, background, photoUri, show };
+  const cardProps = { workout: w, records, route, layout, background, photoUri, show };
 
   /** Renders the full-size hidden card to a PNG file and returns its uri. */
   const capture = async () => {
     const uri = await captureRef(captureTarget, {
       format: 'png',
       width: OUTPUT_WIDTH,
-      height: shareHeight(shape, OUTPUT_WIDTH),
+      height: shareHeight(OUTPUT_WIDTH),
     });
     return uri.startsWith('file://') ? uri : `file://${uri}`;
   };
@@ -85,12 +92,13 @@ export default function ShareWorkout() {
   };
 
   const toggles = [
-    { key: 'stats', label: he.share.stats },
+    { key: 'time', label: he.share.duration },
+    { key: 'sets', label: he.share.sets },
     ...(records.length ? [{ key: 'records', label: he.share.records }] : []),
-    ...(highlights.length ? [{ key: 'exercises', label: he.share.exercises }] : []),
-  ] as { key: keyof typeof show; label: string }[];
+    ...(workoutVolume(w) > 0 ? [{ key: 'volume', label: he.share.volume }] : []),
+  ] as { key: keyof ShareShow; label: string }[];
 
-  const thumbH = shape === 'story' ? (THUMB * 16) / 9 : THUMB;
+  const thumbH = (THUMB * 16) / 9;
   const ring = (selected: boolean) => ({
     borderRadius: radius.sm,
     borderWidth: 2,
@@ -111,11 +119,12 @@ export default function ShareWorkout() {
 
       <Segmented
         options={[
-          { key: 'story', label: he.share.story },
-          { key: 'square', label: he.share.square },
+          { key: 'center', label: he.share.layoutCenter },
+          { key: 'column', label: he.share.layoutColumn },
+          { key: 'route', label: he.share.layoutRoute },
         ]}
-        value={shape}
-        onChange={setShape}
+        value={layout}
+        onChange={setLayout}
       />
 
       <View style={{ gap: spacing.sm }}>
@@ -133,22 +142,20 @@ export default function ShareWorkout() {
               </View>
             )}
           </Pressable>
-          {SHARE_BACKGROUNDS.map((bg, i) => {
-            const selected = !photoUri && background === bg;
+          {SHARE_PHOTOS.map((photo, i) => {
+            const selected = !photoUri && background === i;
             return (
               <Pressable
-                key={bg}
+                key={i}
                 accessibilityRole="button"
                 accessibilityLabel={he.share.backgroundA11y(i + 1)}
                 accessibilityState={{ selected }}
                 onPress={() => {
                   setPhotoUri(null);
-                  setBackground(bg);
+                  setBackground(i);
                 }}
                 style={ring(selected)}>
-                <View style={{ width: THUMB, height: thumbH, borderRadius: radius.sm - 4, overflow: 'hidden' }}>
-                  <SvgXml xml={shareBackgroundSvg(bg, SHARE_DESIGN_WIDTH, shareHeight(shape, SHARE_DESIGN_WIDTH))} width={THUMB} height={thumbH} />
-                </View>
+                <Image source={photo} resizeMode="cover" style={{ width: THUMB, height: thumbH, borderRadius: radius.sm - 4 }} />
               </Pressable>
             );
           })}

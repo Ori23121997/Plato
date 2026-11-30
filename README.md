@@ -22,7 +22,7 @@ A personal project, designed and built end to end: product, UI, mobile app, data
 - **Ready-made plans:** 15 classic plans (5 for each level) with drawn covers and a level and goal filter. Adding one copies each day into your own editable programs.
 - **Cardio:** running, rowing and other cardio are logged as time + distance segments, with pace worked out automatically. Units are kg or lb, cm or in, km or mi.
 - **History and records:** workouts with notes, volume, a body-weight chart, and personal records (heavier top set, more reps at the same weight, longer distance).
-- **Share a workout:** a story (9:16) or square image with the logo, stats, new records and exercises. Choose a drawn background or your own photo, then share it or save it to Photos.
+- **Share a workout:** a story (9:16) image in the style of Strava's overlays: white text on your own photo (or a built-in gym photo) with the logo. Three styles: stats in the center, a side column, or the workout's route through the muscle groups (chest → legs → arms). Share it or save it to Photos.
 - **Form videos:** each strength exercise links to a chosen 2–4 minute YouTube tutorial that plays in Youtube app.
 - **Smart exercise search:** finds Hebrew whatever the spelling or word order, with small typos and gym nicknames (e.g. בנץ' → bench press).
 - **Account and privacy:** sign-up flow, password reset through a small web page that opens the app (PKCE), CSV export, in-app feedback, and full account deletion. Privacy text written for Israeli privacy law, with an unticked consent box.
@@ -40,7 +40,7 @@ A personal project, designed and built end to end: product, UI, mobile app, data
   - Text inputs are aligned by hand, because iOS doesn't flip them.
   - A fixed-size LTR wrapper keeps the native switch from being drawn off-screen.
   - Every screen is checked against the smallest iPhone width (375pt).
-- **Graphics drawn in code:** the logo, plan covers and share-image backgrounds are SVG strings built in TypeScript. Tests parse each one, because a single malformed attribute renders nothing.
+- **Graphics drawn in code:** the logo and plan covers are SVG strings built in TypeScript. Tests parse each one, because a single malformed attribute renders nothing.
 - **One source for content:** the 15 plans are written once (`scripts/generate-plans.js`). The generator writes both the copy shipped in the app and the SQL migration, and a test fails if the two ever differ.
 - **Tests that act like users** (`src/stores/__tests__/userJourneys.test.ts`): every plan is added, two workouts are logged from it, and the outbox and personal records are checked, all offline.
 
