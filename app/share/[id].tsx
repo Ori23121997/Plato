@@ -4,11 +4,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
-import { SvgXml } from 'react-native-svg';
 
 import { Icon } from '@/src/components/Icon';
 import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareLayout, type ShareShape, type ShareShow } from '@/src/components/ShareCard';
-import { SHARE_BACKGROUNDS, shareBackgroundSvg } from '@/src/components/shareBackgroundSvg';
+import { SHARE_PHOTOS } from '@/src/components/sharePhotos';
 import { Button, Screen, Segmented, styles, T, Toggle } from '@/src/components/ui';
 import { workoutRecords, workoutRoute } from '@/src/lib/records';
 import { workoutVolume } from '@/src/lib/stats';
@@ -33,7 +32,7 @@ export default function ShareWorkout() {
   }, [w, exercises, records]);
 
   const [shape, setShape] = useState<ShareShape>('story');
-  const [background, setBackground] = useState<string>(SHARE_BACKGROUNDS[0]);
+  const [background, setBackground] = useState(0);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [layout, setLayout] = useState<ShareLayout>('center');
   // total kg is off by default: time, sets and records say more about most workouts
@@ -153,22 +152,20 @@ export default function ShareWorkout() {
               </View>
             )}
           </Pressable>
-          {SHARE_BACKGROUNDS.map((bg, i) => {
-            const selected = !photoUri && background === bg;
+          {SHARE_PHOTOS.map((photo, i) => {
+            const selected = !photoUri && background === i;
             return (
               <Pressable
-                key={bg}
+                key={i}
                 accessibilityRole="button"
                 accessibilityLabel={he.share.backgroundA11y(i + 1)}
                 accessibilityState={{ selected }}
                 onPress={() => {
                   setPhotoUri(null);
-                  setBackground(bg);
+                  setBackground(i);
                 }}
                 style={ring(selected)}>
-                <View style={{ width: THUMB, height: thumbH, borderRadius: radius.sm - 4, overflow: 'hidden' }}>
-                  <SvgXml xml={shareBackgroundSvg(bg, SHARE_DESIGN_WIDTH, shareHeight(shape, SHARE_DESIGN_WIDTH))} width={THUMB} height={thumbH} />
-                </View>
+                <Image source={photo} resizeMode="cover" style={{ width: THUMB, height: thumbH, borderRadius: radius.sm - 4 }} />
               </Pressable>
             );
           })}

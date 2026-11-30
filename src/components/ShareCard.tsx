@@ -1,6 +1,5 @@
 import { type ComponentRef, type Ref } from 'react';
 import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { SvgXml } from 'react-native-svg';
 
 import { formatDuration, workoutDistance, workoutVolume } from '../lib/stats';
 import { formatClock } from '../lib/units';
@@ -10,7 +9,7 @@ import { he } from '../strings/he';
 import { colors } from '../theme';
 import type { Workout } from '../types/models';
 import { PlatoLogo } from './PlatoLogo';
-import { shareBackgroundSvg } from './shareBackgroundSvg';
+import { SHARE_PHOTOS } from './sharePhotos';
 
 export type ShareShape = 'story' | 'square';
 export type ShareLayout = 'center' | 'column' | 'route';
@@ -39,7 +38,8 @@ export interface ShareCardProps {
   route: RouteStop[];
   layout: ShareLayout;
   shape: ShareShape;
-  background: string;
+  /** index into SHARE_PHOTOS, used when there's no own photo */
+  background: number;
   photoUri: string | null;
   show: ShareShow;
   /** width in points */
@@ -195,15 +195,9 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
 
   return (
     <View ref={ref} collapsable={false} style={{ width, height, overflow: 'hidden', backgroundColor: colors.bg }}>
-      {photoUri ? (
-        <>
-          <Image source={{ uri: photoUri }} resizeMode="cover" style={StyleSheet.absoluteFill} />
-          {/* a light, even dim: keeps white text readable on bright photos without a visible band */}
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} />
-        </>
-      ) : (
-        <SvgXml xml={shareBackgroundSvg(background, SHARE_DESIGN_WIDTH, shareHeight(shape, SHARE_DESIGN_WIDTH))} width={width} height={height} style={StyleSheet.absoluteFill} />
-      )}
+      <Image source={photoUri ? { uri: photoUri } : (SHARE_PHOTOS[background] ?? SHARE_PHOTOS[0])} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      {/* a light, even dim: keeps white text readable on bright photos without a visible band */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.2)' }]} />
       <View style={{ flex: 1, padding: pad }}>{content}</View>
     </View>
   );
