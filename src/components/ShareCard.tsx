@@ -11,13 +11,13 @@ import type { Workout } from '../types/models';
 import { PlatoLogo } from './PlatoLogo';
 import { SHARE_PHOTOS } from './sharePhotos';
 
-export type ShareShape = 'story' | 'square';
 export type ShareLayout = 'center' | 'column' | 'route';
 export const SHARE_LAYOUTS: ShareLayout[] = ['center', 'column', 'route'];
 
 /** The card is designed 360 wide; everything is multiplied by width / 360, so preview and image match. */
 export const SHARE_DESIGN_WIDTH = 360;
-export const shareHeight = (shape: ShareShape, width: number) => (shape === 'story' ? (width * 16) / 9 : width);
+/** Always a story (9:16). */
+export const shareHeight = (width: number) => (width * 16) / 9;
 
 export interface ShareShow {
   time: boolean;
@@ -26,8 +26,8 @@ export interface ShareShow {
   volume: boolean;
 }
 
-/** Route stops a card has room for, with the exercise line under each. More stops drop the lines, then cut to "+N". */
-export const routeFit = (shape: ShareShape) => (shape === 'story' ? { detailed: 6, max: 8 } : { detailed: 3, max: 4 });
+/** Route stops the card has room for, with the exercise line under each. More stops drop the lines, then cut to "+N". */
+export const ROUTE_FIT = { detailed: 6, max: 8 };
 
 // the overlay is white only, like Strava's: the logo is its only color (the photo keeps its own)
 const WHITE = '#FFFFFF';
@@ -37,7 +37,6 @@ export interface ShareCardProps {
   records: WorkoutRecord[];
   route: RouteStop[];
   layout: ShareLayout;
-  shape: ShareShape;
   /** index into SHARE_PHOTOS, used when there's no own photo */
   background: number;
   photoUri: string | null;
@@ -59,11 +58,10 @@ interface Stat {
  * no boxes, and the Plato logo. Three layouts: stats stacked in the center, a column at the side, or the
  * workout's route through the muscle groups.
  */
-export function ShareCard({ workout: w, records, route, layout, shape, background, photoUri, show, width, ref }: ShareCardProps) {
+export function ShareCard({ workout: w, records, route, layout, background, photoUri, show, width, ref }: ShareCardProps) {
   const u = useUnits();
   const s = width / SHARE_DESIGN_WIDTH;
-  const height = shareHeight(shape, width);
-  const square = shape === 'square';
+  const height = shareHeight(width);
 
   // white text with a soft shadow, so it reads on any photo without a dark band
   const txt = (size: number, weight: TextStyle['fontWeight'] = '700', color: string = WHITE): TextStyle => ({
@@ -99,7 +97,7 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
   const done = w.sets.filter((x) => x.completed).length;
   const volume = workoutVolume(w);
   const distance = workoutDistance(w);
-  const shownRecords = show.records ? records.slice(0, square ? 1 : 2) : [];
+  const shownRecords = show.records ? records.slice(0, 2) : [];
 
   const stats: Stat[] = [
     show.time ? { label: he.share.duration, value: formatDuration(w.duration_sec) } : null,
@@ -111,8 +109,8 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
 
   const logo = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * s }}>
-      <PlatoLogo size={(square ? 22 : 28) * s} />
-      <Text allowFontScaling={false} style={[txt(square ? 13 : 16, '900'), { letterSpacing: 3 * s }]}>
+      <PlatoLogo size={28 * s} />
+      <Text allowFontScaling={false} style={[txt(16, '900'), { letterSpacing: 3 * s }]}>
         PLATO
       </Text>
     </View>
@@ -129,49 +127,47 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
     </View>
   );
 
-  const pad = (square ? 20 : 26) * s;
   let content;
 
   if (layout === 'center') {
-    const items = [...stats, ...recordStats].slice(0, square ? 3 : 5);
+    const items = [...stats, ...recordStats].slice(0, 5);
     content = (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: (square ? 8 : 16) * s }}>
-        <Text allowFontScaling={false} numberOfLines={1} style={[txt(square ? 13 : 16, '700'), { textAlign: 'center' }]}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 * s }}>
+        <Text allowFontScaling={false} numberOfLines={1} style={[txt(16, '700'), { textAlign: 'center' }]}>
           {w.program_name_snapshot}
         </Text>
-        {items.map((x) => statBlock(x, square ? 24 : 34, square ? 10 : 12, true))}
+        {items.map((x) => statBlock(x, 34, 12, true))}
         <View style={{ marginTop: 4 * s }}>{logo}</View>
       </View>
     );
   } else if (layout === 'column') {
-    const items: Stat[] = [{ label: he.share.workout, value: w.program_name_snapshot }, ...stats, ...recordStats].slice(0, square ? 4 : 7);
+    const items: Stat[] = [{ label: he.share.workout, value: w.program_name_snapshot }, ...stats, ...recordStats].slice(0, 7);
     content = (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'flex-start', gap: (square ? 6 : 11) * s }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'flex-start', gap: 11 * s }}>
         <View style={{ marginBottom: 2 * s }}>{logo}</View>
-        {items.map((x) => statBlock(x, square ? 18 : 23, square ? 9.5 : 11))}
+        {items.map((x) => statBlock(x, 23, 11))}
       </View>
     );
   } else {
-    const fit = routeFit(shape);
-    const cut = route.length > fit.max;
-    const stops = cut ? route.slice(0, fit.max - 1) : route;
-    const detailed = stops.length <= fit.detailed;
-    const dot = (square ? 12 : 15) * s;
-    const link = (detailed ? (square ? 10 : 16) : square ? 6 : 10) * s;
+    const cut = route.length > ROUTE_FIT.max;
+    const stops = cut ? route.slice(0, ROUTE_FIT.max - 1) : route;
+    const detailed = stops.length <= ROUTE_FIT.detailed;
+    const dot = 15 * s;
+    const link = (detailed ? 16 : 10) * s;
     content = (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'flex-start' }}>
-        <View style={{ marginBottom: (square ? 10 : 18) * s }}>{logo}</View>
+        <View style={{ marginBottom: 18 * s }}>{logo}</View>
         {stops.map((st, i) => (
           <View key={i} style={{ alignItems: 'flex-start' }}>
             {i > 0 ? <View style={{ width: 2 * s, height: link, backgroundColor: WHITE, marginStart: dot / 2 - 1 * s, marginVertical: 2 * s }} /> : null}
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 * s }}>
               <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2 * s, borderColor: WHITE, backgroundColor: st.record && show.records ? WHITE : 'transparent', marginTop: 3 * s }} />
               <View style={{ flexShrink: 1 }}>
-                <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 14 : 18, '800')}>
+                <Text allowFontScaling={false} numberOfLines={1} style={txt(18, '800')}>
                   {he.muscle[st.muscle]}
                 </Text>
                 {detailed ? (
-                  <Text allowFontScaling={false} numberOfLines={1} style={txt(square ? 10 : 12, st.record && show.records ? '800' : '600')}>
+                  <Text allowFontScaling={false} numberOfLines={1} style={txt(12, st.record && show.records ? '800' : '600')}>
                     {`${st.exercise.name} · ${exerciseValue(st.exercise)}${st.record && show.records ? ` · ${he.share.recordTag}` : ''}`}
                   </Text>
                 ) : null}
@@ -180,13 +176,13 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
           </View>
         ))}
         {cut ? (
-          <Text allowFontScaling={false} style={[txt(square ? 11 : 13, '700'), { marginTop: 6 * s, marginStart: dot + 10 * s }]}>
+          <Text allowFontScaling={false} style={[txt(13, '700'), { marginTop: 6 * s, marginStart: dot + 10 * s }]}>
             {he.share.more(route.length - stops.length)}
           </Text>
         ) : null}
         {stats.length ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: (square ? 14 : 20) * s, marginTop: (square ? 12 : 22) * s }}>
-            {stats.map((x) => statBlock(x, square ? 17 : 22, square ? 9.5 : 11))}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 * s, marginTop: 22 * s }}>
+            {stats.map((x) => statBlock(x, 22, 11))}
           </View>
         ) : null}
       </View>
@@ -195,10 +191,15 @@ export function ShareCard({ workout: w, records, route, layout, shape, backgroun
 
   return (
     <View ref={ref} collapsable={false} style={{ width, height, overflow: 'hidden', backgroundColor: colors.bg }}>
-      <Image source={photoUri ? { uri: photoUri } : (SHARE_PHOTOS[background] ?? SHARE_PHOTOS[0])} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      {/* an explicit size: with only absoluteFill, iOS laid the bundled photo out at its full pixel size (zoomed in) */}
+      <Image
+        source={photoUri ? { uri: photoUri } : (SHARE_PHOTOS[background] ?? SHARE_PHOTOS[0])}
+        resizeMode="cover"
+        style={{ position: 'absolute', top: 0, start: 0, width, height }}
+      />
       {/* a light, even dim: keeps white text readable on bright photos without a visible band */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.2)' }]} />
-      <View style={{ flex: 1, padding: pad }}>{content}</View>
+      <View style={{ flex: 1, padding: 26 * s }}>{content}</View>
     </View>
   );
 }

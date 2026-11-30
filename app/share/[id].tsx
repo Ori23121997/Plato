@@ -6,7 +6,7 @@ import { Alert, Image, Pressable, ScrollView, Share, useWindowDimensions, View }
 import { captureRef } from 'react-native-view-shot';
 
 import { Icon } from '@/src/components/Icon';
-import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareLayout, type ShareShape, type ShareShow } from '@/src/components/ShareCard';
+import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareLayout, type ShareShow } from '@/src/components/ShareCard';
 import { SHARE_PHOTOS } from '@/src/components/sharePhotos';
 import { Button, Screen, Segmented, styles, T, Toggle } from '@/src/components/ui';
 import { workoutRecords, workoutRoute } from '@/src/lib/records';
@@ -18,7 +18,7 @@ import { colors, radius, spacing } from '@/src/theme';
 const OUTPUT_WIDTH = 1080;
 const THUMB = 56;
 
-/** Share a workout as an image: pick shape, background (built-in or own photo) and what to show. */
+/** Share a workout as an image: pick a style, background (built-in or own photo) and what to show. */
 export default function ShareWorkout() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const workouts = useData((s) => s.workouts);
@@ -31,7 +31,6 @@ export default function ShareWorkout() {
     return workoutRoute(w, (id) => muscle.get(id), records);
   }, [w, exercises, records]);
 
-  const [shape, setShape] = useState<ShareShape>('story');
   const [background, setBackground] = useState(0);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [layout, setLayout] = useState<ShareLayout>('center');
@@ -43,18 +42,18 @@ export default function ShareWorkout() {
   const { width: winW, height: winH } = useWindowDimensions();
   const avail = winW - spacing.lg * 2;
   // a story preview no taller than ~55% of the screen, so the options stay close
-  const previewW = shape === 'story' ? Math.min(avail, (winH * 0.55 * 9) / 16) : Math.min(avail, winH * 0.45);
+  const previewW = Math.min(avail, (winH * 0.55 * 9) / 16);
 
   if (!w) return null;
 
-  const cardProps = { workout: w, records, route, layout, shape, background, photoUri, show };
+  const cardProps = { workout: w, records, route, layout, background, photoUri, show };
 
   /** Renders the full-size hidden card to a PNG file and returns its uri. */
   const capture = async () => {
     const uri = await captureRef(captureTarget, {
       format: 'png',
       width: OUTPUT_WIDTH,
-      height: shareHeight(shape, OUTPUT_WIDTH),
+      height: shareHeight(OUTPUT_WIDTH),
     });
     return uri.startsWith('file://') ? uri : `file://${uri}`;
   };
@@ -99,7 +98,7 @@ export default function ShareWorkout() {
     ...(workoutVolume(w) > 0 ? [{ key: 'volume', label: he.share.volume }] : []),
   ] as { key: keyof ShareShow; label: string }[];
 
-  const thumbH = shape === 'story' ? (THUMB * 16) / 9 : THUMB;
+  const thumbH = (THUMB * 16) / 9;
   const ring = (selected: boolean) => ({
     borderRadius: radius.sm,
     borderWidth: 2,
@@ -126,15 +125,6 @@ export default function ShareWorkout() {
         ]}
         value={layout}
         onChange={setLayout}
-      />
-
-      <Segmented
-        options={[
-          { key: 'story', label: he.share.story },
-          { key: 'square', label: he.share.square },
-        ]}
-        value={shape}
-        onChange={setShape}
       />
 
       <View style={{ gap: spacing.sm }}>
