@@ -7,10 +7,11 @@ import { captureRef } from 'react-native-view-shot';
 import { SvgXml } from 'react-native-svg';
 
 import { Icon } from '@/src/components/Icon';
-import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareShape } from '@/src/components/ShareCard';
+import { SHARE_DESIGN_WIDTH, ShareCard, shareHeight, type ShareLayout, type ShareShape, type ShareShow } from '@/src/components/ShareCard';
 import { SHARE_BACKGROUNDS, shareBackgroundSvg } from '@/src/components/shareBackgroundSvg';
 import { Button, Screen, Segmented, styles, T, Toggle } from '@/src/components/ui';
-import { workoutHighlights, workoutRecords } from '@/src/lib/records';
+import { workoutRecords, workoutRoute } from '@/src/lib/records';
+import { workoutVolume } from '@/src/lib/stats';
 import { useData } from '@/src/stores/data';
 import { he } from '@/src/strings/he';
 import { colors, radius, spacing } from '@/src/theme';
@@ -23,12 +24,20 @@ export default function ShareWorkout() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const workouts = useData((s) => s.workouts);
   const w = workouts.find((x) => x.id === id);
-  const records = useMemo(() => (w ? workoutRecords(w, workouts) : []), [w, workouts]);  const highlights = useMemo(() => (w ? workoutHighlights(w) : []), [w]);
+  const exercises = useData((s) => s.exercises);
+  const records = useMemo(() => (w ? workoutRecords(w, workouts) : []), [w, workouts]);
+  const route = useMemo(() => {
+    if (!w) return [];
+    const muscle = new Map(exercises.map((e) => [e.id, e.muscle_group]));
+    return workoutRoute(w, (id) => muscle.get(id), records);
+  }, [w, exercises, records]);
 
   const [shape, setShape] = useState<ShareShape>('story');
   const [background, setBackground] = useState<string>(SHARE_BACKGROUNDS[0]);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [show, setShow] = useState({ stats: true, records: true, exercises: true });
+  const [layout, setLayout] = useState<ShareLayout>('center');
+  // total kg is off by default: time, sets and records say more about most workouts
+  const [show, setShow] = useState<ShareShow>({ time: true, sets: true, records: true, volume: false });
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
   const captureTarget = useRef<ComponentRef<typeof View>>(null);
 
@@ -39,7 +48,7 @@ export default function ShareWorkout() {
 
   if (!w) return null;
 
-  const cardProps = { workout: w, records, highlights, shape, background, photoUri, show };
+  const cardProps = { workout: w, records, route, layout, shape, background, photoUri, show };
 
   /** Renders the full-size hidden card to a PNG file and returns its uri. */
   const capture = async () => {
@@ -85,10 +94,11 @@ export default function ShareWorkout() {
   };
 
   const toggles = [
-    { key: 'stats', label: he.share.stats },
+    { key: 'time', label: he.share.duration },
+    { key: 'sets', label: he.share.sets },
     ...(records.length ? [{ key: 'records', label: he.share.records }] : []),
-    ...(highlights.length ? [{ key: 'exercises', label: he.share.exercises }] : []),
-  ] as { key: keyof typeof show; label: string }[];
+    ...(workoutVolume(w) > 0 ? [{ key: 'volume', label: he.share.volume }] : []),
+  ] as { key: keyof ShareShow; label: string }[];
 
   const thumbH = shape === 'story' ? (THUMB * 16) / 9 : THUMB;
   const ring = (selected: boolean) => ({
@@ -108,6 +118,16 @@ export default function ShareWorkout() {
       <View style={{ alignSelf: 'center', borderRadius: radius.md, overflow: 'hidden' }}>
         <ShareCard {...cardProps} width={previewW} />
       </View>
+
+      <Segmented
+        options={[
+          { key: 'center', label: he.share.layoutCenter },
+          { key: 'column', label: he.share.layoutColumn },
+          { key: 'route', label: he.share.layoutRoute },
+        ]}
+        value={layout}
+        onChange={setLayout}
+      />
 
       <Segmented
         options={[

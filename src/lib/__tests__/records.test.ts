@@ -1,4 +1,4 @@
-import { workoutHighlights, workoutRecords } from '../records';
+import { workoutHighlights, workoutRecords, workoutRoute } from '../records';
 import type { Workout, WorkoutSet } from '../../types/models';
 
 let n = 0;
@@ -89,4 +89,43 @@ test('highlights: each exercise in order with its best set, skipping ones with n
     expect.objectContaining({ name: 'bench', sets: 2, weight_kg: 85, reps: 2 }),
     expect.objectContaining({ name: 'run', cardio: true, sets: 2, distance_m: 3000, duration_sec: 900 }),
   ]);
+});
+
+describe('workoutRoute', () => {
+  const groups: Record<string, 'chest' | 'legs' | 'arms' | 'cardio'> = {
+    'ex-bench': 'chest',
+    'ex-fly': 'chest',
+    'ex-squat': 'legs',
+    'ex-curl': 'arms',
+    'ex-run': 'cardio',
+  };
+  const muscleOf = (id: string) => groups[id];
+
+  test('muscle groups in the order trained, back-to-back exercises of one group merged', () => {
+    const w = workout(5, [
+      set('bench', { exercise_order: 0, weight_kg: 80 }),
+      set('fly', { exercise_order: 1, weight_kg: 20 }),
+      set('squat', { exercise_order: 2, weight_kg: 120 }),
+      set('curl', { exercise_order: 3, weight_kg: 15 }),
+      set('fly', { exercise_order: 4, weight_kg: 22 }),
+    ]);
+    const route = workoutRoute(w, muscleOf);
+    expect(route.map((s) => s.muscle)).toEqual(['chest', 'legs', 'arms', 'chest']);
+    expect(route[0].exercise.name).toBe('bench'); // the heavier of the two chest exercises
+  });
+
+  test('a stop shows its record exercise, even when another exercise there is heavier', () => {
+    const w = workout(5, [set('bench', { exercise_order: 0, weight_kg: 80 }), set('fly', { exercise_order: 1, weight_kg: 25 })]);
+    const route = workoutRoute(w, muscleOf, [{ exerciseName: 'fly', kind: 'weight', weight_kg: 25, reps: 5, gain: 0.1 }]);
+    expect(route).toEqual([expect.objectContaining({ muscle: 'chest', record: true, exercise: expect.objectContaining({ name: 'fly' }) })]);
+  });
+
+  test('skips unknown exercises and ones with nothing done', () => {
+    const w = workout(5, [
+      set('mystery', { exercise_order: 0 }),
+      set('squat', { exercise_order: 1, completed: false }),
+      set('run', { exercise_order: 2, reps: null, weight_kg: null, distance_m: 5000, duration_sec: 1500 }),
+    ]);
+    expect(workoutRoute(w, muscleOf).map((s) => s.muscle)).toEqual(['cardio']);
+  });
 });

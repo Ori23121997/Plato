@@ -1,4 +1,4 @@
-import type { Workout, WorkoutSet } from '../types/models';
+import type { Muscle, Workout, WorkoutSet } from '../types/models';
 
 /** A cardio segment has time or distance instead of reps and weight. */
 export const isCardioSet = (s: WorkoutSet) => s.duration_sec != null || s.distance_m != null;
@@ -124,4 +124,43 @@ export function workoutHighlights(w: Workout): ExerciseHighlight[] {
     });
   }
   return out;
+}
+
+export interface RouteStop {
+  muscle: Muscle;
+  /** the stop's main exercise: one with a record, else the heaviest (or longest, for cardio) */
+  exercise: ExerciseHighlight;
+  record: boolean;
+}
+
+/**
+ * The workout as a route of muscle groups, in the order they were trained (chest → legs → arms).
+ * Back-to-back exercises of the same group are one stop. Exercises whose group is unknown
+ * (a deleted custom exercise) are skipped.
+ */
+export function workoutRoute(w: Workout, muscleOf: (exerciseId: string) => Muscle | undefined, records: WorkoutRecord[] = []): RouteStop[] {
+  const recordNames = new Set(records.map((r) => r.exerciseName));
+  const better = (a: ExerciseHighlight, b: ExerciseHighlight) =>
+    a.cardio ? a.distance_m > b.distance_m || (a.distance_m === b.distance_m && a.duration_sec > b.duration_sec) : a.weight_kg > b.weight_kg;
+  const stops: RouteStop[] = [];
+  // by position in the workout, so an exercise done again later is a later stop
+  const byOrder = new Map<number, WorkoutSet[]>();
+  for (const s of [...w.sets].sort((a, b) => a.exercise_order - b.exercise_order || a.set_index - b.set_index)) {
+    byOrder.set(s.exercise_order, [...(byOrder.get(s.exercise_order) ?? []), s]);
+  }
+  for (const sets of byOrder.values()) {
+    const id = sets[0].exercise_id;
+    const muscle = id ? muscleOf(id) : undefined;
+    const h = workoutHighlights({ ...w, sets }).at(0);
+    if (!muscle || !h) continue;
+    const record = recordNames.has(h.name);
+    const last = stops.at(-1);
+    if (last && last.muscle === muscle) {
+      if ((record && !last.record) || (record === last.record && better(h, last.exercise))) {
+        last.exercise = h;
+        last.record = record;
+      }
+    } else stops.push({ muscle, exercise: h, record });
+  }
+  return stops;
 }
