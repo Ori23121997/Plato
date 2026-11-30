@@ -1,63 +1,81 @@
 # Plato
 
-A Hebrew (RTL) gym-tracking app for iPhone. Build training programs, run workouts with rest timers, and keep a history with notes.
+**An offline-first gym tracker for iPhone, built for Hebrew speakers.**
 
-Stack: Expo SDK 58 (React Native + TypeScript, Expo Router) · Supabase (auth, Postgres, storage) · Zustand (offline-first local store).
+Plato lets you build training programs (or start from 15 ready-made plans), run a workout with rest timers, log reps × weight or time × distance, track personal records, and share a finished workout as an image to Instagram or WhatsApp. The whole app is in Hebrew with a forced right-to-left layout, and it keeps working with no signal in the gym, syncing when the phone is back online.
 
-**Cost: $0 while developing.** The only paid item is the Apple Developer Program ($99/yr), and you only need it when you publish.
+A personal project, designed and built end to end: product, UI, mobile app, database, privacy compliance and launch preparation.
+
+| | |
+|---|---|
+| **App** | React Native 0.88 · Expo SDK 58 · Expo Router · TypeScript |
+| **State** | Zustand, persisted on the device (the device is the source of truth) |
+| **Backend** | Supabase: Postgres with Row Level Security, Auth (email, Google, Apple), Storage |
+| **Quality** | 131 Jest tests · ESLint · strict TypeScript · `expo-doctor` |
+| **Cost** | $0 to develop and run; the only paid item is the Apple Developer account at launch |
 
 ---
 
-## 1. One-time setup (free)
+## Features
 
-### Supabase
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste and run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (about 65 exercises).
-3. In **Project Settings → API**, copy the Project URL and the `anon` public key into `.env`:
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-   ```
-   (`.env.example` shows the format. `.env` is git-ignored.)
-4. In **Authentication → URL Configuration → Redirect URLs**, add `plato://**` and `exp://**`. These are needed for Google sign-in, email confirmation and password reset.
-5. Optional, for Google sign-in: in **Google Cloud Console**, create an OAuth "Web application" client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`. Then enable **Authentication → Providers → Google** in Supabase and paste in the client ID and secret.
+- **Programs and workouts:** build programs from 130 exercises, or add your own. Set targets per set, and use rest timers that still fire as notifications while the phone is locked. The live workout survives the app being killed.
+- **Ready-made plans:** 15 classic plans (5 for each level) with drawn covers and a level and goal filter. Adding one copies each day into your own editable programs.
+- **Cardio:** running, rowing and other cardio are logged as time + distance segments, with pace worked out automatically. Units are kg or lb, cm or in, km or mi.
+- **History and records:** workouts with notes, volume, a body-weight chart, and personal records (heavier top set, more reps at the same weight, longer distance).
+- **Share a workout:** a story (9:16) or square image with the logo, stats, new records and exercises. Choose a drawn background or your own photo, then share it or save it to Photos.
+- **Form videos:** each strength exercise links to a chosen 2–4 minute YouTube tutorial that plays in Youtube app.
+- **Smart exercise search:** finds Hebrew whatever the spelling or word order, with small typos and gym nicknames (e.g. בנץ' → bench press).
+- **Account and privacy:** sign-up flow, password reset through a small web page that opens the app (PKCE), CSV export, in-app feedback, and full account deletion. Privacy text written for Israeli privacy law, with an unticked consent box.
 
-> The free Supabase project pauses after 7 days without activity. Open the dashboard and click "Restore".
+## Engineering highlights
 
-### Run it on your iPhone (no Mac, no paid account)
-1. Install **Expo Go** from the App Store on your iPhone.
-2. On the PC, run:
+- **Offline-first sync** (`src/stores/data.ts`, `src/lib/sync/`)
+  - Every change updates the local store first and is queued in an **outbox**.
+  - IDs are created on the device, so a retry never makes a duplicate.
+  - Network, auth, rate-limit and "migration not run yet" errors keep the change for later; only permanent data errors drop it.
+  - Pulls are **incremental**: only workouts changed since the last server timestamp, plus the id list to catch deletions on another device. Every list is paged past Supabase's 1000-row limit, and a full re-check runs once a day.
+- **Security in the database** (`supabase/migrations/`): Row Level Security on every table, so each user can only read and write their own rows. A security-definer RPC handles account deletion. A trigger creates the profile at sign-up. Feedback is limited to 20 messages a day per user.
+- **Right-to-left done properly** (`src/components/ui.tsx`)
+  - The layout is forced to RTL on every screen.
+  - Text inputs are aligned by hand, because iOS doesn't flip them.
+  - A fixed-size LTR wrapper keeps the native switch from being drawn off-screen.
+  - Every screen is checked against the smallest iPhone width (375pt).
+- **Graphics drawn in code:** the logo, plan covers and share-image backgrounds are SVG strings built in TypeScript. Tests parse each one, because a single malformed attribute renders nothing.
+- **One source for content:** the 15 plans are written once (`scripts/generate-plans.js`). The generator writes both the copy shipped in the app and the SQL migration, and a test fails if the two ever differ.
+- **Tests that act like users** (`src/stores/__tests__/userJourneys.test.ts`): every plan is added, two workouts are logged from it, and the outbox and personal records are checked, all offline.
+
+## Project structure
+
+```
+app/                 Screens (Expo Router): tabs, live workout, finish, share, settings, auth
+src/stores/          data.ts (offline store + outbox), activeWorkout.ts (live workout + rest timer)
+src/lib/sync/        outbox replay and incremental pull
+src/lib/             records, stats, units, exercise search, CSV export
+src/components/      UI kit, share card, plan covers, logo
+src/strings/he.ts    every piece of UI text (Hebrew)
+supabase/            schema + RLS migrations (0001–0011), exercise seed, usage queries
+scripts/             plan generator, app-icon renderer
+docs/                launch checklist, privacy compliance notes, public privacy/terms/support pages
+```
+
+## Running it locally
+
+1. **Supabase (free):** create a project, then run `supabase/migrations/*.sql` in order in the SQL editor, then `supabase/seed.sql`.
+2. **Environment:** copy `.env.example` to `.env` and fill in the project URL and anon key.
+3. **Auth redirects:** in Supabase, add `plato://**` and `exp://**` to the auth redirect URLs.
+4. **Start the app:**
    ```
    npm install
    npm start
    ```
-3. Scan the QR code with the iPhone camera. The phone and PC need to be on the same Wi-Fi; if they can't be, use `npx expo start --tunnel`.
+   Scan the QR code with **Expo Go** on an iPhone. No Mac or paid account is needed.
 
-The first launch switches the app to RTL and reloads it once.
-
-## 2. Commands
-| | |
+| Command | |
 |---|---|
 | `npm start` | dev server (Expo Go) |
-| `npm test` | unit tests (Jest) |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript |
-| `npx expo-doctor` | dependency / config check |
+| `npm test` | Jest tests |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run plans` | regenerate the ready-made plans (app copy + SQL) |
+| `npm run icons` | render the app icons from the logo |
 
-## 3. Publishing (the only paid step)
-1. Join the Apple Developer Program ($99/yr).
-2. Sign in with Apple: enable the Apple provider in Supabase (Client ID = `com.origerstein.plato`). Add `"usesAppleSignIn": true` under `ios` in `app.json`, and set `EXPO_PUBLIC_ENABLE_APPLE=true`. Apple requires this button whenever Google sign-in is offered.
-3. Replace the placeholder icon and splash in `assets/images/` with the Plato artwork (1024×1024 icon; `npm run icons` renders it from the logo).
-4. Publish a privacy policy page (free, e.g. GitHub Pages) and fill in the App Store privacy labels.
-5. Run `npx eas-cli@latest build --platform ios --profile production`, then `npx eas-cli@latest submit --platform ios`. The free EAS tier is enough.
-6. Test with TestFlight, then submit for review.
-
-## 4. How it's built
-- `app/`: screens (Expo Router). The tabs are `profile`, `programs`, `workout` and `history`. `session.tsx` is the live workout, and `finish.tsx` is the summary and note.
-- `src/stores/data.ts`: the **device is the source of truth**. Every change updates the local store right away and is queued in an **outbox**. `sync()` pushes the queue to Supabase when online, then pulls fresh data. IDs are generated on the device, so retries are safe.
-- `src/stores/activeWorkout.ts`: the running workout, persisted, so killing the app never loses it. It also handles the rest timer and its local notification.
-- `src/lib/sync/outbox.ts`: replays queued writes. It stops on a network error and drops writes the server permanently rejects.
-- `src/strings/he.ts`: all UI text. `src/theme`: kg plate color palette.
-- `supabase/`: schema, Row Level Security (each user sees only their own rows), sign-up trigger, account-deletion RPC, exercise seed.
-
-YouTube guides: every seeded exercise links to a curated 2-4 minute form video (`supabase/seed.sql`; for an existing database, run `supabase/migrations/0003_exercise_videos.sql`). A direct video link (youtu.be/… or watch?v=…) plays inside the app; you can paste your own per exercise in the program editor.
+The steps for publishing to the App Store (Apple Developer account, Sign in with Apple, EAS build, TestFlight) are in [`docs/LAUNCH.md`](docs/LAUNCH.md).

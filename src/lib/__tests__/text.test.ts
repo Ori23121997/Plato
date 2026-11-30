@@ -5,8 +5,8 @@ import { cleanEmail, cleanUsername } from '../text';
 
 describe('cleanEmail', () => {
   it('removes invisible RTL/LTR marks, spaces and uppercase', () => {
-    expect(cleanEmail('‎Ori@Gmail.com‏ ')).toBe('ori@gmail.com');
-    expect(cleanEmail('ori⁦@gmail.com⁩')).toBe('ori@gmail.com');
+    expect(cleanEmail('‎Dana@Example.com‏ ')).toBe('dana@example.com');
+    expect(cleanEmail('dana⁦@example.com⁩')).toBe('dana@example.com');
   });
   it('cleans usernames', () => {
     expect(cleanUsername('‏ori_g ')).toBe('ori_g');
@@ -15,9 +15,9 @@ describe('cleanEmail', () => {
 
 describe('email validation (regression: RTL keyboard marks rejected valid emails)', () => {
   it('accepts an email typed with hidden bidi marks and outputs the clean value', () => {
-    const r = signInSchema.safeParse({ email: 'ori@gmail.com‏', password: 'x' });
+    const r = signInSchema.safeParse({ email: 'dana@example.com‏', password: 'x' });
     expect(r.success).toBe(true);
-    expect(r.data?.email).toBe('ori@gmail.com');
+    expect(r.data?.email).toBe('dana@example.com');
   });
   it('still rejects real garbage', () => {
     expect(signInSchema.safeParse({ email: 'ori@', password: 'x' }).success).toBe(false);
