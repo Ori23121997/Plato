@@ -10,7 +10,7 @@ import { useData } from '../data';
 
 jest.mock('../../lib/supabase', () => ({ supabase: {} }));
 // "offline": nothing is sent, so every write stays in the outbox where the test can read it
-jest.mock('../../lib/sync/outbox', () => ({ flushOutbox: jest.fn(async () => ({ done: [], offline: true })) }));
+jest.mock('../../lib/sync/outbox', () => ({ flushOutbox: jest.fn(async () => ({ done: [], rejected: [], offline: true })) }));
 
 declare const require: (module: string) => { readFileSync: (path: string, encoding: string) => string };
 declare const __dirname: string;

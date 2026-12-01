@@ -1,4 +1,4 @@
-import { flushOutbox, isRetryable, Op } from '../outbox';
+import { flushOutbox, HELD, isRetryable, Op } from '../outbox';
 
 // Each call to supabase.from(...).<method>() resolves with the next queued result.
 const mockResults: { error: { message?: string; code?: string } | null; status?: number }[] = [];
@@ -40,21 +40,43 @@ beforeEach(() => {
 
 it('replays all ops in order when online', async () => {
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: ['1', '2', '3', '4'], offline: false });
+  expect(res).toEqual({ done: ['1', '2', '3', '4'], rejected: [], offline: false });
   expect(mockCalls).toEqual(['upsert:workouts', 'upsert:workout_sets', 'update:workouts', 'delete:workouts']);
 });
 
 it('stops at the first network failure and keeps the rest queued', async () => {
   mockResults.push({ error: null }, { error: { message: 'TypeError: Network request failed' } });
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: ['1'], offline: true });
+  expect(res).toEqual({ done: ['1'], rejected: [], offline: true });
   expect(mockCalls).toHaveLength(2);
 });
 
-it('drops an op the server permanently rejects and continues', async () => {
+it('reports an op the server rejects (instead of dropping it) and continues', async () => {
   mockResults.push({ error: { message: 'violates check constraint', code: '23514' } });
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: ['1', '2', '3', '4'], offline: false });
+  expect(res).toEqual({
+    done: ['2', '3', '4'],
+    rejected: [{ id: '1', error: 'violates check constraint' }],
+    offline: false,
+  });
+});
+
+it('after a rejection, holds back the same item’s later ops so they stay in order', async () => {
+  const tagged: Op[] = [
+    { ...ops[0], ref: 'workout:w1' },
+    { ...ops[1], ref: 'workout:w1' },
+    { ...ops[3], ref: 'workout:w0' },
+    { ...ops[2], ref: 'workout:w1' },
+  ];
+  mockResults.push({ error: { message: 'violates check constraint', code: '23514' } });
+  const res = await flushOutbox(tagged);
+  expect(res.done).toEqual(['4']); // the other item still goes through
+  expect(res.rejected).toEqual([
+    { id: '1', error: 'violates check constraint' },
+    { id: '2', error: HELD },
+    { id: '3', error: HELD },
+  ]);
+  expect(mockCalls).toEqual(['upsert:workouts', 'delete:workouts']); // held ops were never sent
 });
 
 it('skips empty upserts without a request', async () => {
@@ -66,20 +88,20 @@ it('skips empty upserts without a request', async () => {
 it('keeps everything queued when the user has no login session', async () => {
   mockAuth.session = null;
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: [], offline: true });
+  expect(res).toEqual({ done: [], rejected: [], offline: true });
   expect(mockCalls).toHaveLength(0);
 });
 
 it('keeps the op queued when the login token expired', async () => {
   mockResults.push({ error: null }, { error: { message: 'JWT expired', code: 'PGRST303' }, status: 401 });
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: ['1'], offline: true });
+  expect(res).toEqual({ done: ['1'], rejected: [], offline: true });
 });
 
 it('keeps the op queued during a server outage', async () => {
   mockResults.push({ error: { message: 'Service Unavailable', code: '503' }, status: 503 });
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: [], offline: true });
+  expect(res).toEqual({ done: [], rejected: [], offline: true });
 });
 
 it('classifies errors', () => {
@@ -101,6 +123,6 @@ it('keeps the op queued when the database is missing a column (migration not run
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
   mockResults.push({ error: null }, { error: { message: "Could not find the 'distance_m' column", code: 'PGRST204' }, status: 400 });
   const res = await flushOutbox(ops);
-  expect(res).toEqual({ done: ['1'], offline: true });
+  expect(res).toEqual({ done: ['1'], rejected: [], offline: true });
   warn.mockRestore();
 });

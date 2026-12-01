@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/src/components/Icon';
+import { SyncProblem } from '@/src/components/SyncProblem';
 import { Button, Card, Empty, IconButton, Screen, styles, T } from '@/src/components/ui';
 import { clone, newId } from '@/src/lib/id';
 import { useData } from '@/src/stores/data';
@@ -91,6 +92,7 @@ export default function Programs() {
             </View>
           )}
         </View>
+        <SyncProblem />
 
         {selectMode ? (
           <View style={[styles.row, { justifyContent: 'space-between' }]}>

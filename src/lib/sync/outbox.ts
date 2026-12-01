@@ -4,14 +4,25 @@ import { supabase } from '../supabase';
  * Offline-first write queue. Every change is applied to the local store immediately and an Op is
  * queued here. `flushOutbox` replays ops in order when online. All ids are generated on the device,
  * so replaying an op twice is harmless (upsert / delete are idempotent).
+ *
+ * `ref` names the local item an op belongs to (e.g. "workout:<id>", "profile"). Once one op of an
+ * item is rejected, the item's later ops are held back too, so they never reach the server out of order.
  */
-export type Op =
-  | { id: string; kind: 'upsert'; table: string; rows: Record<string, unknown>[]; onConflict?: string }
-  | { id: string; kind: 'update'; table: string; match: Record<string, unknown>; patch: Record<string, unknown> }
-  | { id: string; kind: 'delete'; table: string; column: string; value: string };
+type Base = { id: string; table: string; ref?: string };
+export type Op = Base &
+  (
+    | { kind: 'upsert'; rows: Record<string, unknown>[]; onConflict?: string }
+    | { kind: 'update'; match: Record<string, unknown>; patch: Record<string, unknown> }
+    | { kind: 'delete'; column: string; value: string }
+  );
 
-/** `offline`: the flush stopped early and the remaining ops must stay queued for the next sync. */
-export type FlushResult = { done: string[]; offline: boolean };
+/**
+ * done: sent. rejected: refused by the server, or held behind a refused op of the same item.
+ * offline: the flush stopped early (no login, network or a temporary server error) and the rest stay queued.
+ */
+export type FlushResult = { done: string[]; rejected: { id: string; error: string }[]; offline: boolean };
+
+export const HELD = 'held behind an earlier rejected change';
 
 type OpError = { message?: string; code?: string };
 
@@ -27,7 +38,7 @@ const SCHEMA_MISSING = new Set(['PGRST202', 'PGRST204', 'PGRST205', '42703', '42
  *   PGRST204/PGRST205/PGRST202, or Postgres 42703/42P01/42883. The op waits until the migration is run,
  *   instead of the workout being thrown away.
  * Anything else (constraint violation, RLS rejection with a valid login) will fail the same way on every
- * retry, so the op is dropped instead of blocking the queue forever.
+ * retry, so it does not stop the queue: the op is reported as rejected and kept by the caller (see `data.ts`).
  */
 export function isRetryable(error: OpError, status?: number): boolean {
   if (!error.code) return true;
@@ -49,21 +60,30 @@ async function run(op: Op): Promise<{ error: OpError | null; status?: number }> 
   }
 }
 
-/** Replays ops in order. Stops at the first retryable failure; drops ops the server permanently rejects. */
+/**
+ * Replays ops in order. Stops at the first retryable failure (the rest stay queued). Ops the server
+ * permanently rejects are reported, not dropped: the caller keeps them so the user's data is never lost silently.
+ */
 export async function flushOutbox(ops: Op[]): Promise<FlushResult> {
   const done: string[] = [];
-  if (ops.length === 0) return { done, offline: false };
+  const rejected: FlushResult['rejected'] = [];
+  if (ops.length === 0) return { done, rejected, offline: false };
 
-  // Without a valid login every write is rejected by RLS (and would be dropped as "permanent"),
-  // so wait until there is one. getSession() also refreshes an expired token.
+  // Without a valid login every write is rejected by RLS, so wait until there is one.
+  // getSession() also refreshes an expired token.
   try {
     const { data } = await supabase.auth.getSession();
-    if (!data.session) return { done, offline: true };
+    if (!data.session) return { done, rejected, offline: true };
   } catch {
-    return { done, offline: true };
+    return { done, rejected, offline: true };
   }
 
+  const blocked = new Set<string>();
   for (const op of ops) {
+    if (op.ref && blocked.has(op.ref)) {
+      rejected.push({ id: op.id, error: HELD });
+      continue;
+    }
     let error: OpError | null = null;
     let status: number | undefined;
     try {
@@ -74,12 +94,15 @@ export async function flushOutbox(ops: Op[]): Promise<FlushResult> {
     if (error && isRetryable(error, status)) {
       if (error.code && SCHEMA_MISSING.has(error.code))
         console.warn(`[sync] ${op.table} is missing a column or table; run the latest migration. Kept for later:`, error.message);
-      return { done, offline: true };
+      return { done, rejected, offline: true };
     }
-    if (error) console.warn(`[sync] server rejected ${op.kind} ${op.table}:`, error.message);
-    done.push(op.id); // success, or a permanent server rejection that retrying won't fix
+    if (error) {
+      console.warn(`[sync] server rejected ${op.kind} ${op.table}:`, error.message);
+      rejected.push({ id: op.id, error: error.message ?? error.code ?? 'rejected' });
+      if (op.ref) blocked.add(op.ref);
+    } else done.push(op.id);
   }
-  return { done, offline: false };
+  return { done, rejected, offline: false };
 }
 
 /** An Op before it gets its queue id (distributive Omit keeps the union intact). */
