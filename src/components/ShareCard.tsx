@@ -12,7 +12,6 @@ import { PlatoLogo } from './PlatoLogo';
 import { SHARE_PHOTOS } from './sharePhotos';
 
 export type ShareLayout = 'center' | 'column' | 'route';
-export const SHARE_LAYOUTS: ShareLayout[] = ['center', 'column', 'route'];
 
 /** The card is designed 360 wide; everything is multiplied by width / 360, so preview and image match. */
 export const SHARE_DESIGN_WIDTH = 360;
