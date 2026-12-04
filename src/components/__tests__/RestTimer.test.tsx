@@ -7,7 +7,7 @@ import { RestTimer } from '../RestTimer';
 // The countdown on screen. It is computed from the timer's absolute end time (`endsAt`), never by counting
 // ticks, so it stays right after the phone sleeps, the app is in the background, or the app restarts.
 
-jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(async () => {}),
   NotificationFeedbackType: { Success: 'success' },
