@@ -51,7 +51,7 @@ flowchart LR
     NT["local notification"]
     UI --> DS
     UI --> AW
-    DS -- "1. change applied locally" --> OB
+    DS -- "step 1: change applied locally" --> OB
     DS <--> AS
     AW <--> AS
     AW --> NT
@@ -65,8 +65,8 @@ flowchart LR
     API --> PG
   end
 
-  OB -- "2. flush: upsert / update / delete" --> API
-  API -- "3. pull: changed rows only" --> DS
+  OB -- "step 2: flush (upsert / update / delete)" --> API
+  API -- "step 3: pull (changed rows only)" --> DS
   UI <--> AUTH
   UI --> ST
 ```
@@ -106,15 +106,76 @@ erDiagram
   EXERCISES |o--o{ WORKOUT_SETS : "logged as"
   PROGRAMS |o--o{ WORKOUTS : "started from"
 
-  PROFILES { uuid id PK "= auth user id" text username "unique" text level text goal numeric height_cm }
-  EXERCISES { uuid id PK text name_he text muscle_group text default_youtube_url bool is_custom uuid owner_id }
-  PROGRAMS { uuid id PK uuid user_id text nickname timestamptz updated_at }
-  PROGRAM_EXERCISES { uuid id PK uuid program_id uuid exercise_id int sets int reps_min int reps_max int rest_seconds int duration_sec numeric distance_m }
-  PROGRAM_SETS { uuid id PK uuid program_exercise_id int set_index numeric weight_kg }
-  WORKOUTS { uuid id PK "made on the phone" uuid program_id text program_name_snapshot timestamptz started_at int duration_sec timestamptz updated_at }
-  WORKOUT_SETS { uuid id PK "made on the phone" uuid workout_id uuid exercise_id text exercise_name_snapshot int reps numeric weight_kg int duration_sec numeric distance_m bool completed }
-  BODY_MEASUREMENTS { uuid id PK uuid user_id numeric weight_kg numeric height_cm timestamptz measured_at }
-  FEEDBACK { uuid id PK uuid user_id text kind text message }
+  PROFILES {
+    uuid id PK "= auth user id"
+    text username "unique"
+    text level
+    text goal
+    numeric height_cm
+  }
+  EXERCISES {
+    uuid id PK
+    text name_he
+    text muscle_group
+    text default_youtube_url
+    bool is_custom
+    uuid owner_id
+  }
+  PROGRAMS {
+    uuid id PK
+    uuid user_id
+    text nickname
+    timestamptz updated_at
+  }
+  PROGRAM_EXERCISES {
+    uuid id PK
+    uuid program_id
+    uuid exercise_id
+    int sets
+    int reps_min
+    int reps_max
+    int rest_seconds
+    int duration_sec
+    numeric distance_m
+  }
+  PROGRAM_SETS {
+    uuid id PK
+    uuid program_exercise_id
+    int set_index
+    numeric weight_kg
+  }
+  WORKOUTS {
+    uuid id PK "made on the phone"
+    uuid program_id
+    text program_name_snapshot
+    timestamptz started_at
+    int duration_sec
+    timestamptz updated_at
+  }
+  WORKOUT_SETS {
+    uuid id PK "made on the phone"
+    uuid workout_id
+    uuid exercise_id
+    text exercise_name_snapshot
+    int reps
+    numeric weight_kg
+    int duration_sec
+    numeric distance_m
+    bool completed
+  }
+  BODY_MEASUREMENTS {
+    uuid id PK
+    uuid user_id
+    numeric weight_kg
+    numeric height_cm
+    timestamptz measured_at
+  }
+  FEEDBACK {
+    uuid id PK
+    uuid user_id
+    text kind
+    text message
+  }
 ```
 
 Not shown: `plan_templates` (the 15 ready-made plans, read-only, days stored as JSON) and `app_config` (one row, a minimum app version, unused).
