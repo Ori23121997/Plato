@@ -22,6 +22,8 @@ export interface UpdateRequired {
  * Asks the server once per launch for the oldest app version that still works (table `app_config`, 0005).
  * Returns what to show when this build is older, or null. Offline, or on any error, the app keeps working:
  * this only blocks a version the server explicitly says is too old.
+ * Prepared for the App Store, not published: `min_ios_version` is empty, so it never blocks anything, and
+ * `store_url` (the update button) would point at a store page that does not exist yet.
  */
 export function useUpdateRequired(): UpdateRequired | null {
   const [required, setRequired] = useState<UpdateRequired | null>(null);

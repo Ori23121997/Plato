@@ -87,9 +87,11 @@ export async function signInGoogle(): Promise<boolean> {
   return true;
 }
 
+// Prepared for the App Store, not published: Sign in with Apple needs a paid Apple Developer account and a
+// store build, so it is off (EXPO_PUBLIC_ENABLE_APPLE=false) and has never run against the real Apple service.
 export const appleEnabled = process.env.EXPO_PUBLIC_ENABLE_APPLE === 'true';
 
-/** Native Sign in with Apple (requires the paid Apple Developer account — enabled at release). */
+/** Native Sign in with Apple. Off unless EXPO_PUBLIC_ENABLE_APPLE is 'true' (see above). */
 export async function signInApple(): Promise<boolean> {
   try {
     const cred = await AppleAuthentication.signInAsync({
