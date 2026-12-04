@@ -237,6 +237,7 @@ from (values
   ('Thruster',                        'https://www.youtube.com/watch?v=SnHdBY_sK6M'),  -- 1:53 Howcast
   ('Box Jump',                        'https://www.youtube.com/watch?v=hxldG9FX4j4'),  -- 2:43 ScottHermanFitness
   ('Battle Ropes',                    'https://www.youtube.com/watch?v=w-pmdlakDOE'),  -- 2:12 Colossus Fitness
-  ('Power Clean',                     'https://www.youtube.com/watch?v=ORGBFvyUwGs')   -- 2:28 Peak Strength
+  ('Power Clean',                     'https://www.youtube.com/watch?v=ORGBFvyUwGs'),  -- 2:28 Peak Strength
+  ('Farmer''s Walk',                  'https://www.youtube.com/watch?v=E94UNm8fD-4')   -- 2:43 Colossus Fitness
 ) as v(name_en, url)
 where e.name_en = v.name_en and not e.is_custom;

@@ -8,17 +8,24 @@ declare const __dirname: string;
 // Reads supabase/seed.sql, the full list for a fresh database.
 const seed = require('fs').readFileSync(`${__dirname}/../../../supabase/seed.sql`, 'utf8');
 
+// SQL writes an apostrophe inside a string as '' ("Farmer''s Walk"): names must allow it, or such rows are
+// silently skipped (that hid a missing video once). `sqlText` turns '' back into '.
+const sqlText = (s: string) => s.replace(/''/g, "'");
 // ('name_he', 'Name En', 'muscle', 'equipment'[, 'url'])
-const exercises = [...seed.matchAll(/^\s*\('(?:[^']|'')+',\s*'([^']+)',\s*'([a-z_]+)',\s*'(?:[^']|'')+'(?:,\s*'([^']+)')?\)/gm)].map(
-  (m) => ({ name: m[1], muscle: m[2], url: m[3] }),
-);
+const exercises = [
+  ...seed.matchAll(/^\s*\('(?:[^']|'')+',\s*'((?:[^']|'')+)',\s*'([a-z_]+)',\s*'(?:[^']|'')+'(?:,\s*'([^']+)')?\)/gm),
+].map((m) => ({ name: sqlText(m[1]), muscle: m[2], url: m[3] }));
 // ('Name En', 'https://…') rows of the "update … set default_youtube_url" blocks
 const updates = new Map(
-  [...seed.matchAll(/^\s*\('([^']+)',\s*'(https:\/\/www\.youtube\.com\/[^']+)'\)/gm)].map((m) => [m[1], m[2]]),
+  [...seed.matchAll(/^\s*\('((?:[^']|'')+)',\s*'(https:\/\/www\.youtube\.com\/[^']+)'\)/gm)].map((m) => [sqlText(m[1]), m[2]]),
 );
 
 test('the seed lists the exercises', () => {
   expect(exercises.length).toBeGreaterThan(120);
+});
+
+test('names with an apostrophe are read too', () => {
+  expect(exercises.map((e) => e.name)).toContain("Farmer's Walk");
 });
 
 test('every strength exercise has a direct YouTube video link', () => {
