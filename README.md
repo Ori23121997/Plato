@@ -11,7 +11,7 @@ It is a portfolio project. It runs in Expo Go and was prepared for the App Store
 | **App** | React Native 0.88 · Expo SDK 58 · Expo Router · TypeScript (strict) |
 | **State** | Zustand stores persisted on the device with AsyncStorage |
 | **Backend** | Supabase: Postgres with Row Level Security, Auth, Storage |
-| **Quality** | 236 Jest tests · ESLint · GitHub Actions CI (typecheck, lint, tests) |
+| **Quality** | 241 Jest tests · ESLint · GitHub Actions CI (typecheck, lint, tests) |
 | **Cost** | $0: Expo Go for development, Supabase free plan |
 
 ---
@@ -208,7 +208,7 @@ Database-side logic (`supabase/migrations/`):
 
 ## Testing
 
-236 Jest tests in 22 files (`npm test`), run on every push and pull request by [GitHub Actions](.github/workflows/ci.yml). Supabase is replaced by a fake, so the tests need no network and no secrets.
+241 Jest tests in 23 files (`npm test`), run on every push and pull request by [GitHub Actions](.github/workflows/ci.yml). Supabase is replaced by a fake, so the tests need no network and no secrets.
 
 - **Sync** (`src/lib/sync/__tests__/`, `src/stores/__tests__/data.test.ts`):
   - outbox order, retries, rejected changes;

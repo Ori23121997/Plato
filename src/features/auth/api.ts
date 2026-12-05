@@ -140,6 +140,18 @@ export async function changePassword(password: string) {
   if (error) throw error;
 }
 
+/**
+ * Tries to send waiting changes, then counts the items (a workout, a program, the profile…) that still
+ * haven't reached the server: queued ones and ones the server rejected. Signing out deletes them from the
+ * phone, so the settings screen asks first when this is more than 0.
+ */
+export async function unsyncedItemsAfterSync(): Promise<number> {
+  await useData.getState().sync();
+  const { outbox, failed } = useData.getState();
+  return new Set([...outbox, ...failed].map((o) => o.ref ?? o.id)).size;
+}
+
+/** Signs out and clears this phone's copy of the data, including anything not yet sent (see above). */
 export async function signOut() {
   await useData.getState().sync(); // try to push anything pending first
   useActiveWorkout.getState().clear();
