@@ -261,7 +261,7 @@ docs/                privacy and terms pages, privacy-law notes, demo script; Ap
 - **Not published.** It runs in Expo Go only. The App Store material (`docs/LAUNCH.md`, `docs/app-store-listing.md`) was prepared but never used.
 - **iPhone only.** Android was never tested, and the web build is not supported.
 - **Hebrew only**, with a forced right-to-left layout.
-- **Sign-in:** email and password works. Sign in with Apple is written but switched off (it needs a paid Apple Developer account). A "Continue with Google" button is on the welcome screen, but Google sign-in does not work; the cause has not been investigated.
+- **Sign-in:** email and password works. Sign in with Apple is written but switched off (it needs a paid Apple Developer account). Google sign-in is written but does not work (the cause has not been investigated), so its button is hidden (`EXPO_PUBLIC_ENABLE_GOOGLE=false`).
 - **Conflicts:** last save wins per workout and per program; two phones editing the same item offline will lose one of the edits.
 - **Password reset** works only on the phone that asked for it (PKCE), and depends on the hosted reset page.
 - **Security testing:** RLS policies were reviewed in the migration files and probed from outside without signing in (no private rows readable, writes refused). Isolation between two signed-in users was not tested against the live database.

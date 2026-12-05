@@ -70,7 +70,11 @@ export async function resetPassword(email: string) {
   if (error) throw error;
 }
 
-/** Google via Supabase's browser OAuth flow — works in Expo Go, no paid account needed. */
+// Google sign-in does not work yet (the cause was not investigated), so its button is hidden unless
+// EXPO_PUBLIC_ENABLE_GOOGLE is 'true'. The code is kept for when it is fixed.
+export const googleEnabled = process.env.EXPO_PUBLIC_ENABLE_GOOGLE === 'true';
+
+/** Google via Supabase's browser OAuth flow (Expo Go, no paid account needed). Off: see googleEnabled. */
 export async function signInGoogle(): Promise<boolean> {
   const redirectTo = Linking.createURL('auth-callback');
   const { data, error } = await supabase.auth.signInWithOAuth({
