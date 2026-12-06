@@ -1,5 +1,7 @@
 # App Store listing (copy-paste into App Store Connect)
 
+> **Status: prepared for the App Store, not published.** Plato is a portfolio project and was never submitted. This listing text was written ahead of time and was never submitted.
+
 Primary language: **Hebrew**. Category: **Health & Fitness**. Age rating: **4+** (questionnaire: "None" everywhere).
 
 ## Name (max 30)

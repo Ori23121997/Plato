@@ -5,7 +5,7 @@ import { Alert, Platform, View } from 'react-native';
 
 import { PlatoLogo } from '@/src/components/PlatoLogo';
 import { Button, Screen, T } from '@/src/components/ui';
-import { appleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
+import { appleEnabled, googleEnabled, signInApple, signInGoogle } from '@/src/features/auth/api';
 import { authErrorMessage } from '@/src/features/auth/errors';
 import { isSupabaseConfigured } from '@/src/lib/supabase';
 import { he } from '@/src/strings/he';
@@ -60,12 +60,14 @@ export default function Welcome() {
             onPress={() => run('apple', signInApple)}
           />
         ) : null}
-        <Button
-          variant="secondary"
-          title={he.auth.continueGoogle}
-          loading={busy === 'google'}
-          onPress={() => run('google', signInGoogle)}
-        />
+        {googleEnabled ? (
+          <Button
+            variant="secondary"
+            title={he.auth.continueGoogle}
+            loading={busy === 'google'}
+            onPress={() => run('google', signInGoogle)}
+          />
+        ) : null}
         <Button title={he.auth.continueEmail} onPress={() => router.push('/(auth)/sign-up')} />
         <Button variant="ghost" title={he.auth.haveAccount} onPress={() => router.push('/(auth)/sign-in')} />
       </View>

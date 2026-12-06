@@ -89,6 +89,11 @@ export const he = {
     signIn: 'התחברות',
     signUp: 'הרשמה',
     signOut: 'התנתקות',
+    // signing out deletes this phone's copy of the data, so changes not yet on the server would be lost
+    signOutUnsyncedTitle: 'יש שינויים שעוד לא נשמרו בשרת',
+    signOutUnsyncedBody: (n: number) =>
+      `${n === 1 ? 'פריט אחד עוד לא הגיע' : `${n} פריטים עוד לא הגיעו`} לשרת, למשל כי אין חיבור לאינטרנט. התנתקות עכשיו תמחק אותם מהטלפון. כדאי להתחבר לאינטרנט ולנסות שוב.`,
+    signOutAnyway: 'להתנתק בכל זאת',
     email: 'אימייל',
     password: 'סיסמה',
     confirmPassword: 'אימות סיסמה',

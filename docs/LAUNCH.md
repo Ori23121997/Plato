@@ -1,5 +1,7 @@
 # Launch checklist (iPhone only)
 
+> **Status: prepared for the App Store, not published.** Plato is a portfolio project and was never submitted. This file is kept to show what releasing it would take; nothing here has been done unless the step says so.
+
 Steps you do yourself, in order, in dashboards the code can't reach. Code-side work is already in the repo.
 Only step 5 costs money.
 

@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import type { Profile, Program, Workout } from '../../types/models';
 import { failedItemCount, useData } from '../data';
 
@@ -568,5 +570,67 @@ describe('changes the server rejects', () => {
     useData.setState({ failed: [{ id: 'x', kind: 'delete', table: 'workouts', column: 'id', value: 'w1', error: 'e' }] });
     store().bindUser('u2');
     expect(store().failed).toEqual([]);
+  });
+});
+
+// ---------- 5. offline storage: what survives closing and reopening the app ----------
+describe('after the app is closed and reopened', () => {
+  /** Reads what is on the device, wipes memory, then loads it back the way a fresh launch does. */
+  const restart = async () => {
+    await settle();
+    const onDisk = await AsyncStorage.getItem('plato-data');
+    store().reset(); // the app's memory is gone (this also saves the empty state)…
+    expect(store().workouts).toEqual([]);
+    expect(onDisk).not.toBeNull();
+    await AsyncStorage.setItem('plato-data', onDisk!); // …but the device still has what was saved before
+    await useData.persist.rehydrate();
+  };
+
+  it('workouts logged offline, and the queue of changes to send, are still there', async () => {
+    for (let i = 0; i < 5; i++) mockWriteResults.push(NETWORK_DOWN);
+    store().saveProgram(program());
+    store().addWorkout(workout);
+    await settle();
+    const queueBefore = queued();
+    expect(queueBefore.length).toBeGreaterThan(0);
+
+    await restart();
+
+    expect(store().workouts).toEqual([workout]);
+    expect(store().programs.map((p) => p.id)).toEqual(['p1']);
+    expect(queued()).toEqual(queueBefore); // same changes, same order
+    expect(store().userId).toBe('u1');
+  });
+
+  it('once back online, the restored queue is sent and emptied', async () => {
+    for (let i = 0; i < 5; i++) mockWriteResults.push(NETWORK_DOWN);
+    store().addWorkout(workout);
+    await settle();
+    await restart();
+    mockWriteResults.length = 0; // the network is back
+    mockWrites.length = 0;
+
+    await store().sync();
+    await settle();
+
+    expect(store().outbox).toEqual([]);
+    expect(writesTo('workouts').map((w) => w.payload.id ?? w.payload[0]?.id)).toContain('w1');
+    expect(writesTo('workout_sets')).toHaveLength(1);
+  });
+
+  it('changes the server rejected are still kept for retry or discard', async () => {
+    const rejected = { id: 'x', ref: 'workout:w1', kind: 'delete' as const, table: 'workouts', column: 'id', value: 'w1', error: 'e' };
+    useData.setState({ failed: [rejected] });
+    await restart();
+    expect(store().failed).toEqual([rejected]);
+  });
+
+  it('an unfinished sync is not saved as "still syncing", so the next launch can sync', async () => {
+    useData.setState({ syncing: true });
+    await settle();
+    const saved = JSON.parse((await AsyncStorage.getItem('plato-data'))!).state;
+    expect(saved).not.toHaveProperty('syncing');
+    expect(saved).toHaveProperty('outbox');
+    useData.setState({ syncing: false });
   });
 });

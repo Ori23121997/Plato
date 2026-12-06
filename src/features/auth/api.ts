@@ -70,7 +70,11 @@ export async function resetPassword(email: string) {
   if (error) throw error;
 }
 
-/** Google via Supabase's browser OAuth flow — works in Expo Go, no paid account needed. */
+// Google sign-in does not work yet (the cause was not investigated), so its button is hidden unless
+// EXPO_PUBLIC_ENABLE_GOOGLE is 'true'. The code is kept for when it is fixed.
+export const googleEnabled = process.env.EXPO_PUBLIC_ENABLE_GOOGLE === 'true';
+
+/** Google via Supabase's browser OAuth flow (Expo Go, no paid account needed). Off: see googleEnabled. */
 export async function signInGoogle(): Promise<boolean> {
   const redirectTo = Linking.createURL('auth-callback');
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -87,9 +91,11 @@ export async function signInGoogle(): Promise<boolean> {
   return true;
 }
 
+// Prepared for the App Store, not published: Sign in with Apple needs a paid Apple Developer account and a
+// store build, so it is off (EXPO_PUBLIC_ENABLE_APPLE=false) and has never run against the real Apple service.
 export const appleEnabled = process.env.EXPO_PUBLIC_ENABLE_APPLE === 'true';
 
-/** Native Sign in with Apple (requires the paid Apple Developer account — enabled at release). */
+/** Native Sign in with Apple. Off unless EXPO_PUBLIC_ENABLE_APPLE is 'true' (see above). */
 export async function signInApple(): Promise<boolean> {
   try {
     const cred = await AppleAuthentication.signInAsync({
@@ -134,6 +140,18 @@ export async function changePassword(password: string) {
   if (error) throw error;
 }
 
+/**
+ * Tries to send waiting changes, then counts the items (a workout, a program, the profile…) that still
+ * haven't reached the server: queued ones and ones the server rejected. Signing out deletes them from the
+ * phone, so the settings screen asks first when this is more than 0.
+ */
+export async function unsyncedItemsAfterSync(): Promise<number> {
+  await useData.getState().sync();
+  const { outbox, failed } = useData.getState();
+  return new Set([...outbox, ...failed].map((o) => o.ref ?? o.id)).size;
+}
+
+/** Signs out and clears this phone's copy of the data, including anything not yet sent (see above). */
 export async function signOut() {
   await useData.getState().sync(); // try to push anything pending first
   useActiveWorkout.getState().clear();
